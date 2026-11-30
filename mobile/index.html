@@ -957,7 +957,7 @@ function doLogin(){
   },900);
 }
 function loginAs(u){
-  S.user=u; S.demo.mode=null; S.sumPer='d'; S.sumToko=''; fmSyncVisits();
+  S.user=u; S.demo.mode=null; S.sumPer='d'; S.sumToko=''; S.tlf={}; fmSyncVisits();
   logAdd('Login','Berhasil','key','');
   if(!S.enrolled[u]) reset('enroll-intro'); else reset('home');
   renderPanel();
@@ -2861,7 +2861,81 @@ const sumNow = per => { const t=sumStores().includes(S.sumToko)?S.sumToko:''; re
 function sumRing(pct){ const R=42, C=2*Math.PI*R, o=(C*(1-pct/100)).toFixed(1);
   return `<div class="sum-ring" role="img" aria-label="Capaian ${pct} persen"><svg viewBox="0 0 100 100" width="112" height="112" aria-hidden="true"><circle cx="50" cy="50" r="${R}" fill="none" stroke="rgba(255,255,255,.2)" stroke-width="10"/>${pct?`<circle class="pc-arc" cx="50" cy="50" r="${R}" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" transform="rotate(-90 50 50)" style="--c:${C.toFixed(1)};--o:${o}" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${o}"/>`:''}</svg><b class="num">${pct}<small>%</small></b></div>`;
 }
+/* ---------- Summary Team Leader: pekerjaan bawahan ---------- */
+/* Data contoh per bawahan: [toko atau lokasi, jenis pekerjaan, selesai, target]. Nilai uang dalam juta rupiah.
+   Total uang bulanan tiap orang sama dengan baris SPV_TGT, supaya Beranda dan Target tetap cocok. */
+const TL_KERJA={
+  d:{'spg.rina':[['Electronic City Kemang','Kunjungan',1,1],['Electronic City Kemang','Penjualan',7,10],['Electronic City Kemang','Tugas toko',4,6]],
+    'bantuan.eko':[['Best Denki Senayan City','Kunjungan',1,1],['Best Denki Senayan City','Penjualan',3,8],['Best Denki Senayan City','Tugas toko',2,5]],
+    'sales.budi':[['Toko Sinar Jaya Elektronik','Kunjungan',1,1],['Toko Sinar Jaya Elektronik','Penjualan',6,6],['Toko Makmur Abadi','Kunjungan',0,1],['Toko Makmur Abadi','Penjualan',0,5]],
+    'md.rangga':[['Best Denki Senayan City','Kunjungan',1,1],['Best Denki Senayan City','Tugas toko',5,5]],
+    'sales.dimas':[],
+    'rea.nina':[['BPR Mitra Usaha Fatmawati','Leads dihubungi',0,6],['BPR Mitra Usaha Fatmawati','Activity mitra',0,2]],
+    'cbd.tono':[['Agen Sejahtera Fatmawati','Leads dihubungi',3,5],['Agen Sejahtera Fatmawati','Kunjungan',1,1],['Agen Berkah Cilandak','Kunjungan',0,1]]},
+  m:{'spg.rina':[['Electronic City Kemang','Penjualan',214,300],['Electronic City Kemang','Kunjungan',19,24],['Electronic City Kemang','Tugas toko',96,144]],
+    'bantuan.eko':[['Best Denki Senayan City','Penjualan',98,200],['Best Denki Senayan City','Kunjungan',15,24],['Best Denki Senayan City','Tugas toko',61,120]],
+    'sales.budi':[['Toko Sinar Jaya Elektronik','Penjualan',28.2,45],['Toko Sinar Jaya Elektronik','Kunjungan',41,48],['Toko Makmur Abadi','Penjualan',20,35],['Toko Makmur Abadi','Kunjungan',33,40]],
+    'md.rangga':[['Best Denki Senayan City','Penjualan',36,80],['Best Denki Senayan City','Kunjungan',22,24],['Best Denki Senayan City','Tugas toko',104,120]],
+    'sales.dimas':[['Toko Mega Elektronik','Penjualan',65.5,90],['Toko Mega Elektronik','Kunjungan',18,24],['CV Sumber Rejeki Elektronik','Penjualan',45,60],['CV Sumber Rejeki Elektronik','Kunjungan',12,20]],
+    'rea.nina':[['BPR Mitra Usaha Fatmawati','Pencairan',5,60],['BPR Mitra Usaha Fatmawati','Leads dihubungi',48,120],['BPR Mitra Usaha Fatmawati','Activity mitra',9,24]],
+    'cbd.tono':[['Agen Sejahtera Fatmawati','Pencairan',7,50],['Agen Sejahtera Fatmawati','Leads dihubungi',52,80],['Agen Berkah Cilandak','Pencairan',5,40],['Agen Berkah Cilandak','Kunjungan',11,16]]}
+};
+const tlUang=(per,j)=>per==='m'&&(j==='Penjualan'||j==='Pencairan');
+const tlNum=(per,j,n)=>tlUang(per,j)?rpShort(Math.round(n*1e6)):Math.round(n).toLocaleString('id-ID')+(j==='Penjualan'?' unit':'');
+const tlAnggota=()=>(U().menu==='super'?[...SPV_TGT.elek.sales,...SPV_TGT.mf.sales]:spvSet().sales).map(x=>x[0]);
+const tlPct=L=>L.length?Math.round(L.reduce((s,x)=>s+(x[3]?Math.min(1,x[2]/x[3]):0),0)/L.length*100):0;
+const tlStatus=L=>{ const p=tlPct(L); return p>=100?'Tercapai':p>0?'Berjalan':'Belum mulai'; };
+const TL_TONE={Tercapai:'green',Berjalan:'blue','Belum mulai':'amber'};
+const tlBar=p=>`<div class="bar ${p<50?'tan':''}" style="margin-top:6px"><i style="width:${p?Math.max(4,Math.min(100,p)):0}%"></i></div>`;
+/* Saringan yang tidak punya pilihan di periode aktif diabaikan, supaya ganti periode tidak mengosongkan daftar. */
+function tlData(per){
+  const semua=tlAnggota().map(u=>{ const x=USERS[u], t=TEAM.find(a=>a.u===u)||{}; return {u,nama:x.name,peran:x.roleLabel,client:x.client,hadir:t.status||'Belum absen',tone:t.tone||'red',kerja:(TL_KERJA[per][u]||[])}; });
+  const uniq=L=>[...new Set(L)];
+  const opsi={sales:semua.map(a=>[a.u,a.nama]),peran:uniq(semua.map(a=>a.peran)),client:uniq(semua.map(a=>a.client)),toko:uniq(semua.flatMap(a=>a.kerja.map(k=>k[0]))),jenis:uniq(semua.flatMap(a=>a.kerja.map(k=>k[1]))),status:Object.keys(TL_TONE),hadir:per==='d'?uniq(semua.map(a=>a.hadir)):[]};
+  const f={}; Object.entries(S.tlf||{}).forEach(([k,v])=>{ if(opsi[k]&&opsi[k].some(o=>(Array.isArray(o)?o[0]:o)===v)) f[k]=v; });
+  const list=semua.filter(a=>(!f.sales||a.u===f.sales)&&(!f.peran||a.peran===f.peran)&&(!f.client||a.client===f.client)&&(!f.hadir||a.hadir===f.hadir))
+    .map(a=>({...a,kerja:a.kerja.filter(k=>(!f.toko||k[0]===f.toko)&&(!f.jenis||k[1]===f.jenis))}))
+    .filter(a=>(a.kerja.length||(!f.toko&&!f.jenis))&&(!f.status||tlStatus(a.kerja)===f.status));
+  return {opsi,f,list};
+}
+function tlSet(k,v){ S.tlf={...S.tlf,[k]:v}; render(false,true); }
+function tlReset(){ S.tlf={}; render(false,true); }
+/* Jumlah per jenis pekerjaan dari baris yang lolos saringan. */
+const tlJenis=kerja=>[...new Set(kerja.map(k=>k[1]))].map(j=>{ const L=kerja.filter(k=>k[1]===j); return [j,L.reduce((s,k)=>s+k[2],0),L.reduce((s,k)=>s+k[3],0)]; });
+const tlBaris=(per,label,d,t)=>{ const p=t?Math.round(d/t*100):0; return `<div class="sdt-row"><div class="top"><span>${esc(label)}</span><span class="num"><b>${tlNum(per,label,d)}</b> / ${tlNum(per,label,t)} · ${p}%</span></div>${tlBar(p)}</div>`; };
+function tlSummary(){
+  const per=S.sumPer==='m'?'m':'d', {opsi,f,list}=tlData(per), kerja=list.flatMap(a=>a.kerja);
+  const perLab={d:'Hari ini',m:'Bulan ini'}, when=per==='d'?'Senin, 26 Okt 2026':'Oktober 2026';
+  const orang=list.filter(a=>a.kerja.length), tercapai=orang.filter(a=>tlStatus(a.kerja)==='Tercapai').length, pct=orang.length?Math.round(orang.reduce((s,a)=>s+tlPct(a.kerja),0)/orang.length):0;
+  const pilih=(k,label,semua)=>opsi[k].length>1?`<label class="field" style="margin:0"><span>${label}</span><select class="input" onchange="tlSet('${k}',this.value)"><option value="">${semua}</option>${opsi[k].map(o=>{ const [v,t]=Array.isArray(o)?o:[o,o]; return `<option value="${esc(v)}" ${f[k]===v?'selected':''}>${esc(t)}</option>`; }).join('')}</select></label>`:'';
+  const aktif=Object.keys(f).length;
+  const seg=`<div class="segtabs sum-seg" role="group" aria-label="Periode">${['d','m'].map(k=>`<button type="button" class="${k===per?'on':''}" aria-pressed="${k===per}" onclick="sumPer('${k}')">${perLab[k]}</button>`).join('')}</div>`;
+  const saring=`<div class="sec-title">Saring ${aktif?`<a onclick="tlReset()">Hapus saringan (${aktif})</a>`:''}</div>
+    <div class="card" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">${pilih('sales','Sales','Semua sales')}${pilih('peran','Role','Semua role')}${pilih('client','Client','Semua client')}${pilih('toko','Toko / lokasi','Semua toko')}${pilih('jenis','Jenis pekerjaan','Semua jenis')}${pilih('status','Status','Semua status')}${pilih('hadir','Kehadiran','Semua kehadiran')}</div>`;
+  const hero=`<section class="sum-hero" style="margin-top:12px" aria-label="Capaian tim ${perLab[per].toLowerCase()}"><div class="sum-hh"><b>Capaian tim</b><small>${when}</small></div>
+    ${orang.length?`<div class="sum-top">${sumRing(pct)}<div class="sum-meta"><div class="sum-cnt"><div><b class="num">${tercapai}</b><small>orang tercapai</small></div><div><b class="num">${orang.length-tercapai}</b><small>belum</small></div></div><p class="sum-left">${list.length} bawahan ditampilkan${per==='d'?` · ${list.filter(a=>a.hadir==='Hadir'||a.hadir==='Terlambat').length} hadir`:''}</p></div></div>`:`<p class="sum-none">Tidak ada pekerjaan untuk saringan ini.</p>`}</section>`;
+  const jenis=kerja.length?`<div class="sec-title">Per jenis pekerjaan</div><div class="card">${tlJenis(kerja).map(([j,d,t])=>tlBaris(per,j,d,t)).join('')}</div>`:'';
+  const orangList=`<div class="sec-title">Per bawahan <span class="small muted num">${list.length} orang</span></div>${list.length?`<div class="list">${list.map(a=>{ const p=tlPct(a.kerja), st=tlStatus(a.kerja);
+      return `<button class="li" onclick="go('sum-tim',{u:'${a.u}'})"><div class="av blue">${USERS[a.u].init}</div><div class="grow"><div class="t">${esc(a.nama)}</div><div class="s">${esc(a.peran)}</div><div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap">${per==='d'?chip(a.hadir,a.tone):''}${a.kerja.length?chip(st+' · '+p+'%',TL_TONE[st]):chip('Tidak ada pekerjaan','')}</div>${a.kerja.length?tlBar(p):''}</div>${I('right',18)}</button>`; }).join('')}</div>`
+    :`<div class="card"><div class="empty" style="padding:18px">Tidak ada bawahan yang cocok. Ubah atau hapus saringan.</div></div>`}`;
+  const tunggu=tlPending();
+  const approval=`<div class="list" style="margin-top:14px"><button class="li" onclick="tab('tl-akt')"><div class="ico-tile ${tunggu?'amber':''}">${I('check',20)}</div><div class="grow"><div class="t">${tunggu} pengajuan menunggu approval</div><div class="s">Semua bawahan, tidak ikut saringan</div></div>${I('right',20)}</button></div>`;
+  return {tab:'summary',note:'Summary Team Leader: pekerjaan bawahan hari ini atau bulan ini. Saringan: sales, role, client, toko, jenis pekerjaan, status, dan kehadiran (hari ini). Saringan hanya muncul bila datanya punya lebih dari satu pilihan. Angka pekerjaan adalah data contoh.',
+    html:`${appbar('Summary',{backBtn:false})}<main class="content">${seg}${saring}${hero}${jenis}${orangList}${approval}</main>`};
+}
+SCR['sum-tim']=p=>{ const per=S.sumPer==='m'?'m':'d', a=tlData(per).list.find(x=>x.u===p.u);
+  if(!a) return {html:`${appbar('Detail bawahan')}<main class="content"><div class="empty">Data tidak ditemukan. Kembali ke Summary.</div></main>`};
+  const st=tlStatus(a.kerja), toko=[...new Set(a.kerja.map(k=>k[0]))];
+  return {note:'Rincian pekerjaan satu bawahan per toko, mengikuti periode dan saringan di Summary.',
+  html:`${appbar(a.nama)}<main class="content">
+    <div class="card"><div class="row"><div class="av blue">${USERS[a.u].init}</div><div class="grow"><b>${esc(a.nama)}</b><div class="small muted">${esc(a.peran)} · ${esc(a.client)}</div></div></div>
+      <div class="kv" style="margin-top:8px"><span>Periode</span><span>${per==='d'?'Senin, 26 Okt 2026':'Oktober 2026'}</span></div>${per==='d'?`<div class="kv"><span>Kehadiran</span>${chip(a.hadir,a.tone)}</div>`:''}${a.kerja.length?`<div class="kv"><span>Capaian</span>${chip(st+' · '+tlPct(a.kerja)+'%',TL_TONE[st])}</div>`:''}</div>
+    ${toko.length?toko.map(t=>`<div class="sec-title">${esc(t)}</div><div class="card">${a.kerja.filter(k=>k[0]===t).map(k=>tlBaris(per,k[1],k[2],k[3])).join('')}</div>`).join(''):`<div class="card"><div class="empty" style="padding:18px">Tidak ada pekerjaan ${per==='d'?'hari ini':'bulan ini'}.</div></div>`}
+    ${TEAM.some(t=>t.u===a.u)?`<button class="btn sec" style="margin-top:16px" onclick="go('tim-detail',{u:'${a.u}'})">${I('pin',18)} Lihat absen dan lokasi</button>`:''}
+  </main>`}; };
+
 SCR.summary = () => {
+  if(isTL()) return tlSummary();
   const per=S.sumPer==='m'?'m':'d', other=per==='d'?'m':'d', L=sumNow(per), W=L.filter(i=>!i.todo), T=L.filter(i=>i.todo);
   const pct=sumPct(L), WA=W.filter(i=>!i.head), tuntas=WA.filter(i=>sumRatio(i)>=1).length, oPct=sumPct(sumNow(other));
   const perLab={d:'Hari ini',m:'Bulan ini'}, when=per==='d'?'Senin, 26 Okt 2026':'Oktober 2026', ST=sumStores(), toko=ST.includes(S.sumToko)?S.sumToko:'';
