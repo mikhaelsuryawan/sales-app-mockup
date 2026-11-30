@@ -290,3 +290,4 @@ Permintaan pemilik mockup. Hanya `mobile/index.html` yang berubah.
 - **IAM:** form role punya tabel Hak akses laporan (Lihat dan Unduh, `rperm`). Tanpa Lihat, menu hilang dan halaman tertutup; tanpa Unduh, tombol unduh hilang. Super Admin selalu penuh. `DASH_VER` 33.
 - **Batas:** unduhan masih simulasi, angka berasal dari data contoh, Laporan penjualan dan Aktivitas Sales memakai filter periode serta pilihan miliknya sendiri.
 - **Filter tanggal laporan (30 Nov 2026):** memakai pilihan cepat dan kalender rentang seperti Laporan penjualan, menggantikan dua isian tanggal.
+- **Tata letak chart laporan (30 Nov 2026):** donat, kolom, dan kartu kosong berbagi baris; daftar batang dipasangkan bila tingginya mirip, selain itu selebar halaman dengan isi dua kolom. Di bawah 1280px semua chart satu kolom.
