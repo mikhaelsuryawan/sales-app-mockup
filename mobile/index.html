@@ -696,7 +696,7 @@ function freshState(){ const st=freshState0();
   st.loads=[{id:'LD-2610-007',u:'sales.budi',by:'Budi Santoso',time:'07:30',src:'Foto nota',nota:'SJ/1026/0398',items:[{id:'rc18',q:8,by:'ocr'},{id:'bl11',q:6,by:'ocr'},{id:'st3',q:9,by:'ocr'},{id:'kp16',q:5,by:'ocr'},{id:'ds72',q:2,by:'manual'}],val:11412000,status:'Menunggu approval'},
     {id:'LD-2510-006',u:'md.rangga',by:'Rangga Saputra',time:'07:45',src:'Scan barcode',nota:'',items:[{id:'rc18',q:4,by:'scan'},{id:'kp16',q:3,by:'scan'}],val:2733000,status:'Menunggu approval'},
     {id:'LD-2510-005',u:'sales.budi',by:'Budi Santoso',time:'07:28',src:'Foto nota',nota:'SJ/1025/0377',items:[{id:'bl11',q:5,by:'ocr'}],val:1945000,status:'Disetujui'}];
-  st.unloads=[{id:'UL-2510-006',u:'sales.budi',by:'Budi Santoso',time:'17:20',src:'Foto invoice',rows:[{id:'rc18',ld:8,exp:6,act:6},{id:'bl11',ld:6,exp:6,act:5}],total:2310000,cash:1500000,non:810000,sel:[{id:'bl11',q:1,harga:389000}],reason:'Blender pecah di jalan, barang dibuang',doc:true,status:'Menunggu approval'}];
+  st.unloads=[{id:'UL-2510-006',u:'sales.budi',by:'Budi Santoso',time:'17:20',src:'Foto invoice',rows:[{id:'rc18',ld:8,exp:6,act:6,tag:'OCR'},{id:'bl11',ld:6,exp:6,act:5,tag:'OCR'}],total:2310000,cash:1500000,non:810000,sel:[{id:'bl11',q:1,harga:389000}],reason:'Blender pecah di jalan, barang dibuang',doc:true,status:'Menunggu approval'}];
   return st; }
 function freshState0(){
   return {
@@ -1727,7 +1727,7 @@ function unplSave(){ const u=S.up; u.note=val('upn');
   S.visits[vk()].push({id:uidv,place:t.name,time:'Sekarang',tasks:tk,status:'Perlu approval',photos:{},own:true,unplanned:true});
   if(role()==='fmcg') shSet('fmOwnVisits',[...shRead('fmOwnVisits',[]),{id:uidv,u:fmUk(),place:t.name,time:'Sekarang'}]);
   shSet('visitExc',[...shRead('visitExc',[]),{id:'ex'+Date.now(),u:fmUk(),place:t.name,type:'Unplanned',untuk:'',alasan:u.alasan+(u.note?': '+u.note:''),tgl:'26 Okt'}]);
-  visitAskApproval(vk(),uidv,t.name,u.alasan+(u.note?': '+u.note:''));
+  visitAskApproval(vk(),uidv,t.name,u.alasan+(u.note?': '+u.note:''),{jenis:'Di luar rencana',tgl:'26 Okt 2026',jam:'Sekarang',tasks:tk});
   closeSheet(); render(false); toast('Dikirim ke Team Leader untuk approval'); }
 /* Approval kunjungan tambahan oleh Team Leader (feedback AMO 2026).
    Sales mengajukan, status Perlu approval, aktivitas terkunci sampai TL menyetujui.
@@ -1742,13 +1742,13 @@ const VISIT_REQ_DEFAULT=[
 ];
 const reqAll = () => shRead('visitReq',VISIT_REQ_DEFAULT);
 const reqSet = (id,patch) => shSet('visitReq',reqAll().map(r=>r.id===id?{...r,...patch}:r));
-function visitAskApproval(vkey,id,place,alasan,data){
+function visitAskApproval(vkey,id,place,alasan,data={}){
   const u=U(), t=tokoByName(place)||{};
   shSet('visitReq',[...reqAll(),{id:'av'+id,u:fmUk(),login:S.user,vkey,vid:id,place,alamat:t.addr||'',kategori:t.cat||'',reason:alasan,when:'26 Okt '+clock(),data,status:'Menunggu',
     sales:{nama:u.name,jabatan:u.roleLabel,nip:u.nip,client:u.client,unit:u.unit,alur:apprChain(S.user)}}]);
 }
 /* Keputusan Team Leader (dari mobile atau dashboard) diterapkan ke daftar kunjungan dan rencana sales. */
-function visitReqSync(){ reqAll().forEach(r=>{ const ok=r.status==='Disetujui', no=r.status==='Ditolak';
+function visitReqSync(){ reqAll().forEach(r=>{ r.data=r.data||{}; const ok=r.status==='Disetujui', no=r.status==='Ditolak';
   if(r.vkey==='plan'){ const x=S.plans.find(a=>a.id===r.vid);
     if(no){ if(x) S.plans=S.plans.filter(a=>a!==x); }
     else if(x) x.status=ok?'Disetujui':'Menunggu approval';
@@ -2008,16 +2008,17 @@ function pendingTokoSheet(id){
   </main><footer class="actions"><button class="btn" onclick="act(()=>submitToko())">${edit?'Simpan perubahan':role()==='canvas'?'Simpan toko':'Kirim usulan'}</button></footer>`};
 };
 function submitToko(){
+  bagiTarik();
   const p=cur().p, name=val('tn'), phone=val('tp');
   if(!name||!phone||!p.ph){ $('#terr').innerHTML='<div class="err">Isi nama toko, nomor HP, dan minimal 1 foto toko.</div>'; return; }
   /* MOM 18 Nov: wilayah lengkap wajib supaya admin tidak perlu menebak saat verifikasi. */
   if(!p.prov||!p.kota||!p.kec||!p.kel){ $('#terr').innerHTML='<div class="err">Pilih provinsi, kota/kabupaten, kecamatan, dan kelurahan.</div>'; return; }
   const wil={prov:p.prov,kota:p.kota,kec:p.kec,kel:p.kel};
-  const data={name,addr:val('ta')||'Jagakarsa',wil,owner:val('to'),phone,cat:p.cat||'Retail',ph:p.ph};
-  if(p.id){ const e=tokoById(p.id); if(e.status!=='Menunggu Approval') return; Object.assign(e,data); back(); toast('Usulan '+name+' diperbarui'); return; }
+  const data={name,addr:val('ta')||'Jagakarsa',wil,owner:val('to'),phone,cat:p.cat||'Retail',ph:p.ph,lokasi:'Jl. Moh. Kahfi I No. 21, Jagakarsa'};
+  if(p.id){ const e=tokoById(p.id); if(e.status!=='Menunggu Approval') return; Object.assign(e,data); bagiKirim('newToko'); back(); toast('Usulan '+name+' diperbarui'); return; }
   const direct=role()==='canvas', t={id:'n'+Date.now(),u:S.user,tgl:'26 Okt',...data,status:direct?'Aktif':'Menunggu Approval',role:role()};
   if(direct) t.isNew=true;
-  S.newToko.push(t);
+  S.newToko.push(t); bagiKirim('newToko');
   if(direct){ /* Usulan: canvasser tidak perlu persetujuan admin. Toko masuk Toko Sementara di dashboard. */
     shSet('tokoBaruSales',[...shRead('tokoBaruSales',[]),{id:t.id,name,addr:t.addr,wil,cat:t.cat,u:fmUk()}]);
     S.visits[vk()].push({id:'nv'+Date.now(),place:name,time:'Sekarang',tasks:['Penjualan'],status:'Belum',photos:{},own:true,unplanned:true});
@@ -2218,8 +2219,10 @@ SCR.loading = p => {
 };
 function ldKirim(){
   const d=S.ld; if(!d.items.length) return;
+  bagiTarik();
   const id='LD-2610-0'+(10+S.loads.length), val=ldVal(), items=d.items.map(x=>({id:x.id,q:x.q,by:x.by}));
-  S.loads.unshift({id,u:S.user,by:U().name,time:'13:20',src:d.nota?'Foto nota':'Scan barcode',nota:d.nota?d.nota.no:'',items,val,status:'Menunggu approval'});
+  S.loads.unshift({id,u:S.user,by:U().name,time:'13:20',src:[...new Set(items.map(i=>i.by==='ocr'?'Foto nota':CARA_INPUT[i.by]))].join(', '),nota:d.nota?d.nota.no:'',notaTgl:d.nota?d.nota.date:'',limit:canvasLimit(),items,val,status:'Menunggu approval'});
+  bagiKirim('loads');
   items.forEach(x=>{ S.bawa[x.id]=(S.bawa[x.id]||0)+x.q; S.stock[x.id].good+=x.q; });
   S.mutasi.unshift({t:'Loading barang',d:items.map(x=>cvById(x.id).name+' ×'+x.q).join(', '),time:'13:20',sign:'+'});
   S.ld=null; S.stack=S.stack.filter(e=>e.name!=='loading'); go('ld-sukses',{kind:'Loading',id,sub:items.length+' produk senilai '+rp(val)});
@@ -2266,13 +2269,15 @@ function ulSubmit(){
   const u=S.ul, t=ulSum();
   if(u.cash!==null&&u.cash>t.total){ toast('Cash melebihi total penjualan','alert'); return; }
   if(t.sel.length&&(!u.doc||(u.reason||'').trim().length<3)){ const e=$('#uerr'); if(e) e.innerHTML='<div class="err">'+(!u.doc?'Ambil foto dokumen dulu. ':'')+((u.reason||'').trim().length<3?'Isi alasan selisih.':'')+'</div>'; return; }
+  bagiTarik();
   const id='UL-2610-0'+(10+S.unloads.length), cash=t.cash;
   t.kurang.forEach(r=>{ S.canvasSales.unshift({id:'CVS-2610-0'+(100+S.canvasSales.length),toko:'Selisih unloading',items:[{id:r.id,q:r.diff,price:r.p.price}],total:r.diff*r.p.price,time:'17:20',cust:'',status:'Terkirim',d:0,sel:id,vals:[['Sumber','Selisih unloading (otomatis)'],['Alasan',u.reason]]}); });
   t.rows.forEach(r=>{ S.stock[r.id].good=r.act; });
   const retur=ulRetur(), nRetur=retur.reduce((a,r)=>a+r.q,0);
   retur.forEach(r=>{ const st=S.stock[r.id]; if(!st) return; if(r.cond==='bad') st.bad=Math.max(0,st.bad-r.q); else if(!t.rows.some(x=>x.id===r.id)) st.good=Math.max(0,st.good-r.q); });
   (S.returs||[]).forEach(r=>{ if(r.u===S.user&&!r.ul) r.ul=id; });
-  S.unloads.unshift({id,u:S.user,by:U().name,time:'17:20',src:[...new Set(Object.values(u.tag))].map(k=>k==='OCR'?'Scan nota':k==='Scan'?'Scan barcode':'Manual').join(', ')||'Manual',rows:t.rows.map(r=>({id:r.id,ld:r.ld,exp:r.exp,act:r.act})),total:t.total,cash,non:t.total-cash,sel:t.sel.map(r=>({id:r.id,q:r.diff,harga:Math.abs(r.diff)*r.p.price})),reason:u.reason,doc:u.doc,retur,status:'Menunggu approval'});
+  S.unloads.unshift({id,u:S.user,by:U().name,time:'17:20',src:[...new Set(Object.values(u.tag))].map(k=>k==='OCR'?'Scan nota':k==='Scan'?'Scan barcode':'Manual').join(', ')||'Manual',rows:t.rows.map(r=>({id:r.id,ld:r.ld,exp:r.exp,act:r.act,tag:u.tag[r.id]||''})),total:t.total,cash,non:t.total-cash,sel:t.sel.map(r=>({id:r.id,q:r.diff,harga:Math.abs(r.diff)*r.p.price})),reason:u.reason,doc:u.doc,retur,status:'Menunggu approval'});
+  bagiKirim('unloads');
   S.mutasi.unshift({t:'Unloading barang',d:t.rows.map(r=>cvById(r.id).name+' sisa '+r.act).join(', ')+(nRetur?', retur '+nRetur+' unit':''),time:'17:20',sign:'-'});
   S.ul=null; S.stack=S.stack.filter(e=>e.name!=='unloading'); go('ld-sukses',{kind:'Unloading',id,sub:'penjualan '+rp(t.total)+(nRetur?', retur '+nRetur+' unit':'')+(t.sel.length?', ada selisih':'')});
 }
@@ -2288,16 +2293,16 @@ SCR['approve-unloading'] = () => ({note:'Team Leader menyetujui atau menolak unl
 SCR['approve-detail'] = p => {
   const ld=p.kind==='ld', x=(ld?S.loads:S.unloads).find(a=>a.id===p.id), pend=x.status==='Menunggu approval';
   const body = ld
-    ? `<div class="card"><div class="kv"><span>Sales</span><span>${esc(x.by)}</span></div><div class="kv"><span>Waktu</span><span>${x.time}</span></div><div class="kv"><span>Sumber</span><span>${x.src}${x.nota?' · '+x.nota:''}</span></div><div class="kv"><span>Nilai</span><span class="num">${rp(x.val)}</span></div><div class="kv"><span>Status</span>${chip(x.status,ST_APR[x.status])}</div></div>${apprAlasan(x.alasan)}
-       <div class="sec-title">Produk</div><div class="list">${x.items.map(i=>{const pr=cvById(i.id);return `<div class="li"><div class="grow"><div class="t">${esc(pr.name)}</div><div class="s">${pr.sku} · ${rp(pr.price)}</div></div><b class="num">×${i.q}</b></div>`}).join('')}</div>`
+    ? `<div class="card"><div class="kv"><span>Sales</span><span>${esc(x.by)}</span></div><div class="kv"><span>Waktu</span><span>${x.time}</span></div><div class="kv"><span>Sumber</span><span>${x.src}${x.nota?' · '+x.nota:''}</span></div><div class="kv"><span>Nilai</span><span class="num">${rp(x.val)}</span></div>${aprKv('Tanggal nota',x.notaTgl)}${x.limit&&x.val>x.limit?aprKv('Limit harian','Melebihi '+rp(x.limit)):''}<div class="kv"><span>Status</span>${chip(x.status,ST_APR[x.status])}</div></div>${apprAlasan(x.alasan)}
+       <div class="sec-title">Produk</div><div class="list">${x.items.map(i=>{const pr=cvById(i.id);return `<div class="li"><div class="grow"><div class="t">${esc(pr.name)}</div><div class="s">${pr.sku} · ${rp(pr.price)}${i.by?' · '+CARA_INPUT[i.by]:''}</div></div><b class="num">×${i.q}</b></div>`}).join('')}</div>${aprFoto(fotoLoading(x))}`
     : `<div class="card"><div class="kv"><span>Sales</span><span>${esc(x.by)}</span></div><div class="kv"><span>Waktu</span><span>${x.time}</span></div><div class="kv"><span>Sumber</span><span>${x.src}</span></div><div class="kv"><span>Total penjualan</span><span class="num">${rp(x.total)}</span></div><div class="kv"><span>Cash</span><span class="num">${rp(x.cash)}</span></div><div class="kv"><span>Non Cash</span><span class="num">${rp(x.non)}</span></div><div class="kv"><span>Status</span>${chip(x.status,ST_APR[x.status])}</div></div>${apprAlasan(x.alasan)}
-       <div class="sec-title">Produk</div><div class="list">${x.rows.map(r=>{const pr=cvById(r.id);return `<div class="li"><div class="grow"><div class="t">${esc(pr.name)}</div><div class="s">Loading ${r.ld} · sisa sistem ${r.exp} · sisa aktual ${r.act}</div></div></div>`}).join('')}</div>
+       <div class="sec-title">Produk</div><div class="list">${x.rows.map(r=>{const pr=cvById(r.id);return `<div class="li"><div class="grow"><div class="t">${esc(pr.name)}</div><div class="s">Loading ${r.ld} · terjual ${r.ld-r.act} · sisa sistem ${r.exp} · sisa aktual ${r.act}${r.tag?' · '+CARA_INPUT[r.tag]:''}</div></div></div>`}).join('')}</div>
        ${x.retur?.length?`<div class="sec-title">Barang retur</div>${returList(x.retur)}`:''}
        ${x.sel.length?`<div class="sec-title">Selisih</div><div class="list">${x.sel.map(r=>`<div class="li"><div class="grow"><div class="t">${esc(cvById(r.id).name)}</div><div class="s">${r.q>0?'Kurang':'Lebih'} ${Math.abs(r.q)} unit</div></div><b class="num">${rp(r.harga)}</b></div>`).join('')}</div>
-       <div class="card" style="margin-top:12px"><div class="kv"><span>Foto dokumen</span><span>${x.doc?'Terlampir':'–'}</span></div><div class="kv"><span>Alasan</span><span style="text-align:right;max-width:60%">${esc(x.reason)}</span></div></div>`:''}`;
+       <div class="card" style="margin-top:12px"><div class="kv"><span>Alasan selisih</span><span style="text-align:right;max-width:60%">${esc(x.reason)}</span></div></div>`:''}${aprFoto(fotoUnloading(x))}`;
   return {note:'Detail untuk approval Team Leader. Tolak wajib memakai alasan.',html:`${appbar(x.id)}<main class="content">${body}</main>${pend?apprFoot(`apprTolak('${p.kind}','${x.id}')`,`apprDo('${p.kind}','${x.id}',true)`):''}`};
 };
-function apprDo(kind,id,ok,alasan){ const x=(kind==='ld'?S.loads:S.unloads).find(a=>a.id===id); if(!x||x.status!=='Menunggu approval') return; x.status=ok?'Disetujui':'Ditolak'; x.alasan=alasan||''; if(!ok&&kind==='ul') (S.returs||[]).forEach(r=>{ if(r.ul===id) delete r.ul; }); back(); toast((kind==='ld'?'Loading ':'Unloading ')+id+(ok?' disetujui':' ditolak'),ok?'check':'x'); }
+function apprDo(kind,id,ok,alasan){ bagiTarik(); const x=(kind==='ld'?S.loads:S.unloads).find(a=>a.id===id); if(!x||x.status!=='Menunggu approval') return; x.status=ok?'Disetujui':'Ditolak'; x.alasan=alasan||''; bagiKirim(kind==='ld'?'loads':'unloads'); if(!ok&&kind==='ul') (S.returs||[]).forEach(r=>{ if(r.ul===id) delete r.ul; }); back(); toast((kind==='ld'?'Loading ':'Unloading ')+id+(ok?' disetujui':' ditolak'),ok?'check':'x'); }
 const apprTolak=(kind,id)=>rejectSheet('Tolak '+(kind==='ld'?'loading ':'unloading ')+id+'?','Sales menerima alasan ini dan bisa mengajukan ulang.',al=>apprDo(kind,id,false,al));
 
 
@@ -2608,6 +2613,19 @@ SCR['tim-detail'] = p => {
     ${t.status==='Belum absen'?`<button class="btn" style="margin-top:14px" onclick="toast('Pengingat absen dikirim ke ${u.name.split(' ')[0]}','bell')">${I('bell',18)} Kirim pengingat absen</button>`:''}
   </main>`};
 };
+/* Foto simulasi ber-watermark untuk detail approval, sama di mobile dan dashboard. jenis: doc, toko, atau rak. */
+const fotoSim=(jenis,l1,l2)=>{ const x=t=>String(t??'').replace(/[<>&]/g,' ').slice(0,46);
+  const isi={doc:'<rect x="46" y="6" width="68" height="72" rx="3" fill="#f4f6fa"/><g stroke="#8a94a6" stroke-width="2.5"><path d="M54 18h38M54 28h52M54 36h52M54 44h44M54 52h52M54 60h30"/></g>',
+    toko:'<path d="M20 30h120l-8-16H28z" fill="#d17a22"/><rect x="26" y="30" width="108" height="46" fill="#e8ecf3"/><rect x="36" y="42" width="30" height="22" fill="#7aa7d9"/><rect x="92" y="42" width="30" height="22" fill="#7aa7d9"/><rect x="70" y="46" width="18" height="30" fill="#5b6575"/>',
+    rak:'<path d="M6 30h148M6 54h148" stroke="#8a94a6" stroke-width="3"/><g fill="#3a7bd5"><rect x="12" y="10" width="17" height="19"/><rect x="38" y="13" width="17" height="16"/><rect x="66" y="9" width="17" height="20"/><rect x="96" y="12" width="17" height="17"/><rect x="124" y="10" width="17" height="19"/><rect x="20" y="36" width="17" height="17"/><rect x="54" y="38" width="17" height="15"/><rect x="108" y="35" width="17" height="18"/></g>'}[jenis]||'';
+  return 'data:image/svg+xml;utf8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 90" font-family="sans-serif" fill="#fff"><rect width="160" height="90" fill="#3d4655"/>${isi}<rect y="66" width="160" height="24" fill="#000" opacity=".65"/><text x="6" y="76" font-size="6.5" font-weight="bold">${x(l1)}</text><text x="6" y="85" font-size="6">${x(l2)}</text></svg>`); };
+/* Daftar foto [label, jenis, baris1, baris2] untuk satu pengajuan, diturunkan dari isian sales. */
+const fotoLoading=x=>x.nota||/nota/i.test(x.src||'')?[['Foto nota','doc',x.by+' · '+x.time,'Nota '+(x.nota||'')]]:[];
+const fotoUnloading=x=>[...(/invoice|nota/i.test(x.src||'')||(x.rows||[]).some(r=>r.tag==='OCR')?[['Foto invoice','doc',x.by+' · '+x.time,x.id]]:[]),...(x.doc?[['Foto dokumen selisih','doc',x.by+' · '+x.time,x.reason||x.id]]:[])];
+const fotoSupport=(x,nama)=>x.foto?[['Foto before','rak',nama+' · '+x.waktu,x.toko],['Foto after','rak',nama+' · '+x.waktu,x.toko]]:[];
+const fotoToko=(x,nama)=>Array.from({length:x.ph||0},(_,i)=>['Foto toko '+(i+1),'toko',nama+' · '+x.tgl,x.name]);
+const CARA_INPUT={ocr:'Scan nota',OCR:'Scan nota',scan:'Scan barcode',Scan:'Scan barcode',manual:'Input manual',Manual:'Input manual'};
+const aprFoto=L=>L.length?`<div class="sec-title">Foto</div>${L.map(([label,j,a,b])=>`<div class="small muted" style="margin:0 2px 6px">${label}</div><div class="wm-photo" style="margin-bottom:12px"><img src="${fotoSim(j,a,b)}" alt="${esc(label)}" style="width:100%;height:100%;object-fit:cover"></div>`).join('')}`:'';
 /* Pola semua halaman approval: daftar, lalu detail, lalu Tolak (alasan wajib) atau Terima. */
 const apprFoot=(tolak,terima)=>`<footer class="actions"><button class="btn red grow" onclick="act(()=>${tolak})">${I('x',18,2.4)} Tolak</button><button class="btn green grow" onclick="act(()=>${terima})">${I('check',18,2.4)} Terima</button></footer>`;
 const apprAlasan=al=>al?`<div class="banner red" style="margin-top:12px">${I('alert',18)}<span><b>Alasan ditolak.</b> ${esc(al)}</span></div>`:'';
@@ -2643,14 +2661,14 @@ const SUP_HASIL_DEFAULT=[
 const supHasil=()=>shRead('supportHasil',SUP_HASIL_DEFAULT);
 const supHasilId=(toko,task)=>uid()+'|'+toko+'|'+task;
 function supHasilPush(x,catatan){ const toko=(visitOpen()||{}).place||U().place, id=supHasilId(toko,x.t);
-  shSet('supportHasil',[{id,u:uid(),toko,task:x.t,key:x.key||'',foto:x.foto!==false,catatan,waktu:'26 Okt '+clock(),status:'Menunggu approval'},...supHasil().filter(r=>r.id!==id)]); }
+  shSet('supportHasil',[{id,u:uid(),toko,task:x.t,key:x.key||'',asal:x.sync?'Task dari client':'Dibuat sendiri',foto:x.foto!==false,catatan,waktu:'26 Okt '+clock(),status:'Menunggu approval'},...supHasil().filter(r=>r.id!==id)]); }
 SCR['approval-support']=()=>aprListScreen('Approval support task','Hasil support task dari sales. Buka satu item untuk melihat detail, lalu Tolak atau Terima.',supHasil(),
   x=>aprRow(`go('approval-support-detail',{id:'${encodeURIComponent(x.id).replace(/'/g,'%27')}'})`,x.task,aprUser(x.u).name+' · '+x.toko+' · '+x.waktu,x.status),'Tidak ada support task yang menunggu approval.');
 SCR['approval-support-detail']=p=>{ const x=supHasil().find(r=>r.id===decodeURIComponent(p.id)); if(!x) return aprHilang();
   return {note:'Detail hasil support task. Penolakan membuat task kembali Belum Selesai di aplikasi sales.',html:`${appbar('Detail support task')}<main class="content">
     ${aprPengaju(x.u)}
-    <div class="sec-title">Hasil task</div><div class="card"><div class="row between" style="gap:10px;margin-bottom:6px"><b>${esc(x.task)}</b>${aprChip(x.status)}</div>${aprKv('Toko',x.toko)}${aprKv('Dikirim',x.waktu)}${aprKv('Catatan',x.catatan||'–')}${aprKv('Diproses oleh',x.by)}</div>${apprAlasan(x.alasan)}
-    <div class="sec-title">Foto</div>${x.foto?`<div class="thumbs">${['Foto before','Foto after'].map(l=>`<div class="thumb" style="width:auto;flex:1;height:72px;font-size:11px;font-weight:600;gap:2px;align-content:center">${I('image',20)}<span>${l}</span></div>`).join('')}</div>`:`<p class="hint">Task ini tidak wajib foto.</p>`}
+    <div class="sec-title">Hasil task</div><div class="card"><div class="row between" style="gap:10px;margin-bottom:6px"><b>${esc(x.task)}</b>${aprChip(x.status)}</div>${aprKv('Toko',x.toko)}${aprKv('Asal task',x.asal)}${aprKv('Dikirim',x.waktu)}${aprKv('Catatan',x.catatan||'–')}${aprKv('Diproses oleh',x.by)}</div>${apprAlasan(x.alasan)}
+    ${x.foto?aprFoto(fotoSupport(x,aprUser(x.u).name)):`<div class="sec-title">Foto</div><p class="hint">Task ini tidak wajib foto.</p>`}
   </main>${x.status==='Menunggu approval'?apprFoot(`supTolak('${p.id}')`,`supPutus('${p.id}',true)`):''}`}; };
 function supPutus(pid,ok,alasan){ const id=decodeURIComponent(pid), L=supHasil(), x=L.find(r=>r.id===id); if(!x||x.status!=='Menunggu approval') return;
   shSet('supportHasil',L.map(r=>r.id===id?{...r,status:ok?'Disetujui':'Ditolak',alasan:alasan||'',by:U().name}:r));
@@ -2660,7 +2678,8 @@ const supTolak=pid=>rejectSheet('Tolak support task ini?','Sales menerima alasan
 /* Approval nilai AI Campaign & POSM: kiriman dari data bersama posmNilai. Keputusan disimpan terpisah (posmApproval) supaya data nilai tetap utuh. */
 const POSM_NILAI_M=[
   {u:'rina',brief:'Planogram rak utama',kind:'Planogram',toko:'Electronic City Kemang',jam:'10:14',tgl:'25 Okt',ai:76,adj:6,final:82,alasan:'Rak tertutup troli saat foto, susunan sudah sesuai'},
-  {u:'fikri',brief:'POSM wobbler promo akhir tahun',kind:'POSM',toko:'Best Denki Senayan City',jam:'13:05',tgl:'25 Okt',ai:84,adj:0,final:84,alasan:''}
+  {u:'fikri',brief:'POSM wobbler promo akhir tahun',kind:'POSM',toko:'Best Denki Senayan City',jam:'13:05',tgl:'25 Okt',ai:84,adj:0,final:84,alasan:''},
+  {u:'rina',brief:'Campaign: penempatan barang promo akhir tahun',kind:'Campaign',toko:'Electronic City Kemang',jam:'11:32',tgl:'24 Okt',ai:72,adj:-5,final:67,alasan:'Label harga promo belum terpasang'}
 ];
 const posmKey=r=>r.u+'|'+r.brief;
 function posmApprRows(){ const live=shRead('posmNilai',[]), ada=new Set(live.map(posmKey)), kep=shRead('posmApproval',{});
@@ -2672,7 +2691,7 @@ SCR['approval-posm-detail']=p=>{ const x=posmApprRows().find(r=>r.id===decodeURI
   const img=(src,alt)=>`<div class="wm-photo"><img src="${esc(src)}" alt="${esc(alt)}" style="width:100%;height:100%;object-fit:cover"></div>`;
   return {note:'Detail nilai AI. Terima mengesahkan nilai akhir. Tolak meminta sales mengirim ulang.',html:`${appbar('Detail Campaign & POSM')}<main class="content">
     ${aprPengaju(x.u)}
-    <div class="sec-title">Penilaian</div><div class="card"><div class="row between" style="gap:10px;margin-bottom:6px"><b>${esc(x.brief)}</b>${aprChip(x.status)}</div>${aprKv('Jenis',x.kind)}${aprKv('Toko',x.toko)}${aprKv('Dikirim',x.tgl+' '+(x.jam||''))}${aprKv('Nilai AI',x.ai)}${aprKv('Selisih',(x.adj>0?'+':'')+x.adj)}${aprKv('Nilai akhir',x.final)}${aprKv('Alasan perubahan',x.alasan)}<div class="kv"><span>Rekomendasi</span>${posmChip(x.final)}</div>${aprKv('Diproses oleh',x.by)}</div>${apprAlasan(x.alasanTolak)}
+    <div class="sec-title">Penilaian</div><div class="card"><div class="row between" style="gap:10px;margin-bottom:6px"><b>${esc(x.brief)}</b>${aprChip(x.status)}</div>${aprKv('Jenis',x.kind)}${aprKv('Acuan',brief.acuan)}${x.own?aprKv('Sumber','Item tambahan dari sales'):''}${aprKv('Toko',x.toko)}${aprKv('Dikirim',x.tgl+' '+(x.jam||''))}${aprKv('Nilai AI',x.ai)}${aprKv('Selisih',(x.adj>0?'+':'')+x.adj)}${aprKv('Nilai akhir',x.final)}${aprKv('Alasan perubahan',x.alasan)}<div class="kv"><span>Rekomendasi</span>${posmChip(x.final)}</div>${aprKv('Diproses oleh',x.by)}</div>${apprAlasan(x.alasanTolak)}
     ${/^data:image\//.test(brief.foto||'')?`<div class="sec-title">Foto referensi</div>${img(brief.foto,'Foto referensi '+x.brief)}`:''}
     <div class="sec-title">Foto dari lapangan</div>${img(foto,'Foto kiriman '+x.brief)}
   </main>${x.status==='Menunggu approval'?apprFoot(`posmTolak('${p.id}')`,`posmPutus('${p.id}',true)`):''}`}; };
@@ -2688,11 +2707,11 @@ SCR['approval-toko']=()=>aprListScreen('Approval usulan toko','Usulan toko baru 
 SCR['approval-toko-detail']=p=>{ const x=tokoUsulan().find(t=>t.id===p.id); if(!x) return aprHilang(); const w=x.wil||{};
   return {note:'Data toko persis seperti yang diisi sales. Terima membuat toko aktif dengan kategori usulan.',html:`${appbar('Detail usulan toko')}<main class="content">
     ${aprPengaju(x.u)}
-    <div class="sec-title">Data toko</div><div class="card"><div class="row between" style="gap:10px;margin-bottom:6px"><b>${esc(x.name)}</b>${aprChip(x.status)}</div>${aprKv('Nama pemilik',x.owner||'–')}${aprKv('No. HP',x.phone)}${aprKv('Alamat',x.addr)}${aprKv('Provinsi',w.prov)}${aprKv('Kota/Kabupaten',w.kota)}${aprKv('Kecamatan',w.kec)}${aprKv('Kelurahan',w.kel)}${aprKv('Kategori usulan',x.cat)}${aprKv('Tanggal usul',x.tgl)}${aprKv('Diproses oleh',x.by)}</div>${apprAlasan(x.alasan)}
-    <div class="sec-title">Foto toko</div><div class="thumbs">${Array.from({length:x.ph||1}).map(()=>`<div class="thumb">${I('image',22)}</div>`).join('')}</div>
+    <div class="sec-title">Data toko</div><div class="card"><div class="row between" style="gap:10px;margin-bottom:6px"><b>${esc(x.name)}</b>${aprChip(x.status)}</div>${aprKv('Nama pemilik',x.owner||'–')}${aprKv('No. HP',x.phone)}${aprKv('Alamat',x.addr)}${aprKv('Provinsi',w.prov)}${aprKv('Kota/Kabupaten',w.kota)}${aprKv('Kecamatan',w.kec)}${aprKv('Kelurahan',w.kel)}${aprKv('Kategori usulan',x.cat)}${aprKv('Lokasi terdeteksi',x.lokasi)}${aprKv('Tanggal usul',x.tgl)}${aprKv('Diproses oleh',x.by)}</div>${apprAlasan(x.alasan)}
+    ${aprFoto(fotoToko(x,aprUser(x.u).name))}
   </main>${x.status==='Menunggu approval'?apprFoot(`tokoTolak('${x.id}')`,`tokoPutus('${x.id}',true)`):''}`}; };
-function tokoPutus(id,ok,alasan){ const t=S.newToko.find(a=>a.id===id); if(!t||t.status!=='Menunggu Approval') return;
-  t.status=ok?'Aktif':'Ditolak'; t.alasan=alasan||''; t.by=U().name; if(ok) t.isNew=true;
+function tokoPutus(id,ok,alasan){ bagiTarik(); const t=S.newToko.find(a=>a.id===id); if(!t||t.status!=='Menunggu Approval') return;
+  t.status=ok?'Aktif':'Ditolak'; t.alasan=alasan||''; t.by=U().name; if(ok) t.isNew=true; bagiKirim('newToko');
   aprSelesai(ok?esc(t.name)+' diterima dan sudah aktif':'Usulan '+esc(t.name)+' ditolak',ok); }
 const tokoTolak=id=>rejectSheet('Tolak usulan toko ini?','Sales menerima alasan ini di daftar usulan tokonya.',al=>tokoPutus(id,false,al));
 
@@ -4615,8 +4634,15 @@ function tabbar(active){
     ? `<button class="fab ${fabCls}" onclick="${a.out?"go('absensi')":`startAbsen('${a.in?'out':'in'}')`}"><span class="ring">${I('fingerprint',28,2)}</span><em>${a.out?'Selesai':a.in?'Pulang':'Absen'}</em></button>`
     : `<button class="${active===t[0]?'on':''}" onclick="tab('${t[0]}')">${I(t[2],24,active===t[0]?2.2:1.8)}${t[1]}</button>`).join('');
 }
+/* Loading, unloading, dan usulan toko dibagikan dengan dashboard lewat salesapp.shared.v1. Isi data contoh harus sama di kedua file.
+   Setiap perubahan: bagiTarik() dulu, ubah, lalu bagiKirim(). */
+const BAGI={loads:'cvLoads',unloads:'cvUnloads',newToko:'tokoUsul'};
+function bagiTarik(){ const o=shGet(); Object.entries(BAGI).forEach(([k,kunci])=>{ if(Array.isArray(o[kunci])) S[k]=o[kunci]; else shSet(kunci,S[k]); });
+  (S.returs||[]).forEach(r=>{ if(r.ul&&S.unloads.some(u=>u.id===r.ul&&u.status==='Ditolak')) delete r.ul; }); }
+const bagiKirim=k=>shSet(BAGI[k],S[k]);
 function render(scrollTop=true, keepScroll=false){
   const c=cur(); if(!c) return;
+  bagiTarik();
   if(S.user&&role()==='fmcg'){ fmSyncVisits(); fmPushState(); }
   else if(S.user) jpSyncVisits();
   if(S.user){ visitReqSync(); visitDashSync(); cbdSync(); tutupSync(); eodSync(); }
