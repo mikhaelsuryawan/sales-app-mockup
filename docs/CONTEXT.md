@@ -265,7 +265,7 @@ Menu baru di dashboard: Operasional lapangan › Submission by role (`/submissio
 
 Permintaan pemilik mockup. Hanya `mobile/index.html` yang berubah.
 
-- **Pola semua halaman approval:** daftar (Menunggu approval, lalu Sudah diproses), detail, lalu tombol Tolak dan Terima. Tolak membuka form alasan wajib. Berlaku untuk Loading, Unloading, Kunjungan (tanpa daftar Sudah diproses), Support task, Campaign & POSM, dan Usulan toko. Menu ada di Team Leader Elektronik, FMCG, FFOR, dan Super Admin; Team Leader Multi Finance tidak berubah.
+- **Pola semua halaman approval:** daftar (Menunggu approval, lalu Sudah diproses), detail, lalu tombol Tolak dan Terima. Tolak membuka form alasan wajib. Berlaku untuk Loading, Unloading, Kunjungan (tanpa daftar Sudah diproses), Support task, Campaign & POSM, dan Usulan toko. Menu approval Team Leader Elektronik, FMCG, FFOR, Multi Finance (hanya kunjungan), dan Super Admin berada di halaman **Aktivitas Saya**, bukan di grid Beranda. Aktivitas Saya menggantikan Tim di menu bawah; Tim dibuka lewat Tim saya di Beranda. Arco tetap memakai tab Tim.
 - **Support task:** setiap Simpan task (bukan simpan sementara) masuk antrean (`supportHasil`). Task yang ditolak kembali Belum Selesai di aplikasi sales dan alasannya tampil di form.
 - **Campaign & POSM:** semua kiriman nilai (`posmNilai`) masuk antrean, tidak hanya rentang 70 sampai 79. Keputusan disimpan di `posmApproval`; kiriman ulang membuka approval lagi. Alasan tolak tampil di detail item sales.
 - **Usulan toko:** Team Leader menyetujui usulan, toko aktif dengan kategori usulan sales. Canvasser tetap langsung aktif. Tombol demo "simulasikan admin menyetujui" dihapus.
