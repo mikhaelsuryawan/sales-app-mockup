@@ -282,3 +282,11 @@ Permintaan pemilik mockup. Hanya `mobile/index.html` yang berubah.
 - **Revisi 30 Nov 2026:** tab Usulan toko dan Absensi & transaksi dihapus dari dashboard. Usulan toko diputuskan Team Leader di mobile. Absen terlambat, pulang cepat, cuti, hapus penjualan, batal pesanan, dan promo baru **tidak punya halaman approval** di dashboard maupun mobile. `DASH_VER` 31.
 - **Toko Sementara:** detail toko menampilkan seluruh isian sales (pemilik, HP, wilayah, kategori usulan, lokasi, tanggal) beserta foto toko (gambar simulasi).
 - **Koordinat toko (30 Nov 2026):** form toko memakai dua isian, Latitude dan Longitude (`lat`, `lng`), menggantikan satu isian koordinat. Peta OpenStreetMap tampil bila keduanya valid dan membutuhkan koneksi internet. Mobile tetap menerima pasangan koordinat lewat `tokoCoord`. `DASH_VER` 32.
+
+## 12. Menu Laporan di dashboard (30 Nov 2026, Usulan)
+
+- **Menu Laporan** di bawah Overview: Laporan penjualan, SKU display, display share, Aktivitas lapangan, Kepatuhan kunjungan, Laporan quiz, Laporan survey, Data operasional (tab Approval, Support task, Data penjualan, Pemesanan, Sell-in dealer, Canvassing, Target, Grading), dan Leads & program (tab Direct Sales, Monitoring Mitra, Activity, Promo, Event, Campaign & POSM). Lima halaman pertama dipindah dari seksi lama dengan path yang sama. Submission by role tetap di Operasional lapangan.
+- **Susunan:** filter dari master data, chart, kartu angka, lalu tabel. Filter hanya muncul bila datanya punya atribut itu.
+- **IAM:** form role punya tabel Hak akses laporan (Lihat dan Unduh, `rperm`). Tanpa Lihat, menu hilang dan halaman tertutup; tanpa Unduh, tombol unduh hilang. Super Admin selalu penuh. `DASH_VER` 33.
+- **Batas:** unduhan masih simulasi, angka berasal dari data contoh, Laporan penjualan dan Aktivitas Sales memakai filter periode serta pilihan miliknya sendiri.
+
