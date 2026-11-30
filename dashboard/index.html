@@ -1859,7 +1859,7 @@ function logout(){ AUTHED=false; try{ localStorage.removeItem(SESSION_KEY); }cat
 function switchAccount(id){ const a=ACCOUNTS.find(x=>x.id===id); startSession(a); closeLayer(); toast('Akun diganti',a.name+' · '+a.role+'. Menu menyesuaikan hak akses.','default'); render(false); }
 function accountPick(){ openModal(`<h2 class="pt">Ganti akun demo</h2><p class="dlg-d">Tiap akun memakai hak akses berbeda. Penjaga di layar hanya kenyamanan; izin sebenarnya diputuskan backend.</p><div class="dlg-b rows">${ACCOUNTS.map(a=>`<button type="button" class="rowlink lr" onclick="switchAccount('${a.id}')">${av(a.name,'md')}<span style="flex:1;min-width:0"><span class="t">${a.name}</span><span class="m">${a.role}${a.key==='spv'?' · Usulan':''}</span></span>${a.id===ME.id?`<span style="color:var(--accent-strong)">${I('check',16,2.4)}</span>`:''}</button>`).join('')}</div>`,{size:448}); }
 function noAccess(){ toast('Tidak punya akses','Tindakan ini hanya untuk Admin SIM.','danger'); }
-const counts=()=>({approval:aprTotal(),leads:D.leads.filter(l=>!l.owner).length,overdue:D.overdue.length,usulan:aprCan('toko')?aprPending('toko'):0});
+const counts=()=>({approval:aprTotal(),leads:D.leads.filter(l=>!l.owner).length,overdue:D.overdue.length});
 const secCount=items=>{ const c=counts(); return items.reduce((a,it)=>a+(it[3]?c[it[3]]||0:0),0); };
 /* Satu sumber NAV untuk rail, tab seksi, bar bawah, sheet More, dan judul header */
 function leafOf(path){ let best=null; NAV.forEach(([sec,items],si)=>items.forEach(it=>{ const p=it[0], m=p==='/'?path==='/':(path===p||path.startsWith(p+'/')); if(m&&(!best||p.length>best.it[0].length)) best={si,sec,items,it}; })); return best||{si:0,sec:NAV[0][0],items:NAV[0][1],it:NAV[0][1][0]}; }
@@ -1918,11 +1918,10 @@ addEventListener('pointerdown',e=>{ document.querySelectorAll('.gsearch').forEac
 const readKey=()=>`salesapp.dashboard.read.${ME.name.split(' ')[0].toLowerCase()}.${ST.ws}`;
 const readSet=()=>{ try{ return new Set(JSON.parse(store.get(readKey(),'[]'))); }catch(e){ return new Set(); } };
 function notifItems(){
-  const c=counts(), out=[], ap=D.approvals[0], rk=REKON.find(r=>r.sys!==r.cli&&!r.adj);
-  if(c.approval) out.push({id:'ap@'+c.approval,tone:'warning',icon:'checks',title:`${c.approval} pengajuan menunggu approval`,body:'Loading, unloading, kunjungan, support task, Campaign & POSM, usulan toko, absensi, dan transaksi.',at:ap?ap.when:'Hari ini',to:'/approval'});
+  const c=counts(), out=[], rk=REKON.find(r=>r.sys!==r.cli&&!r.adj);
+  if(c.approval) out.push({id:'ap@'+c.approval,tone:'warning',icon:'checks',title:`${c.approval} pengajuan menunggu approval`,body:'Loading, unloading, kunjungan, support task, dan Campaign & POSM.',at:'Hari ini',to:'/approval'});
   if(c.leads) out.push({id:'ld@'+c.leads,tone:'info',icon:'users',title:`${c.leads} leads baru belum di-assign`,body:'Assign ke manager atau sales sebelum jatuh tempo.',at:'Hari ini',to:'/leads?f=unassigned'});
   if(c.overdue) out.push({id:'od@'+c.overdue,tone:'danger',icon:'clock',title:`${c.overdue} leads overdue`,body:'Sudah melewati batas tindak lanjut.',at:'Hari ini',to:'/overdue'});
-  if(c.usulan) out.push({id:'us@'+c.usulan,tone:'info',icon:'store',title:`${c.usulan} usulan toko baru dari lapangan`,body:'Putuskan di menu Approval sebelum masuk master toko.',at:'Hari ini',to:'/approval?tab=toko'});
   if(rk) out.push({id:'rk@'+rk.u,tone:'warning',icon:'wallet',title:'1 selisih rekonsiliasi insentif',body:`${byU(rk.u).name}, selisih ${rp(Math.abs(rk.sys-rk.cli))}.`,at:'Hari ini',to:'/insentif?tab=rekon'});
   /* Usulan: pengecualian dari lapangan (jadwal ulang, terlewat, di luar rencana) menjadi notifikasi untuk Team Leader sales itu saja (ap1). */
   shRead('visitExc',[]).filter(e=>ME.key==='spv'&&ME.tl&&(MD.user.find(x=>x.id===e.u)||{}).ap1===ME.tl).slice(-5).reverse().forEach(e=>out.push({id:'ex@'+e.id,tone:e.type==='Terlewat'?'danger':e.type==='Unplanned'?'info':'warning',icon:e.type==='Terlewat'?'clock':e.type==='Unplanned'?'pin':'cal',title:`${byU(e.u).name} ${e.type==='Dijadwal ulang'?'menjadwal ulang':e.type==='Terlewat'?'melewatkan':'berkunjung di luar rencana ke'} ${e.place}`,body:(e.type==='Dijadwal ulang'?'Ke '+e.untuk+'. ':'')+e.alasan,at:e.tgl,to:'/kepatuhan-kunjungan'}));
@@ -2037,7 +2036,7 @@ function syncOwnVisits(){ try{ shRead('fmOwnVisits',[]).forEach(o=>{ if(D.visits
 function syncPenugasanToko(){ try{ const m=Object.fromEntries(MD.user.map(u=>[u.id,tokoOfU(u.id).map(t=>t.name)])); if(JSON.stringify(shRead('penugasanToko',{}))!==JSON.stringify(m)) shSet('penugasanToko',m);
     const c=Object.fromEntries(TOKO.filter(t=>!t.del&&t.coord).map(t=>[t.name,t.coord.split(',').map(x=>+x.trim())])); if(JSON.stringify(shRead('tokoCoord',{}))!==JSON.stringify(c)) shSet('tokoCoord',c); }catch(e){} }
 function syncUserOff(){ try{ const m={}; MD.user.forEach(u=>{ if(u.off) m[u.id]=u.off; }); if(JSON.stringify(shRead('userOff',{}))!==JSON.stringify(m)) shSet('userOff',m); }catch(e){} }
-function syncTokoBaru(){ shRead('tokoBaruSales',[]).forEach(n=>{ if(TOKO.some(t=>t.id===n.id)) return; TOKO.push({id:n.id,name:n.name,cat:n.cat,cabang:'Jakarta Selatan',dealer:'–',sales:[n.u],addr:n.addr,client:'cl1',mapClients:['cl1'],sumber:'Input sales',status:'Takeout',radius:100,coord:'-6.2900, 106.8000'}); const us=MD.user.find(x=>x.id===n.u); if(us&&!(us.toko||[]).includes(n.id)) us.toko=[...(us.toko||[]),n.id]; }); }
+function syncTokoBaru(){ shRead('tokoBaruSales',[]).forEach(n=>{ if(TOKO.some(t=>t.id===n.id)) return; TOKO.push({id:n.id,name:n.name,cat:n.cat,cabang:'Jakarta Selatan',dealer:'–',sales:[n.u],addr:n.addr,...(n.wil||{}),client:'cl1',mapClients:['cl1'],sumber:'Input sales',status:'Takeout',radius:100,coord:'-6.2900, 106.8000'}); const us=MD.user.find(x=>x.id===n.u); if(us&&!(us.toko||[]).includes(n.id)) us.toko=[...(us.toko||[]),n.id]; }); }
 function render(scrollTop=true){
   navRebuild();
   syncProducts(); refreshDerived(); syncApp(); syncTokoBaru(); syncUserOff(); syncUserBawa(); syncUserTambah(); syncPenugasanToko(); syncOwnVisits(); syncVisitReq(); syncLeadBaru(); syncTokoUsul();
@@ -2125,15 +2124,14 @@ function pageOverview(){
   const today=sellout14()[13], tgd=tgtDay(10), tPct=tgd?Math.round(today/tgd*100):0, mix=catMix(trxOct()), topCat=mix.items[0];
   const rk=REKON.find(r=>r.sys!==r.cli&&!r.adj);
   const attn=[
-    [D.approvals.length,'Menunggu approval','checks','#/approval','u'],
+    [counts().approval,'Menunggu approval','checks','#/approval','u'],
     [counts().leads,'Leads belum di-assign','users','#/leads?f=unassigned','u'],
     [D.overdue.length,'Leads overdue','clock','#/overdue','d'],
-    [counts().usulan,'Usulan toko baru','store','#/approval?tab=toko',''],
     [rk?1:0,'Selisih rekon insentif','wallet','#/insentif?tab=rekon','']
   ].filter(a=>a[0]>0).sort((a,b)=>b[0]-a[0]);
   return {title:'Overview', html:`
   <section class="card attn" aria-labelledby="attn-h"><div><h2 id="attn-h" class="fg" style="font-size:16px;font-weight:600">Perlu tindakan</h2><p class="xs muted">Buka antrean yang paling perlu ditangani lebih dulu.</p></div>
-    <div class="attn-g">${attn.length?attn.map(([n,l,ic,h,t])=>`<a class="at ${t}" href="${h}">${I(ic,16)}<span style="min-width:0"><b>${n}</b><small>${l}</small></span></a>`).join(''):emptyState({compact:true,icon:'check',title:'Tidak ada yang perlu ditindak',desc:'Pengajuan, leads, dan usulan baru muncul di sini.'}).replace('class="empty compact"','class="empty compact" style="grid-column:1/-1;padding:12px"')}</div></section>
+    <div class="attn-g">${attn.length?attn.map(([n,l,ic,h,t])=>`<a class="at ${t}" href="${h}">${I(ic,16)}<span style="min-width:0"><b>${n}</b><small>${l}</small></span></a>`).join(''):emptyState({compact:true,icon:'check',title:'Tidak ada yang perlu ditindak',desc:'Pengajuan dan leads baru muncul di sini.'}).replace('class="empty compact"','class="empty compact" style="grid-column:1/-1;padding:12px"')}</div></section>
   <div class="grid g-hero">
     <section class="card ink" style="padding:24px" aria-labelledby="hero-h">
       <div style="display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:12px"><div><div class="kick">Sell-out hari ini</div><h3 id="hero-h">Senin, 26 Oktober</h3><p class="sm muted">Semua klien · ${TODAY.length} sales lapangan</p></div><span style="display:flex;align-items:center;gap:6px">${delta(ovDayChg())}<span class="xs muted">vs kemarin</span></span></div>
@@ -2146,7 +2144,7 @@ function pageOverview(){
         <a class="btn b-onpop sm" href="#/penjualan">Lihat penjualan ${I('right',15)}</a></div>
     </section>
     <div class="hero-r">
-      <a class="card acc" href="#/approval"><span class="lb">Menunggu approval</span><span class="big">${D.approvals.length}</span><p>Absen, cuti, hapus transaksi, dan promo dari lapangan.</p>
+      <a class="card acc" href="#/approval"><span class="lb">Menunggu approval</span><span class="big">${counts().approval}</span><p>Loading, unloading, kunjungan, support task, dan Campaign &amp; POSM dari lapangan.</p>
         <span style="margin-top:8px;display:flex;justify-content:flex-end"><span class="btn b-onpop sm">Buka approval ${I('right',15)}</span></span></a>
       <div class="g-2s">
         <a class="stat ink" href="#/absensi">${statIcon('finger',5)}<small>Hadir hari ini</small><b class="tabular">${hadir+telat}<span class="u">/ ${TODAY.length}</span></b><span class="xs muted">${telat} terlambat · 1 cuti · 1 belum absen</span></a>
@@ -2278,8 +2276,8 @@ const ordText=o=>o.items.map(i=>((PRODUCTS.find(p=>p.id===i.p)||{}).name||i.p)+'
 function ordPanel(id){ const o=MD.order.find(x=>x.id===id); if(!o) return panelMissing('Pesanan'); const tot=ordTotal(o), st=o.st;
   openPanel(o.id,`${panelHero({eyebrow:'Pesanan · '+o.date,title:esc(tokoName(o.toko)),sub:byU(o.u).name+' · Taking Order',badge:spill(st,ORD_TONE[st]||'neutral'),metrics:[['Total',rp(tot)],['Item',o.items.reduce((a,i)=>a+i.q,0)+' unit'],['Kirim',o.ship]]})}${stepper(['Dibuat','Dikirim','Lunas'],st==='Menunggu batal'?'Dibuat':st,{cancelled:st==='Dibatalkan'})}<div style="height:16px"></div>
   <div class="xs muted" style="margin-bottom:8px">Item pesanan</div><div class="rows" style="margin-bottom:14px">${o.items.map(i=>{ const p=PRODUCTS.find(x=>x.id===i.p)||{name:i.p,price:0}; return `<div class="rowlink" style="cursor:default"><span class="sm fg" style="flex:1">${esc(p.name)}<span class="xs muted" style="display:block">${rp(p.price)} × ${i.q}</span></span><b class="tabular fg sm">${rp(p.price*i.q)}</b></div>`; }).join('')}</div>
-  ${st==='Menunggu batal'?blocker('Belum bisa dibatalkan:','sales mengajukan pembatalan dan menunggu approval di menu Approval (BRD 2.15.3).'):''}${st==='Dibatalkan'?banner({tone:'neutral',body:'Pesanan dibatalkan dan tidak dihitung di pencapaian target sales.'}):''}${totalFooter('Total pesanan',rp(tot))}${historyBlock(o.id)}`,
-  st==='Menunggu batal'?btn('Buka approval',{v:'accent',on:"closeLayer();go('/approval?type=Batal pesanan')"}):`${st==='Dibuat'?actionMenu([{label:'Ajukan batal',desc:'Menunggu approval sebelum dibatalkan',icon:'x',danger:true,on:`ordCancel('${id}')`}]):''}<span style="flex:1"></span>${btn('Tutup',{v:'outline',on:'closeLayer()'})}${ORD_NEXT[st]?btn('Tandai '+ORD_NEXT[st].toLowerCase(),{v:'accent',on:`ordAdvance('${id}')`}):''}`,{sub:'Pesanan (taking order)'}); }
+  ${st==='Menunggu batal'?blocker('Belum bisa dibatalkan:','pembatalan menunggu approval (BRD 2.15.3). Halaman approvalnya belum ada di dashboard.'):''}${st==='Dibatalkan'?banner({tone:'neutral',body:'Pesanan dibatalkan dan tidak dihitung di pencapaian target sales.'}):''}${totalFooter('Total pesanan',rp(tot))}${historyBlock(o.id)}`,
+  st==='Menunggu batal'?btn('Tutup',{v:'outline',on:'closeLayer()'}):`${st==='Dibuat'?actionMenu([{label:'Ajukan batal',desc:'Menunggu approval sebelum dibatalkan',icon:'x',danger:true,on:`ordCancel('${id}')`}]):''}<span style="flex:1"></span>${btn('Tutup',{v:'outline',on:'closeLayer()'})}${ORD_NEXT[st]?btn('Tandai '+ORD_NEXT[st].toLowerCase(),{v:'accent',on:`ordAdvance('${id}')`}):''}`,{sub:'Pesanan (taking order)'}); }
 function ordAdvance(id){
   const o=MD.order.find(x=>x.id===id);
   act('order/advance',{run:()=>{ o.st=ORD_NEXT[o.st]; },audit:()=>'Mengubah status pesanan '+o.id+' menjadi '+o.st,toast:()=>['Status pesanan diperbarui',o.id+' kini '+o.st.toLowerCase()+'.']});
@@ -2480,7 +2478,7 @@ function attPanel(u){ const t=TODAY.find(x=>x.u===u); if(!t) return panelMissing
   ${t.in?`<div class="grid g2" style="gap:10px;margin-bottom:14px"><div class="thumb" style="width:100%;height:150px;border-radius:18px">${I('face',36)}</div><div class="mapbox"><svg viewBox="0 0 200 150" width="100%" height="100%"><g stroke="#fff" stroke-width="10"><path d="M-10 90 L210 60M60 -10 L80 160M150 -10 L160 160"/></g>${t.mode==='WFO'?'<circle cx="100" cy="75" r="50" fill="#0A92F2" fill-opacity=".12" stroke="#0A92F2" stroke-dasharray="4 4"/>':''}<circle cx="110" cy="82" r="7" fill="#0A92F2" stroke="#fff" stroke-width="3"/></svg></div></div>
     <div class="tile" style="margin-bottom:14px"><div class="xs muted">Lokasi</div><b class="fg">${t.mode==='WFO'?s.toko+' · '+t.dist+' dari titik kerja':'WFA · Jl. Kemang Raya No. 10'}</b></div>`:`<div class="tile" style="margin-bottom:14px">${t.st==='Cuti'?'Cuti tahunan 26–28 Okt, disetujui Sari Wulandari.':'Belum absen sampai 13:00. Shift mulai 08:00.'}</div>`}
   <div class="xs muted" style="margin-bottom:6px">Oktober</div><div class="gantt"><table><tr>${ATT[u].map(c=>`<td class="c"><i ${c==='O'?'class="hatch"':''} style="${c==='O'?'':'background:'+STN[c][1]}"></i></td>`).join('')}</tr></table></div>`,
-  t.st==='Belum absen'?btn('Kirim pengingat',{v:'accent',icon:'bell',on:`closeLayer();toast('Pengingat terkirim','${s.name} menerima notifikasi untuk absen.')`}):t.st==='Terlambat'?btn('Buka approval',{v:'accent',on:"closeLayer();go('/approval?type=Absen terlambat')"}):btn('Tutup',{v:'outline',on:'closeLayer()'}),{sub:s.job+' · '+s.cabang}); }
+  t.st==='Belum absen'?btn('Kirim pengingat',{v:'accent',icon:'bell',on:`closeLayer();toast('Pengingat terkirim','${s.name} menerima notifikasi untuk absen.')`}):btn('Tutup',{v:'outline',on:'closeLayer()'}),{sub:s.job+' · '+s.cabang}); }
 
 /* ---------- Kunjungan ---------- */
 const visList=()=>D.visits.filter(v=>!v.del);
@@ -2632,24 +2630,6 @@ const LOADS_DEFAULT=[{id:'LD-2610-007',u:'sales.budi',by:'Budi Santoso',time:'07
     {id:'LD-2510-006',u:'md.rangga',by:'Rangga Saputra',time:'07:45',src:'Scan barcode',nota:'',items:[{id:'rc18',q:4,by:'scan'},{id:'kp16',q:3,by:'scan'}],val:2733000,status:'Menunggu approval'},
     {id:'LD-2510-005',u:'sales.budi',by:'Budi Santoso',time:'07:28',src:'Foto nota',nota:'SJ/1025/0377',items:[{id:'bl11',q:5,by:'ocr'}],val:1945000,status:'Disetujui'}];
 const UNLOADS_DEFAULT=[{id:'UL-2510-006',u:'sales.budi',by:'Budi Santoso',time:'17:20',src:'Foto invoice',rows:[{id:'rc18',ld:8,exp:6,act:6,tag:'OCR'},{id:'bl11',ld:6,exp:6,act:5,tag:'OCR'}],total:2310000,cash:1500000,non:810000,sel:[{id:'bl11',q:1,harga:389000}],reason:'Blender pecah di jalan, barang dibuang',doc:true,status:'Menunggu approval'}];
-function seedTokoUsul(){
-  const W={jgk:['DKI Jakarta','Jakarta Selatan','Jagakarsa','Lenteng Agung'],psm:['DKI Jakarta','Jakarta Selatan','Pasar Minggu','Pejaten Timur'],kbj:['DKI Jakarta','Jakarta Barat','Kebon Jeruk','Duri Kepa'],cpt:['Banten','Kota Tangerang Selatan','Ciputat','Ciputat'],bks:['Jawa Barat','Kota Bekasi','Bekasi Selatan','Marga Jaya']};
-  /* [akun, role, nama, pemilik, alamat, wilayah, kategori, status, tanggal, alasan] — urut lama ke baru per akun */
-  return [
-    ['sales.dimas','order','Warung Maju Bersama','Pak Joko','Jl. Kebon Jeruk Raya No. 3','kbj','Retail','Ditolak','18 Okt','Toko sudah terdaftar di master Toko'],
-    ['sales.dimas','order','Toko Sinar Abadi','Bu Lina','Jl. Pejaten Barat No. 8','psm','Semi grosir','Aktif','21 Okt'],
-    ['sales.dimas','order','Toko Berkah Jaya','Pak Anton','Jl. Raya Lenteng Agung No. 12','jgk','Retail','Menunggu Approval','25 Okt'],
-    ['sales.budi','canvas','Toko Cahaya Baru','Pak Rudi','Jl. Marga Jaya No. 5','bks','Retail','Ditolak','17 Okt','Foto toko tidak jelas'],
-    ['sales.budi','canvas','Toko Rezeki Makmur','Bu Sari','Jl. Ciputat Raya No. 21','cpt','Retail','Aktif','20 Okt'],
-    ['sales.budi','canvas','Grosir Tiga Saudara','Pak Wawan','Jl. Pejaten Raya No. 17','psm','Grosir','Menunggu Approval','25 Okt'],
-    ['sales.kevin','canvas','Elektro Mandiri','Pak Dedi','Jl. Arjuna Selatan No. 9','kbj','Retail','Ditolak','16 Okt','Alamat tidak sesuai titik lokasi'],
-    ['sales.kevin','canvas','Sumber Elektronik','Bu Rina','Jl. Dewi Sartika No. 40','cpt','Semi grosir','Aktif','22 Okt'],
-    ['sales.kevin','canvas','Toko Listrik Sentosa','Pak Agus','Jl. Moh. Kahfi II No. 14','jgk','Retail','Menunggu Approval','24 Okt'],
-    ['super.admin','spv','Kios Harapan','Bu Tuti','Jl. Ahmad Yani No. 2','bks','Retail','Ditolak','19 Okt','Nomor HP pemilik tidak bisa dihubungi'],
-    ['super.admin','spv','Toko Anugerah','Pak Bayu','Jl. Raya Ragunan No. 30','psm','Grosir','Aktif','23 Okt'],
-    ['super.admin','spv','Toko Karya Indah','Bu Maya','Jl. Jagakarsa Raya No. 7','jgk','Semi grosir','Menunggu Approval','25 Okt'],
-  ].map(([u,role,name,owner,addr,w,cat,status,tgl,alasan],i)=>{ const [prov,kota,kec,kel]=W[w]; return {id:'n'+(101+i),u,role,name,owner,phone:'08120000'+(101+i),addr,wil:{prov,kota,kec,kel},cat,ph:1,status,tgl,alasan,isNew:status==='Aktif'}; });
-}
 const SUP_HASIL_DEFAULT=[
   {id:'rina|Electronic City Kemang|Bersihkan etalase depan',u:'rina',toko:'Electronic City Kemang',task:'Bersihkan etalase depan',key:'stk1:0',foto:true,catatan:'Etalase sudah dibersihkan, kaca depan dilap',waktu:'26 Okt 08:50',status:'Menunggu approval'},
   {id:'rangga|Best Denki Senayan City|Rapikan freezer',u:'rangga',toko:'Best Denki Senayan City',task:'Rapikan freezer',key:'stk1:1',foto:true,catatan:'Freezer dirapikan per varian',waktu:'26 Okt 09:20',status:'Menunggu approval'},
@@ -2700,14 +2680,19 @@ const APR_MOD={
       return [...live_,...POSM_NILAI_DEFAULT.filter(r=>!ada.has(posmApprKey(r)))].map(x=>{ const id=posmApprKey(x), k=kep[id]||{}, brief=posmBriefOf(x), ref=brief.foto; return {id,who:aprNama(x.u),judul:x.brief,info:x.toko+' · nilai akhir '+x.final,when:x.tgl+' '+(x.jam||''),st:aprSt(k.status),alasan:k.alasanTolak,by:k.by,
         detail:()=>keyValue([['Sales',esc(aprNama(x.u))],['Jenis',esc(x.kind)],brief.acuan&&['Acuan',esc(brief.acuan)],x.own&&['Sumber','Item tambahan dari sales'],['Toko',esc(x.toko)],['Dikirim',esc(x.tgl+' '+(x.jam||''))],['Nilai AI',Number(x.ai)||0],['Selisih',(x.adj>0?'+':'')+(Number(x.adj)||0)],['Nilai akhir',Number(x.final)||0],['Alasan perubahan',esc(x.alasan||'')],['Rekomendasi',x.final>=80?'Lulus':x.final>=70?'Ditinjau Team Leader':'Foto ulang']])+aprFotos([['Foto referensi',posmImg(ref)?ref:''],['Foto dari lapangan',posmImg(x.foto)?x.foto:posmShot(POSM_WARNA[x.kind]||'#3a7bd5',aprNama(x.u),x.tgl+' · '+x.toko)]])}; }); },
     putus:(id,p)=>shSet('posmApproval',{...shRead('posmApproval',{}),[id]:{status:p.status,alasanTolak:p.alasan,by:p.diputus}})},
-  toko:{nama:'usulan toko',kolom:'Toko',rows:()=>shRead('tokoUsul',seedTokoUsul()).slice().reverse().map(x=>{ const w=x.wil||{}; return {id:x.id,who:aprNama(x.u),judul:x.name,info:x.addr,when:x.tgl,st:aprSt(x.status),alasan:x.alasan,by:x.by,
-      detail:()=>keyValue([['Sales',esc(aprNama(x.u))],['Nama pemilik',esc(x.owner||'')],['No. HP',esc(x.phone)],['Alamat',esc(x.addr)],['Provinsi',esc(w.prov)],['Kota/Kabupaten',esc(w.kota)],['Kecamatan',esc(w.kec)],['Kelurahan',esc(w.kel)],['Kategori usulan',esc(x.cat)],x.lokasi&&['Lokasi terdeteksi',esc(x.lokasi)],['Tanggal usul',esc(x.tgl)]])+aprFotos(fotoSimL(fotoToko(x,aprNama(x.u))))}; }),
-    putus:(id,p)=>aprUbah('tokoUsul',seedTokoUsul,x=>x.id===id,{status:p.status==='Disetujui'?'Aktif':'Ditolak',alasan:p.alasan,by:p.diputus,isNew:p.status==='Disetujui'})}
+
 };
-/* Usulan yang diterima (di web atau mobile) masuk master Toko sebagai Toko Sementara. */
+/* Data yang diisi sales untuk Toko Sementara. Dibaca dari data bersama (tokoUsul, tokoBaruSales); data contoh memakai t.isian. */
+function tokoIsian(t){ if(!t||t.sumber!=='Input sales') return '';
+  const x=shRead('tokoUsul',[]).find(a=>a.id===t.id)||shRead('tokoBaruSales',[]).find(a=>a.id===t.id)||t.isian;
+  if(!x) return callout('Data isian sales untuk toko ini tidak tersimpan.');
+  const w=x.wil||{}, nama=aprNama(x.u);
+  return `<section aria-label="Data input sales">${subSec('Data input sales',keyValue([['Sales',esc(nama)],x.tgl&&['Tanggal input',esc(x.tgl)],['Nama toko',esc(x.name)],['Nama pemilik',esc(x.owner||'')],['No. HP',esc(x.phone||'')],['Alamat',esc(x.addr)],['Provinsi',esc(w.prov||'')],['Kota/Kabupaten',esc(w.kota||'')],['Kecamatan',esc(w.kec||'')],['Kelurahan',esc(w.kel||'')],['Kategori usulan',esc(x.cat)],x.lokasi&&['Lokasi terdeteksi',esc(x.lokasi)],x.by&&['Disetujui oleh',esc(x.by)]]))}${x.ph?aprFotos(fotoSimL(fotoToko({...x,tgl:x.tgl||''},nama))):subSec('Foto toko','<p class="xs muted">Tidak ada foto tersimpan.</p>')}</section><b class="fg sm" style="display:block;margin-top:18px">Data master toko</b>`;
+}
+/* Usulan yang diterima Team Leader masuk master Toko sebagai Toko Sementara. */
 function syncTokoUsul(){ shRead('tokoUsul',[]).forEach(n=>{ if(n.status!=='Aktif'||!n.by||TOKO.some(t=>t.id===n.id||t.name===n.name)) return; const s=String(n.u).split('.').pop();
-  TOKO.push({id:n.id,name:esc(n.name),cat:esc(n.cat),cabang:'Jakarta Selatan',dealer:'–',sales:[s],addr:esc(n.addr),client:'cl1',mapClients:['cl1'],sumber:'Input sales',status:'Takeout',radius:100,coord:'-6.2900, 106.8000'}); }); }
-const aprPending=k=>k==='umum'?D.approvals.length:APR_MOD[k].rows().filter(r=>r.st==='Menunggu').length;
+  TOKO.push({id:n.id,name:esc(n.name),cat:esc(n.cat),cabang:'Jakarta Selatan',dealer:'–',sales:[s],addr:esc(n.addr),...(n.wil||{}),client:'cl1',mapClients:['cl1'],sumber:'Input sales',status:'Takeout',radius:100,coord:'-6.2900, 106.8000'}); }); }
+const aprPending=k=>APR_MOD[k].rows().filter(r=>r.st==='Menunggu').length;
 const aprViewTabs=()=>APR_TABS.filter(([k])=>aprCan(k));
 const aprTotal=()=>aprViewTabs().reduce((n,[k])=>n+aprPending(k),0);
 const aprEnc=id=>encodeURIComponent(id).replace(/'/g,'%27');
@@ -2738,62 +2723,9 @@ function aprTolak(k,eid){ if(!aprCan(k,1)) return noAccess(); confirmAsk({title:
 function pageApproval(q){
   const tabs=aprViewTabs();
   if(!tabs.length) return {title:'Approval',html:card('Approval',emptyState({icon:'shield',title:'Role kamu tidak punya akses approval',desc:'Minta Admin SIM mengaktifkan tab approval untuk role kamu di menu IAM.'}))};
-  const minta=q.tab||(q.type?'umum':''), tab=tabs.some(t=>t[0]===minta)?minta:tabs[0][0];
-  return {title:'Approval',html:`<div style="margin-bottom:4px">${utabs(tabs.map(([k,l])=>[k,l,aprPending(k)]),tab,'aprTab')}</div>${tab==='umum'?aprUmum(q):aprModul(tab,q)}`};
+  const minta=q.tab||'', tab=tabs.some(t=>t[0]===minta)?minta:tabs[0][0];
+  return {title:'Approval',html:`<div style="margin-bottom:4px">${utabs(tabs.map(([k,l])=>[k,l,aprPending(k)]),tab,'aprTab')}</div>${aprModul(tab,q)}`};
 }
-
-function aprUmum(q){
-  const types=[...new Set(D.approvals.map(a=>a.type))]; const t=q.type||''; const rows=D.approvals.filter(a=>!t||a.type===t).map(a=>({...a,_id:a.id}));
-  const S=ST.sel.apr||(ST.sel.apr=new Set()); [...S].forEach(id=>{ if(!D.approvals.find(a=>a.id===id)) S.delete(id); });
-  const bisa=aprCan('umum',1);
-  return `
-  <div style="margin-bottom:16px">${filterCard({chips:{key:'type',val:t,label:'Jenis',items:[['','Semua',D.approvals.length],...types.map(x=>[x,x,D.approvals.filter(a=>a.type===x).length])]},clear:t?"setQ({type:''})":'',summary:t?`Menampilkan <b class="fg">${rows.length}</b> pengajuan jenis ${esc(t)}.`:''})}</div>
-  ${card('Daftar pengajuan',`${S.size?`<div class="bulk"><span style="flex:1">${S.size} dipilih</span>${btn('Tolak',{v:'onpop',size:'sm',on:`rejectModal([${[...S].map(i=>`'${i}'`).join(',')}])`})}${btn('Terima',{v:'accent',size:'sm',on:`approveAsk([${[...S].map(i=>`'${i}'`).join(',')}])`})}</div>`:''}
-    ${dataTable('apr',{rows,select:bisa,rowClick:r=>`aprPanel('${r.id}')`,empty:'Semua pengajuan sudah diproses.',cols:[
-      {label:'Pengaju',render:r=>`<span style="display:flex;gap:10px;align-items:center">${av(r.u?byU(r.u).name:r.by)}<span><span class="fg" style="font-weight:500">${r.u?byU(r.u).name:r.by}</span><span class="xs muted" style="display:block">${r.when}</span></span></span>`,prim:true},
-      {label:'Jenis',render:r=>tag(r.type,r.type==='Promo baru'?'info':'accent')},{label:'Detail',k:'detail'},{label:'Alasan',render:r=>`<span class="muted">“${esc(r.reason)}”</span>`,hide:true},
-      ...(bisa?[{label:'',render:r=>`<span style="display:flex;gap:6px;justify-content:flex-end" onclick="event.stopPropagation()">${btn('Tolak',{v:'outline',size:'sm',on:`rejectModal(['${r.id}'])`})}${btn('Terima',{v:'solid',size:'sm',on:`approveAsk(['${r.id}'])`})}</span>`,align:'r'}]:[])]})}`)}`;
-}
-function approveAsk(ids){
-  if(!aprCan('umum',1)) return noAccess();
-  confirmAsk({title:ids.length>1?`Terima ${ids.length} pengajuan?`:'Terima pengajuan ini?',desc:'Pengaju diberi tahu di aplikasi. Perubahan langsung berlaku.',confirmLabel:'Terima',on:`approve([${ids.map(i=>`'${i}'`).join(',')}])`});
-}
-function approve(ids){
-  const rows=D.approvals.filter(a=>ids.includes(a.id)), who=a=>(a.u&&byU(a.u)?.name)||a.by||'';
-  if(!aprCan('umum',1)) return noAccess();
-  act('approval/approve',{
-    run:()=>{ rows.forEach(a=>{ if(a.type==='Hapus penjualan'){ const t=TRX.find(x=>x.id===a.ref); if(t) t.st='Dihapus'; } if(a.type==='Batal pesanan'){ const o=(MD.order||[]).find(x=>x.id===a.ref); if(o) o.st='Dibatalkan'; } if(a.type==='Cuti'&&a.dari) shSet('cutiDisetujui',[...cutiList(),{u:a.u,dari:a.dari,sampai:a.sampai}]); }); D.approvals=D.approvals.filter(a=>!ids.includes(a.id)); ids.forEach(i=>ST.sel.apr?.delete(i)); },
-    audit:`Menerima ${rows.length} pengajuan`,
-    toast:[ids.length>1?`${ids.length} pengajuan diterima`:'Pengajuan diterima',rows.length===1?`${rows[0].type} · ${who(rows[0])}. Pengaju diberi tahu.`:'Pengaju diberi tahu di aplikasi.']});
-}
-function rejectModal(ids){
-  if(!aprCan('umum',1)) return noAccess();
-  confirmAsk({title:ids.length>1?`Tolak ${ids.length} pengajuan?`:'Tolak pengajuan ini?',desc:'Pengaju menerima alasan penolakan di aplikasi.',confirmLabel:'Tolak',destructive:true,needs:'#rj',
-    body:'<label class="field"><span><label for="rj">Alasan penolakan</label><b class="req" aria-hidden="true">*</b></span><textarea class="ta short" id="rj" placeholder="Tulis alasan penolakan" aria-required="true"></textarea></label>',
-    on:`doReject([${ids.map(i=>`'${i}'`).join(',')}])`});
-}
-function doReject(ids){
-  if(!$('#rj').value.trim()) return;
-  const rows=D.approvals.filter(a=>ids.includes(a.id));
-  if(!aprCan('umum',1)) return noAccess();
-  act('approval/reject',{
-    run:()=>{ rows.forEach(a=>{ if(a.type==='Hapus penjualan'){ const t=TRX.find(x=>x.id===a.ref); if(t) t.st='Terkirim'; } if(a.type==='Batal pesanan'){ const o=(MD.order||[]).find(x=>x.id===a.ref); if(o) o.st='Dibuat'; } }); D.approvals=D.approvals.filter(a=>!ids.includes(a.id)); ids.forEach(i=>ST.sel.apr?.delete(i)); },
-    audit:`Menolak ${rows.length} pengajuan`,toast:[ids.length>1?`${ids.length} pengajuan ditolak`:'Pengajuan ditolak','Alasan terkirim ke pengaju.','default']});
-}
-/* Data asal pengajuan transaksi dan cuti, bila tercatat di dashboard. */
-function aprTerkait(a){
-  if(a.type==='Cuti'&&a.dari) return subSec('Data cuti',keyValue([['Dari',esc(a.dari)],['Sampai',esc(a.sampai)]]));
-  const ref=a.ref||((a.detail||'').match(/(TRX|PO)-[0-9-]+/)||[])[0]; if(!ref) return '';
-  if(a.type==='Batal pesanan'){ const o=(MD.order||[]).find(x=>x.id===ref); return o?subSec('Data pesanan',keyValue([['Nomor',esc(o.id)],['Toko',esc(tokoName(o.toko))],['Tanggal pesan',esc(o.date)],['Tanggal kirim',esc(o.ship)],['Total',rp(ordTotal(o))]]))+aprList('Produk',o.items.map(i=>{ const p=PRODUCTS.find(y=>y.id===i.p); return [p?p.name:i.p,rp(priceAt(i.p,o.toko)),'×'+i.q]; })):''; }
-  if(a.type==='Hapus penjualan'){ const t=TRX.find(x=>x.id===ref); if(!t) return '';
-    return subSec('Data penjualan',keyValue([['Nomor',esc(t.id)],t.toko&&['Toko',esc(t.toko)],t.p&&['Produk',esc(PRODUCTS.find(y=>y.id===t.p)?.name||t.pname||t.p)],t.date&&['Tanggal',esc(t.date)],t.q&&['Jumlah',t.q+' unit'],t.total&&['Total',rp(t.total)],t.cust&&t.cust.name&&['Pembeli',esc(t.cust.name)],t.invNo&&['Nomor invoice',esc(t.invNo)]]))+aprFotos([['Foto invoice',posmImg(t.invFoto)?t.invFoto:'']]); }
-  return '';
-}
-function aprPanel(id){ const a=D.approvals.find(x=>x.id===id); if(!a) return panelMissing('Pengajuan'); const who=a.u?byU(a.u):null;
-  openPanel(a.type,`<a class="rowlink" ${who?`href="#/absensi?q=${encodeURIComponent(who.name)}" onclick="closeLayer()"`:''} style="margin-bottom:12px">${av(who?who.name:a.by,'md')}<span style="flex:1"><b class="fg sm" style="display:block">${who?who.name:a.by}</b><span class="xs muted">${who?who.job+' · '+who.cabang:'Admin'} · ${a.when}</span></span></a>
-  <div class="tile" style="margin-bottom:12px"><div class="xs muted">Detail</div><b class="fg">${a.detail}</b></div>
-  <div class="tile"><div class="xs muted">Alasan</div><span class="fg">“${esc(a.reason)}”</span></div>${aprTerkait(a)}`,
-  aprCan('umum',1)?`${btn('Tolak',{v:'card',on:`rejectModal(['${id}'])`})}${btn('Terima',{v:'accent',on:`approve(['${id}'])`})}`:btn('Tutup',{v:'outline',on:'closeLayer()'}),{sub:'Pengajuan'}); }
 
 /* ---------- Target & sell-in ---------- */
 function pageTarget(q){
@@ -2854,7 +2786,7 @@ function promoPanel(id){ const p=D.promos.find(x=>x.id===id); if(!p) return pane
   <div class="tile" style="margin-bottom:10px"><div class="xs muted">Produk</div><b class="fg">${p.prod}</b></div><div class="tile" style="margin-bottom:10px"><div class="xs muted">Berlaku di</div><b class="fg">${p.scope}</b></div>
   ${callout(p.combine?'Promo ini <b>bisa digabung</b>: aplikasi menghitung semua promo yang berlaku sekaligus (BRD 7.1.8).':'Promo ini <b>tidak bisa digabung</b>: di aplikasi, sales memilih salah satu promo sesuai pilihan pelanggan (BRD 7.1.9).')}
   ${p.cust?`<div style="margin-top:10px">${callout('Cashback e-wallet: data pelanggan wajib diisi saat penjualan (BRD 7.1.6).','blue')}</div>`:''}${historyBlock(p.name)}`,
-  p.status==='Menunggu approval'?btn('Buka approval',{v:'accent',on:"closeLayer();go('/approval?type=Promo baru')"}):btn('Tutup',{v:'outline',on:'closeLayer()'}),{sub:p.id}); }
+  btn('Tutup',{v:'outline',on:'closeLayer()'}),{sub:p.id}); }
 function promoDelAsk(id){ const p=D.promos.find(x=>x.id===id);
   openModal(`<h2 class="pt">Ajukan hapus ${esc(p.name)}?<i>.</i></h2><p class="dlg-d">Menghapus promo perlu approval (BRD III.2.9). Promo tetap aktif sampai disetujui, lalu disembunyikan dan tetap tersimpan untuk audit (soft delete).</p><div class="dlg-f">${btn('Batal',{v:'outline',on:'closeLayer()'})}${btn('Ajukan hapus',{v:'danger-solid',icon:'trash',on:`promoDel('${id}')`})}</div>`); }
 function promoDel(id){
@@ -3071,7 +3003,7 @@ function genPerm(kind){
     p[m]=a; }); return p;
 }
 /* Hak akses approval per tab, diatur per role di IAM. Tiap tab punya dua izin: [Lihat, Putuskan]. */
-const APR_TABS=[['loading','Loading barang'],['unloading','Unloading barang'],['visit','Kunjungan'],['support','Support task'],['posm','Campaign & POSM'],['toko','Usulan toko'],['umum','Absensi & transaksi']];
+const APR_TABS=[['loading','Loading barang'],['unloading','Unloading barang'],['visit','Kunjungan'],['support','Support task'],['posm','Campaign & POSM']];
 function genAPerm(id){ const a=['r1','r2','r7','r17','r90'].includes(id)?[true,true]:['r18','r19','r20','r22'].includes(id)?[true,false]:[false,false]; return Object.fromEntries(APR_TABS.map(([k])=>[k,[...a]])); }
 const MD={
   client:[
@@ -3331,6 +3263,7 @@ TOKO.forEach(t=>{ t.sumber=t.sumber||'Dari client'; t.mapClients=t.mapClients||[
 /* Usulan (11 Nov 2026): toko baru dari canvasser langsung aktif dan masuk Toko Sementara (status Takeout). */
 TOKO.push({id:'nb1',name:'Toko Maju Elektronik Cinere',cat:'Retail',cabang:'',prov:'Jawa Barat',kota:'Kota Depok',kec:'Cinere',kel:'Cinere',dealer:'CV Mitra Elektrindo',sales:['budi'],addr:'Jl. Cinere Raya 21',client:'cl1',mapClients:['cl1'],sumber:'Input sales',status:'Takeout',radius:100,coord:'-6.3260, 106.7790'});
 { const b=MD.user.find(x=>x.id==='budi'); if(b) b.toko=[...(b.toko||[]),'nb1']; }
+TOKO.find(t=>t.id==='nb1').isian={u:'budi',tgl:'24 Okt',name:'Toko Maju Elektronik Cinere',owner:'Pak Surya',phone:'081200000301',addr:'Jl. Cinere Raya 21',wil:{prov:'Jawa Barat',kota:'Kota Depok',kec:'Cinere',kel:'Cinere'},cat:'Retail',ph:2,lokasi:'Jl. Cinere Raya 21'};
 ['c1','o1'].forEach(id=>{ const t=TOKO.find(x=>x.id===id); if(t) t.mapClients=['cl1','cl4']; });
 const tokoClients=t=>t.mapClients&&t.mapClients.length?t.mapClients:[t.client];
 const cabNames=()=>[...new Set(live('cabang').filter(c=>c.status==='Aktif').map(c=>c.name))];
@@ -3428,7 +3361,7 @@ const ENT={
       {label:'Toko',render:r=>live('toko').filter(t=>t.cat===r.name).length,align:'r'},{label:'Status',render:r=>stPill(r.status)}],
     inUse:r=>{ const n=live('toko').filter(t=>t.cat===r.name).length; return n?`Kategori ini dipakai ${n} toko. Pindahkan tokonya ke kategori lain dulu, atau nonaktifkan kategori (BRD 2.4.4).`:''; },
     onRename:(old,nw)=>TOKO.forEach(t=>{ if(t.cat===old) t.cat=nw; })},
-  toko:{label:'Toko',plural:'Daftar toko',prefix:'t',store:()=>TOKO,title:r=>r.name,search:r=>r.name+r.addr+r.cabang+r.cat+wilLine(r),unique:'name',hideCols:q=>q.src==='Input sales'?['Status']:[],stChips:q=>q.src==='Input sales'?[]:q.src==='Dari client'?['Aktif','Nonaktif']:['Aktif','Nonaktif','Takeout'],promote:{label:'Simpan ke Toko Client',fn:'tokoToClient'},filter:(r,q)=>(!q.src||(r.sumber||'Dari client')===q.src)&&(!q.cbk||(q.cbk==='none'?!r.cabang:r.cabang===q.cbk))&&(!q.pv||r.prov===q.pv),blank:()=>({client:'cl1',cat:'Retail',cabang:'',prov:'',kota:'',kec:'',kel:'',dealer:dealerNames()[0],radius:100,sales:[],coord:'',sumber:'Dari client'}),
+  toko:{label:'Toko',plural:'Daftar toko',prefix:'t',store:()=>TOKO,title:r=>r.name,extraTop:r=>tokoIsian(r),search:r=>r.name+r.addr+r.cabang+r.cat+wilLine(r),unique:'name',hideCols:q=>q.src==='Input sales'?['Status']:[],stChips:q=>q.src==='Input sales'?[]:q.src==='Dari client'?['Aktif','Nonaktif']:['Aktif','Nonaktif','Takeout'],promote:{label:'Simpan ke Toko Client',fn:'tokoToClient'},filter:(r,q)=>(!q.src||(r.sumber||'Dari client')===q.src)&&(!q.cbk||(q.cbk==='none'?!r.cabang:r.cabang===q.cbk))&&(!q.pv||r.prov===q.pv),blank:()=>({client:'cl1',cat:'Retail',cabang:'',prov:'',kota:'',kec:'',kel:'',dealer:dealerNames()[0],radius:100,sales:[],coord:'',sumber:'Dari client'}),
     fields:[{k:'name',label:'Nama toko',req:true},{k:'client',label:'Client pemilik data',type:'select',req:true,opts:()=>{ const cur=FORM&&FORM.id?(TOKO.find(t=>t.id===FORM.id)||{}).client:''; return live('client').filter(c=>c.status==='Aktif'||c.id===cur).map(c=>[c.id,c.name]); },hint:'Client lain yang dilayani toko ini diatur di menu Mapping outlet'},
       {k:'sumber',label:'Sumber toko',type:'ro',fmt:v=>v==='Input sales'?'Toko Sementara (input sales)':'Toko Client',hint:'Toko Sementara adalah hasil input sales di lapangan. Ubah jadi Toko Client lewat tombol Simpan ke Toko Client'},
       {k:'cat',label:'Kategori toko',type:'select',req:true,opts:()=>live('kat').filter(k=>k.status==='Aktif').map(k=>k.name)},
@@ -5520,7 +5453,7 @@ const ROUTES={'/':pageOverview,'/penjualan':pagePenjualan,'/absensi':pageAbsensi
 /* ---------- Penyimpanan data dashboard (D6) ----------
    Perubahan di dashboard disimpan sebagai snapshot berversi. Data bersama dengan mobile tetap di salesapp.shared.v1.
    Naikkan DASH_VER bila bentuk data contoh berubah, supaya snapshot lama dibuang dan data contoh baru dipakai. */
-const DASH_VER=30;
+const DASH_VER=31;
 const PARAM={};
 const dashData=()=>({D,MD,TOKO,TRX,INFO,POSM,AR,KLAIM,ATT,REK_ADJ,PARAM});
 function restoreInto(t,src){

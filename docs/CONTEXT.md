@@ -274,9 +274,11 @@ Permintaan pemilik mockup. Hanya `mobile/index.html` yang berubah.
 
 ## 11. Approval di dashboard per tab dan izin per role (30 Nov 2026, Usulan)
 
-- **Menu Approval** punya tab Loading barang, Unloading barang, Kunjungan, Support task, Campaign & POSM, Usulan toko, dan Absensi & transaksi (isi halaman lama). Enam tab pertama: daftar, detail, lalu Tolak (alasan wajib) atau Terima.
+- **Menu Approval** punya tab Loading barang, Unloading barang, Kunjungan, Support task, dan Campaign & POSM. Semua tab: daftar, detail, lalu Tolak (alasan wajib) atau Terima.
 - **IAM:** form role punya tabel Hak akses approval (Lihat dan Putuskan per tab, `aperm`), tampil untuk role berplatform Web. Bawaan: Admin SIM, Admin Klien, Team Leader, FFOR penuh; Direktur, HR, Manager, Client hanya lihat. Super Admin selalu penuh. Akun demo memakai role r1, r2, dan r90. `DASH_VER` naik ke 30.
 - **Data bersama:** `cvLoads`, `cvUnloads`, `tokoUsul` (baru), `visitReq`, `supportHasil`, `posmNilai`, `posmApproval`. Data contoh harus sama di kedua file. Usulan toko yang diterima masuk Toko Sementara dengan kategori usulan.
 - **Belum:** izin ini belum mengatur menu approval di mobile, data approval belum disaring per tim atau client, dan layar yang sedang terbuka baru membaca keputusan dari aplikasi lain setelah berpindah halaman. Catatan "Belum selaras" di bagian 10 sudah diselesaikan oleh bagian ini.
 - **Isi detail approval (30 Nov 2026):** detail di mobile dan dashboard menampilkan seluruh isian sales (cara input per produk, nota, selisih, retur, catatan, acuan, lokasi) dan fotonya. Aplikasi tidak menyimpan foto asli, jadi foto dibuat sebagai gambar simulasi ber-watermark (`fotoSim`), kecuali Campaign & POSM yang memakai gambar yang sudah ada. Tab Absensi & transaksi menambah data pesanan, penjualan, atau cuti bila tercatat; tidak ada foto absen di data contohnya.
+- **Revisi 30 Nov 2026:** tab Usulan toko dan Absensi & transaksi dihapus dari dashboard. Usulan toko diputuskan Team Leader di mobile. Absen terlambat, pulang cepat, cuti, hapus penjualan, batal pesanan, dan promo baru **tidak punya halaman approval** di dashboard maupun mobile. `DASH_VER` 31.
+- **Toko Sementara:** detail toko menampilkan seluruh isian sales (pemilik, HP, wilayah, kategori usulan, lokasi, tanggal) beserta foto toko (gambar simulasi).
 
