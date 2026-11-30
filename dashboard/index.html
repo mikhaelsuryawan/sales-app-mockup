@@ -703,6 +703,24 @@ textarea.ta[aria-invalid=true]{border-color:var(--danger)}
 
 /* charts: satu warna sorot, sisanya ink atau abu; grid solid 1px; tooltip HTML */
 .cc{position:relative;display:flex;gap:8px;margin-top:20px}
+/* Baris chart laporan: tinggi kartu sama dan isinya mengisi kartu, tanpa ruang kosong. */
+.rc-row{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:16px;align-items:stretch}
+.rc-row+.rc-row{margin-top:16px}
+.rc-row>.card,.rc-fill>.card{display:flex;flex-direction:column}
+.rc-row>.card>.rows,.rc-fill>.card>.rows{flex:1}
+.rc-row>.card>.rows>*,.rc-fill>.card>.rows>*{flex:1 0 auto}
+.rc-row .donut-wrap,.rc-fill .donut-wrap{flex:1;align-content:center;justify-content:center}
+.rc-row>.card>.empty,.rc-fill>.card>.empty{flex:1;justify-content:center}
+.rc-row .cc,.rc-fill .cc{flex:1}
+.rc-row .cc-main,.rc-fill .cc-main{display:flex;flex-direction:column}
+.rc-row .cc-plot,.rc-fill .cc-plot{flex:1;height:auto;min-height:220px}
+.rc-row .cc-axis,.rc-fill .cc-axis{height:auto;min-height:220px;margin-bottom:24px}
+.rc-wide>.card>.rows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start}
+.rc-wide>.card>.rows>:last-child:nth-child(odd){grid-column:1/-1}
+/* Donat di samping chart kolom disusun menurun supaya tingginya sepadan; donat di kartu yang tinggi diperbesar. */
+@media(min-width:1280px){.rc-row:has(.cc) .donut-wrap{flex-direction:column;flex-wrap:nowrap;align-items:center}.rc-row:has(.cc) .dleg{flex:none;align-self:stretch}.rc-row:has(.cc) .donut,.rc-fill .donut{width:240px;height:240px}.rc-row:has(.cc) .donut svg,.rc-fill .donut svg{width:100%;height:100%}}
+@media(max-width:1279px){.rc-row{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){.rc-wide>.card>.rows{grid-template-columns:minmax(0,1fr)}}
 .cc-axis{position:relative;height:220px;flex:none;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
 .cc-axis span{position:absolute;right:0;transform:translateY(50%);white-space:nowrap}
 .cc-main{flex:1;min-width:0}
@@ -2230,7 +2248,7 @@ function pagePenjualan(q){
   return {title:'Laporan penjualan',html:`
   
   <div style="margin-bottom:16px">${repFilters(q)}</div>
-  <div class="grid g-side g-rank" style="margin-bottom:16px">
+  <div class="grid g-side g-rank rc-fill" style="margin-bottom:16px">
     ${card('Penjualan '+ser.unit,`${data.length?columnChart({data,sel:si,onSel:'penSel',label:'Penjualan '+ser.unit}):'<p class="muted sm">Tidak ada data pada rentang ini.</p>'}
       <div class="legend" style="margin-top:12px"><span><i class="capkey"></i>Target ${ser.unit} mengikuti filter</span><span>Pilih kolom untuk melihat ${ser.unit==='harian'?'tanggal':'bulan'}, lalu telusuri di kartu sebelah.</span></div>`,
       {acts:`${btn('PDF',{v:'outline',size:'sm',icon:'down',on:"toast('Laporan diunduh','penjualan_"+repRange(q).from+"_"+repRange(q).to+".pdf')"})}${btn('Excel',{v:'outline',size:'sm',icon:'down',on:"toast('Laporan diunduh','penjualan_"+repRange(q).from+"_"+repRange(q).to+".xlsx')"})}`})}
@@ -2239,9 +2257,11 @@ function pagePenjualan(q){
       <div class="xs muted" style="margin-bottom:8px">Level: ${LEVELS[level]} · klik baris untuk turun satu level</div>
       ${barList(list.map(([n,v])=>({label:n,value:v,on:`drillTo('${esc(n)}')`})),{fmt:jt,chev:level<2,empty:'Tidak ada penjualan di level ini'})}`)}
   </div>
-  <div class="grid g-side" style="margin-bottom:16px">
+  <div class="rc-row rc-wide rc-komposisi" style="--n:1">
     ${card('Komposisi sub kategori',`${donut('cat',mix.items.map(([l,v,s])=>({label:l,value:v,slot:s,share:v,fmt:v+'%'})),{total:jt(mix.tot).replace('Rp',''),caption:'sell-out '+repLabel(q),link:it=>`setQ({cat:'${it.label}'})`})}
       ${catF?`<div class="callout blue" style="margin-top:14px">${I('tag',18)}<span>Tabel difilter kategori <b>${catF}</b>. <button style="color:var(--accent-text);font-weight:600" onclick="setQ({cat:''})">Hapus filter</button></span></div>`:''}`)}
+  </div>
+  <div class="rc-row rc-wide" style="--n:1;margin:16px 0">
     ${card('Promo berjalan',`<div class="rows">${D.promos.filter(p=>p.status==='Aktif').map(p=>`<a class="rowlink" href="#/promo"><span class="si" style="width:36px;height:36px;border-radius:12px;display:grid;place-items:center;${POPS[p.combine?3:1]}">${I('tag',16)}</span><span style="flex:1;min-width:0"><b class="fg sm" style="display:block">${p.name}</b><span class="xs muted">${p.prod} · ${p.combine?'bisa digabung':'tidak bisa digabung'}</span></span><b class="tabular sm fg">${p.used}×</b></a>`).join('')}</div>`)}
   </div>
   ${repBar(q,tab)}
@@ -5423,7 +5443,18 @@ function rcDonut(id,title,pairs,{fmt=num,caption='total',desc=''}={}){ const top
 function rcNoop(){}
 const rcPerBulan=(rows,val)=>{ const m=new Map(); rows.filter(r=>r.iso).forEach(r=>{ const k=r.iso.slice(0,7); m.set(k,(m.get(k)||0)+val(r)); }); return [...m].sort().map(([k,v])=>({label:LD_MN[+k.slice(5)]||k.slice(5),value:v})); };
 function rcKolom(title,data,{fmt=num,desc=''}={}){ return card(title,data.length?columnChart({data,sel:data.length-1,onSel:'rcNoop',fmt,targets:false,label:title}):emptyState({compact:true,icon:'chart',title:'Tidak ada data untuk filter ini.'}),{desc}); }
-const rcCharts=list=>`<div class="grid g2" style="margin-bottom:16px">${list.join('')}</div>`;
+/* Susunan chart tanpa ruang kosong: chart ringkas (donat, kolom, kosong) berbagi satu baris; daftar batang dipasangkan
+   hanya dengan daftar yang tingginya mirip, sisanya selebar halaman dengan isi dua kolom. */
+function rcCharts(list){
+  const info=list.filter(Boolean).map(h=>({h,ringkas:/class="donut-wrap"|<figure class="cc"|class="empty/.test(h),n:(h.match(/role="progressbar"|class="rowlink/g)||[]).length}));
+  const pendek=info.filter(x=>x.ringkas), panjang=info.filter(x=>!x.ringkas).sort((a,b)=>b.n-a.n), baris=[];
+  for(let i=0;i<pendek.length;){ const sisa=pendek.length-i, ambil=sisa===4?2:Math.min(3,sisa); baris.push(pendek.slice(i,i+=ambil)); }
+  const mirip=(a,b)=>b&&b.n>=a.n-1;
+  for(let i=0;i<panjang.length;){ const a=panjang[i];
+    if(panjang.length-i===3&&panjang[i+2].n>=a.n-1){ baris.push(panjang.slice(i,i+=3)); }
+    else if(mirip(a,panjang[i+1])){ baris.push(panjang.slice(i,i+=2)); }
+    else { baris.push([a]); i++; } }
+  return `<div style="margin-bottom:16px">${baris.map(b=>`<div class="rc-row ${b.length===1?'rc-wide':''}" style="--n:${b.length}">${b.map(x=>x.h).join('')}</div>`).join('')}</div>`; }
 const rcStats=list=>`<div class="stats" style="margin-bottom:16px">${list.map(([l,v,s])=>`<div class="stat"><small>${l}</small><b class="tabular">${v}</b><span class="xs muted">${s||''}</span></div>`).join('')}</div>`;
 const rcCol=(label,get,o={})=>({label,render:r=>esc(String(get(r)??'–')),...o});
 const rcUnduh=nama=>['PDF','Excel'].map(f=>btn(f,{v:'outline',size:'sm',icon:'down',on:`toast('Laporan diunduh','${nama.replace(/'/g,'')}, ${f}, sesuai filter yang aktif.')`})).join('');
