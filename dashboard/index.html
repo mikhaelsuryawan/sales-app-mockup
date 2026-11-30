@@ -2034,9 +2034,9 @@ function syncUserBawa(){ try{ const m={}; MD.user.forEach(u=>{ if(JP_ROLES.inclu
 function syncOwnVisits(){ try{ shRead('fmOwnVisits',[]).forEach(o=>{ if(D.visits.some(v=>v.id===o.id)) return; D.visits.push({id:o.id,u:o.u,place:o.place,plan:o.time,period:'Sekali',days:[],tasks:FM_TASKS_LABEL,cin:'',cout:'',dur:'',photos:0,status:'Belum',by:'sales'}); }); }catch(e){} }
 /* Daftar toko yang ditugaskan per sales ditulis ke data bersama. Mobile memakainya untuk aturan menambah jadwal: lebih dari satu toko boleh, satu toko tidak. */
 function syncPenugasanToko(){ try{ const m=Object.fromEntries(MD.user.map(u=>[u.id,tokoOfU(u.id).map(t=>t.name)])); if(JSON.stringify(shRead('penugasanToko',{}))!==JSON.stringify(m)) shSet('penugasanToko',m);
-    const c=Object.fromEntries(TOKO.filter(t=>!t.del&&t.coord).map(t=>[t.name,t.coord.split(',').map(x=>+x.trim())])); if(JSON.stringify(shRead('tokoCoord',{}))!==JSON.stringify(c)) shSet('tokoCoord',c); }catch(e){} }
+    const c=Object.fromEntries(TOKO.filter(t=>!t.del&&coordPair(t.lat,t.lng)).map(t=>[t.name,coordPair(t.lat,t.lng)])); if(JSON.stringify(shRead('tokoCoord',{}))!==JSON.stringify(c)) shSet('tokoCoord',c); }catch(e){} }
 function syncUserOff(){ try{ const m={}; MD.user.forEach(u=>{ if(u.off) m[u.id]=u.off; }); if(JSON.stringify(shRead('userOff',{}))!==JSON.stringify(m)) shSet('userOff',m); }catch(e){} }
-function syncTokoBaru(){ shRead('tokoBaruSales',[]).forEach(n=>{ if(TOKO.some(t=>t.id===n.id)) return; TOKO.push({id:n.id,name:n.name,cat:n.cat,cabang:'Jakarta Selatan',dealer:'–',sales:[n.u],addr:n.addr,...(n.wil||{}),client:'cl1',mapClients:['cl1'],sumber:'Input sales',status:'Takeout',radius:100,coord:'-6.2900, 106.8000'}); const us=MD.user.find(x=>x.id===n.u); if(us&&!(us.toko||[]).includes(n.id)) us.toko=[...(us.toko||[]),n.id]; }); }
+function syncTokoBaru(){ shRead('tokoBaruSales',[]).forEach(n=>{ if(TOKO.some(t=>t.id===n.id)) return; TOKO.push({id:n.id,name:n.name,cat:n.cat,cabang:'Jakarta Selatan',dealer:'–',sales:[n.u],addr:n.addr,...(n.wil||{}),client:'cl1',mapClients:['cl1'],sumber:'Input sales',status:'Takeout',radius:100,lat:-6.2900,lng:106.8000}); const us=MD.user.find(x=>x.id===n.u); if(us&&!(us.toko||[]).includes(n.id)) us.toko=[...(us.toko||[]),n.id]; }); }
 function render(scrollTop=true){
   navRebuild();
   syncProducts(); refreshDerived(); syncApp(); syncTokoBaru(); syncUserOff(); syncUserBawa(); syncUserTambah(); syncPenugasanToko(); syncOwnVisits(); syncVisitReq(); syncLeadBaru(); syncTokoUsul();
@@ -2691,7 +2691,7 @@ function tokoIsian(t){ if(!t||t.sumber!=='Input sales') return '';
 }
 /* Usulan yang diterima Team Leader masuk master Toko sebagai Toko Sementara. */
 function syncTokoUsul(){ shRead('tokoUsul',[]).forEach(n=>{ if(n.status!=='Aktif'||!n.by||TOKO.some(t=>t.id===n.id||t.name===n.name)) return; const s=String(n.u).split('.').pop();
-  TOKO.push({id:n.id,name:esc(n.name),cat:esc(n.cat),cabang:'Jakarta Selatan',dealer:'–',sales:[s],addr:esc(n.addr),...(n.wil||{}),client:'cl1',mapClients:['cl1'],sumber:'Input sales',status:'Takeout',radius:100,coord:'-6.2900, 106.8000'}); }); }
+  TOKO.push({id:n.id,name:esc(n.name),cat:esc(n.cat),cabang:'Jakarta Selatan',dealer:'–',sales:[s],addr:esc(n.addr),...(n.wil||{}),client:'cl1',mapClients:['cl1'],sumber:'Input sales',status:'Takeout',radius:100,lat:-6.2900,lng:106.8000}); }); }
 const aprPending=k=>APR_MOD[k].rows().filter(r=>r.st==='Menunggu').length;
 const aprViewTabs=()=>APR_TABS.filter(([k])=>aprCan(k));
 const aprTotal=()=>aprViewTabs().reduce((n,[k])=>n+aprPending(k),0);
@@ -3073,24 +3073,24 @@ MD.user=[
   {id:'dewi',nip:'SIM-17-00051',name:'Dewi Kartika',email:'dewi.k@sim.co.id',jabatan:'Admin Sales Ops',role:'r1',clients:['cl1','cl2','cl3'],cabang:'Kantor Pusat',toko:[],ap1:'',ap2:'',akses:'Web',face:'–',status:'Aktif'}
 ];
 MD.user.forEach((u,i)=>{ u.off=['Rabu','Kamis','Jumat','Selasa'][i%4]; u.npo='NPO-'+String(4000+i*7).padStart(5,'0'); });
-TOKO.forEach((t,i)=>Object.assign(t,{client:'cl1',status:'Aktif',radius:100,coord:['-6.2607, 106.8142','-6.2275, 106.7973','-6.2840, 106.8440','-6.3350, 106.8230','-6.3330, 106.8350','-6.2760, 106.7970','-6.3110, 106.7630','-6.1880, 106.7400','-6.2240, 106.6530'][i]||'-6.25, 106.80'}));
+TOKO.forEach((t,i)=>Object.assign(t,{client:'cl1',status:'Aktif',radius:100,...(([la,lo])=>({lat:la,lng:lo}))([[-6.2607,106.8142],[-6.2275,106.7973],[-6.2840,106.8440],[-6.3350,106.8230],[-6.3330,106.8350],[-6.2760,106.7970],[-6.3110,106.7630],[-6.1880,106.7400],[-6.2240,106.6530]][i]||[-6.25,106.80])}));
 ['p1','p2','c4'].forEach(id=>{ const t=TOKO.find(x=>x.id===id); if(t) t.client='cl4'; });
-Object.assign(TOKO.find(x=>x.id==='bp1'),{client:'cl2',coord:'-6.2921, 106.7977'});
-Object.assign(TOKO.find(x=>x.id==='bp2'),{client:'cl2',coord:'-6.2918, 106.8026'});
-Object.assign(TOKO.find(x=>x.id==='bp3'),{client:'cl2',coord:'-6.2849, 106.8445'});
-Object.assign(TOKO.find(x=>x.id==='tb1'),{client:'cl3',coord:'-6.9175, 107.6050'});
-Object.assign(TOKO.find(x=>x.id==='tb2'),{client:'cl3',coord:'-6.9175, 107.6097'});
-Object.assign(TOKO.find(x=>x.id==='tb3'),{client:'cl3',coord:'-7.5712, 110.8277'});
-Object.assign(TOKO.find(x=>x.id==='am_1'),{client:'cl5',coord:'-6.2931, 106.7975'});
-Object.assign(TOKO.find(x=>x.id==='am_2'),{client:'cl5',coord:'-6.2383, 106.9992'});
-Object.assign(TOKO.find(x=>x.id==='fm_1'),{client:'cl6',coord:'-6.2712, 106.8001'});
-Object.assign(TOKO.find(x=>x.id==='fm_2'),{client:'cl6',coord:'-6.2849, 106.8449'});
-Object.assign(TOKO.find(x=>x.id==='fm_3'),{client:'cl6',coord:'-6.3013, 106.6529'});
-Object.assign(TOKO.find(x=>x.id==='mf_1'),{client:'cl7',coord:'-6.2712, 106.9831'});
-Object.assign(TOKO.find(x=>x.id==='mf_2'),{client:'cl7',coord:'-6.3921, 106.8317'});
-Object.assign(TOKO.find(x=>x.id==='dg_a'),{client:'cl8',coord:'-6.1936, 106.8229'});
-Object.assign(TOKO.find(x=>x.id==='dg_b'),{client:'cl8',coord:'-7.2650, 112.7450'});
-Object.assign(TOKO.find(x=>x.id==='dg_c'),{client:'cl9',coord:'-6.1953, 106.8219'});
+Object.assign(TOKO.find(x=>x.id==='bp1'),{client:'cl2',lat:-6.2921,lng:106.7977});
+Object.assign(TOKO.find(x=>x.id==='bp2'),{client:'cl2',lat:-6.2918,lng:106.8026});
+Object.assign(TOKO.find(x=>x.id==='bp3'),{client:'cl2',lat:-6.2849,lng:106.8445});
+Object.assign(TOKO.find(x=>x.id==='tb1'),{client:'cl3',lat:-6.9175,lng:107.6050});
+Object.assign(TOKO.find(x=>x.id==='tb2'),{client:'cl3',lat:-6.9175,lng:107.6097});
+Object.assign(TOKO.find(x=>x.id==='tb3'),{client:'cl3',lat:-7.5712,lng:110.8277});
+Object.assign(TOKO.find(x=>x.id==='am_1'),{client:'cl5',lat:-6.2931,lng:106.7975});
+Object.assign(TOKO.find(x=>x.id==='am_2'),{client:'cl5',lat:-6.2383,lng:106.9992});
+Object.assign(TOKO.find(x=>x.id==='fm_1'),{client:'cl6',lat:-6.2712,lng:106.8001});
+Object.assign(TOKO.find(x=>x.id==='fm_2'),{client:'cl6',lat:-6.2849,lng:106.8449});
+Object.assign(TOKO.find(x=>x.id==='fm_3'),{client:'cl6',lat:-6.3013,lng:106.6529});
+Object.assign(TOKO.find(x=>x.id==='mf_1'),{client:'cl7',lat:-6.2712,lng:106.9831});
+Object.assign(TOKO.find(x=>x.id==='mf_2'),{client:'cl7',lat:-6.3921,lng:106.8317});
+Object.assign(TOKO.find(x=>x.id==='dg_a'),{client:'cl8',lat:-6.1936,lng:106.8229});
+Object.assign(TOKO.find(x=>x.id==='dg_b'),{client:'cl8',lat:-7.2650,lng:112.7450});
+Object.assign(TOKO.find(x=>x.id==='dg_c'),{client:'cl9',lat:-6.1953,lng:106.8219});
 MD.user.forEach(u=>{ if(['putri','kevin','fajar'].includes(u.id)) u.clients=['cl4']; });
 /* MOM 9 Nov bagian 2 dan 5: sales bisa multi client dan punya flag sumber data. */
 ['budi','dimas'].forEach(id=>{ const u=MD.user.find(x=>x.id===id); if(u) u.clients=['cl1','cl4']; });
@@ -3261,7 +3261,7 @@ MD.katprod.push({id:'kp30',name:'Elektronik Rumah Tangga',brand:'',parent:'',cak
 TOKO.forEach(t=>{ t.sumber=t.sumber||'Dari client'; t.mapClients=t.mapClients||[t.client]; });
 ['c3','o2'].forEach(id=>{ const t=TOKO.find(x=>x.id===id); if(t){ t.sumber='Input sales'; t.status='Takeout'; } });
 /* Usulan (11 Nov 2026): toko baru dari canvasser langsung aktif dan masuk Toko Sementara (status Takeout). */
-TOKO.push({id:'nb1',name:'Toko Maju Elektronik Cinere',cat:'Retail',cabang:'',prov:'Jawa Barat',kota:'Kota Depok',kec:'Cinere',kel:'Cinere',dealer:'CV Mitra Elektrindo',sales:['budi'],addr:'Jl. Cinere Raya 21',client:'cl1',mapClients:['cl1'],sumber:'Input sales',status:'Takeout',radius:100,coord:'-6.3260, 106.7790'});
+TOKO.push({id:'nb1',name:'Toko Maju Elektronik Cinere',cat:'Retail',cabang:'',prov:'Jawa Barat',kota:'Kota Depok',kec:'Cinere',kel:'Cinere',dealer:'CV Mitra Elektrindo',sales:['budi'],addr:'Jl. Cinere Raya 21',client:'cl1',mapClients:['cl1'],sumber:'Input sales',status:'Takeout',radius:100,lat:-6.3260,lng:106.7790});
 { const b=MD.user.find(x=>x.id==='budi'); if(b) b.toko=[...(b.toko||[]),'nb1']; }
 TOKO.find(t=>t.id==='nb1').isian={u:'budi',tgl:'24 Okt',name:'Toko Maju Elektronik Cinere',owner:'Pak Surya',phone:'081200000301',addr:'Jl. Cinere Raya 21',wil:{prov:'Jawa Barat',kota:'Kota Depok',kec:'Cinere',kel:'Cinere'},cat:'Retail',ph:2,lokasi:'Jl. Cinere Raya 21'};
 ['c1','o1'].forEach(id=>{ const t=TOKO.find(x=>x.id===id); if(t) t.mapClients=['cl1','cl4']; });
@@ -3361,7 +3361,7 @@ const ENT={
       {label:'Toko',render:r=>live('toko').filter(t=>t.cat===r.name).length,align:'r'},{label:'Status',render:r=>stPill(r.status)}],
     inUse:r=>{ const n=live('toko').filter(t=>t.cat===r.name).length; return n?`Kategori ini dipakai ${n} toko. Pindahkan tokonya ke kategori lain dulu, atau nonaktifkan kategori (BRD 2.4.4).`:''; },
     onRename:(old,nw)=>TOKO.forEach(t=>{ if(t.cat===old) t.cat=nw; })},
-  toko:{label:'Toko',plural:'Daftar toko',prefix:'t',store:()=>TOKO,title:r=>r.name,extraTop:r=>tokoIsian(r),search:r=>r.name+r.addr+r.cabang+r.cat+wilLine(r),unique:'name',hideCols:q=>q.src==='Input sales'?['Status']:[],stChips:q=>q.src==='Input sales'?[]:q.src==='Dari client'?['Aktif','Nonaktif']:['Aktif','Nonaktif','Takeout'],promote:{label:'Simpan ke Toko Client',fn:'tokoToClient'},filter:(r,q)=>(!q.src||(r.sumber||'Dari client')===q.src)&&(!q.cbk||(q.cbk==='none'?!r.cabang:r.cabang===q.cbk))&&(!q.pv||r.prov===q.pv),blank:()=>({client:'cl1',cat:'Retail',cabang:'',prov:'',kota:'',kec:'',kel:'',dealer:dealerNames()[0],radius:100,sales:[],coord:'',sumber:'Dari client'}),
+  toko:{label:'Toko',plural:'Daftar toko',prefix:'t',store:()=>TOKO,title:r=>r.name,extraTop:r=>tokoIsian(r),search:r=>r.name+r.addr+r.cabang+r.cat+wilLine(r),unique:'name',hideCols:q=>q.src==='Input sales'?['Status']:[],stChips:q=>q.src==='Input sales'?[]:q.src==='Dari client'?['Aktif','Nonaktif']:['Aktif','Nonaktif','Takeout'],promote:{label:'Simpan ke Toko Client',fn:'tokoToClient'},filter:(r,q)=>(!q.src||(r.sumber||'Dari client')===q.src)&&(!q.cbk||(q.cbk==='none'?!r.cabang:r.cabang===q.cbk))&&(!q.pv||r.prov===q.pv),blank:()=>({client:'cl1',cat:'Retail',cabang:'',prov:'',kota:'',kec:'',kel:'',dealer:dealerNames()[0],radius:100,sales:[],lat:'',lng:'',sumber:'Dari client'}),
     fields:[{k:'name',label:'Nama toko',req:true},{k:'client',label:'Client pemilik data',type:'select',req:true,opts:()=>{ const cur=FORM&&FORM.id?(TOKO.find(t=>t.id===FORM.id)||{}).client:''; return live('client').filter(c=>c.status==='Aktif'||c.id===cur).map(c=>[c.id,c.name]); },hint:'Client lain yang dilayani toko ini diatur di menu Mapping outlet'},
       {k:'sumber',label:'Sumber toko',type:'ro',fmt:v=>v==='Input sales'?'Toko Sementara (input sales)':'Toko Client',hint:'Toko Sementara adalah hasil input sales di lapangan. Ubah jadi Toko Client lewat tombol Simpan ke Toko Client'},
       {k:'cat',label:'Kategori toko',type:'select',req:true,opts:()=>live('kat').filter(k=>k.status==='Aktif').map(k=>k.name)},
@@ -3371,8 +3371,11 @@ const ENT={
       {k:'kec',label:'Kecamatan',type:'select',req:true,opts:r=>[['','Pilih kecamatan'],...wilOpts('kec',r)],onchange:"wilChange('kec')"},
       {k:'kel',label:'Kelurahan / desa',type:'select',req:true,opts:r=>[['','Pilih kelurahan'],...wilOpts('kel',r)]},
       {k:'addr',label:'Alamat jalan',req:true,ph:'Nama jalan, nomor, RT/RW, gedung'},
-      {k:'coord',label:'Koordinat GPS',req:true,ph:'-6.2607, 106.8142',hint:'Titik acuan absen WFO dan check-in kunjungan',oninput:'coordMapSync()',after:r=>coordMapHTML(r.coord),validate:v=>/^-?\d+(\.\d+)?,\s*-?\d+(\.\d+)?$/.test(v)?'':'Format: lintang, bujur'},
-      {k:'radius',label:'Radius absen (meter)',type:'number',req:true,validate:v=>v<20||v>1000?'Isi antara 20 dan 1.000 m':''}],
+      {k:'radius',label:'Radius absen (meter)',type:'number',req:true,validate:v=>v<20||v>1000?'Isi antara 20 dan 1.000 m':''},
+      {k:'lat',label:'Latitude',req:true,ph:'-6.2607',hint:'Lintang, antara -90 dan 90. Titik acuan absen WFO dan check-in kunjungan',oninput:'coordMapSync()',validate:v=>coordNum(v,90)===null?'Isi angka antara -90 dan 90':''},
+      {k:'lng',label:'Longitude',req:true,ph:'106.8142',hint:'Bujur, antara -180 dan 180',oninput:'coordMapSync()',validate:v=>coordNum(v,180)===null?'Isi angka antara -180 dan 180':''}],
+    extra:r=>`<div class="field" style="grid-column:1/-1">${coordMapHTML(r.lat,r.lng)}</div>`,
+    beforeSave:v=>{ ['lat','lng'].forEach(k=>{ if(k in v) v[k]=coordNum(v[k],k==='lat'?90:180); }); },
     cols:[{label:'Toko',render:r=>`<span class="fg" style="font-weight:500">${esc(r.name)}</span><span class="xs muted" style="display:block">${esc(r.addr)}</span><span class="xs muted" style="display:block">${esc(wilLine(r)||'Wilayah belum diisi')}</span>`,prim:true},{label:'Client',render:r=>clientName(r.client),hide:true},
       {label:'Kategori',render:r=>tag(r.cat,r.cat==='Modern Retail'?'accent':r.cat==='Grosir'?'info':'neutral')},{label:'Cabang',render:r=>r.cabang?esc(r.cabang):tag('Belum di-set','warning')},
       {label:'Sumber',render:r=>tag(r.sumber||'Dari client',(r.sumber||'Dari client')==='Dari client'?'neutral':'info')},{label:'Status',render:r=>stPill(r.status)}],
@@ -3554,12 +3557,14 @@ function fieldHTML(fd,r){
   return fd.only?`<div data-only="${fd.only}" ${r.type!==fd.only?'style="display:none"':''}>${h}</div>`:h;
 }
 /* peta pratinjau koordinat GPS (OpenStreetMap embed, tanpa pustaka) */
-function coordParse(v){ const m=/^\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*$/.exec(v||''); if(!m) return null; const la=+m[1], lo=+m[2]; return la>=-90&&la<=90&&lo>=-180&&lo<=180?[la,lo]:null; }
-function coordMapHTML(v){ const c=coordParse(v), d=.004;
-  return `<span class="coordmap" id="coordmap" style="display:block;margin-top:10px;height:180px;border-radius:16px;overflow:hidden;background:var(--raised);position:relative"><iframe title="Peta lokasi toko" loading="lazy" referrerpolicy="no-referrer" style="width:100%;height:100%;border:0;${c?'':'display:none'}" ${c?`src="${coordSrc(c,d)}"`:''}></iframe><span class="xs muted" style="${c?'display:none;':''}position:absolute;inset:0;align-items:center;justify-content:center;text-align:center;padding:16px;display:${c?'none':'flex'}">Isi koordinat dengan format lintang, bujur untuk melihat lokasi di peta</span></span>`; }
+/* Koordinat disimpan terpisah: lat dan lng. Koma desimal diterima. */
+function coordNum(v,max){ const s=String(v??'').trim().replace(',','.'); return /^-?\d+(\.\d+)?$/.test(s)&&Math.abs(+s)<=max?+s:null; }
+function coordPair(la,lo){ const a=coordNum(la,90), b=coordNum(lo,180); return a===null||b===null?null:[a,b]; }
+function coordMapHTML(la,lo){ const c=coordPair(la,lo);
+  return `<span class="coordmap" id="coordmap" style="display:block;height:220px;border-radius:16px;overflow:hidden;background:var(--raised);position:relative"><iframe title="Peta lokasi toko" loading="lazy" referrerpolicy="no-referrer" style="width:100%;height:100%;border:0;${c?'':'display:none'}" ${c?`src="${coordSrc(c)}"`:''}></iframe><span class="xs muted" style="position:absolute;inset:0;align-items:center;justify-content:center;text-align:center;padding:16px;display:${c?'none':'flex'}">Isi Latitude dan Longitude untuk melihat lokasi di peta</span></span>`; }
 const coordSrc=([la,lo],d=.004)=>`https://www.openstreetmap.org/export/embed.html?bbox=${(lo-d).toFixed(5)},${(la-d).toFixed(5)},${(lo+d).toFixed(5)},${(la+d).toFixed(5)}&layer=mapnik&marker=${la},${lo}`;
 let _cmT;
-function coordMapSync(){ clearTimeout(_cmT); _cmT=setTimeout(()=>{ const box=document.getElementById('coordmap'), inp=document.getElementById('f_coord'); if(!box||!inp) return; const c=coordParse(inp.value), f=box.querySelector('iframe'), ph=box.querySelector('span'); if(c){ const u=coordSrc(c); if(f.getAttribute('src')!==u) f.src=u; f.style.display=''; ph.style.display='none'; } else { f.style.display='none'; ph.style.display='flex'; } },400); }
+function coordMapSync(){ clearTimeout(_cmT); _cmT=setTimeout(()=>{ const box=document.getElementById('coordmap'), la=document.getElementById('f_lat'), lo=document.getElementById('f_lng'); if(!box||!la||!lo) return; const c=coordPair(la.value,lo.value), f=box.querySelector('iframe'), ph=box.querySelector('span'); if(c){ const u=coordSrc(c); if(f.getAttribute('src')!==u) f.src=u; f.style.display=''; ph.style.display='none'; } else { f.style.display='none'; ph.style.display='flex'; } },400); }
 function copyPw(b){ const v=document.getElementById('f_password')?.value; if(!v){ toast('Password kosong','Klik Generate atau ketik password dulu.','danger'); return; }
   const done=()=>toast('Password disalin','Tempel ke pesan untuk user.'), fb=()=>{ const e=document.getElementById('f_password'); e.select(); try{ document.execCommand('copy'); done(); }catch(_){ toast('Gagal menyalin','Salin manual dari kolom password.','danger'); } };
   navigator.clipboard?.writeText?navigator.clipboard.writeText(v).then(done,fb):fb(); }
@@ -5453,7 +5458,7 @@ const ROUTES={'/':pageOverview,'/penjualan':pagePenjualan,'/absensi':pageAbsensi
 /* ---------- Penyimpanan data dashboard (D6) ----------
    Perubahan di dashboard disimpan sebagai snapshot berversi. Data bersama dengan mobile tetap di salesapp.shared.v1.
    Naikkan DASH_VER bila bentuk data contoh berubah, supaya snapshot lama dibuang dan data contoh baru dipakai. */
-const DASH_VER=31;
+const DASH_VER=32;
 const PARAM={};
 const dashData=()=>({D,MD,TOKO,TRX,INFO,POSM,AR,KLAIM,ATT,REK_ADJ,PARAM});
 function restoreInto(t,src){
