@@ -5395,12 +5395,19 @@ const rptBox=body=>`<div style="margin-bottom:16px">${card('Filter',body,{icon:'
 /* Kartu filter untuk laporan lama (periode cepat, rentang tanggal, dan select). */
 function rptFilterBox({top='',selects='',clear='',summary=''}={}){
   return rptBox(`${top?`<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px">${top}</div>`:''}<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">${selects}${clear?btn('Hapus filter',{v:'ghost',size:'sm',on:clear}):''}</div>${summary?`<p class="xs muted" style="margin-top:10px">${summary}</p>`:''}`); }
+/* Filter tanggal memakai komponen yang sama dengan Laporan penjualan: pilihan cepat dan kalender rentang.
+   Batas kalender melebar bila data punya tanggal di luar periode laporan penjualan. Tanpa pilihan, semua tanggal ikut. */
+function rcRentang(all,q){ const iso=all.map(r=>r.iso).filter(Boolean).sort(), min=iso[0]&&iso[0]<LD_START?iso[0]:LD_START, max=iso.at(-1)>LD_END?iso.at(-1):LD_END, from=q.dari||min, to=q.sampai||max;
+  const aktif=(REP_PRESETS.find(x=>x[2][0]===from&&x[2][1]===to)||[''])[0];
+  return `${pills(REP_PRESETS.map(p=>[p[0],p[1]]),aktif,'lapPer')}${rangePicker({id:'lap',from,to,min,max,on:'lapDate',presets:REP_PRESETS})}`; }
+function lapDate(f,t){ setQ({dari:f,sampai:t}); }
+function lapPer(k){ const p=REP_PRESETS.find(x=>x[0]===k); if(p) lapDate(p[2][0],p[2][1]); }
 /* Pilihan berasal dari master data; filter hanya tampil bila baris laporan punya atribut itu. */
 function rcFilterBox(keys,all,rows,q){
   const selects=keys.map(k=>{ const [label,master]=RC_FILTER[k]; if(!all.some(r=>rcVals(r,k).length)) return '';
     const opts=master?master():[...new Set(all.flatMap(r=>rcVals(r,k)))].sort();
     return sel([['','Semua '+label.toLowerCase()],...opts],q['f_'+k]||'',`setQ({f_${k}:this.value})`,{label:'Filter '+label.toLowerCase(),cls:'sm'}); }).join('');
-  const tgl=all.some(r=>r.iso)?['dari','sampai'].map(k=>`<label class="inp h40" style="max-width:210px"><span class="xs muted">${k==='dari'?'Dari':'Sampai'}</span><input type="date" value="${esc(q[k]||'')}" onchange="setQ({${k}:this.value})"></label>`).join(''):'';
+  const tgl=all.some(r=>r.iso)?rcRentang(all,q):'';
   const aktif=[...keys.map(k=>'f_'+k),'dari','sampai'].filter(k=>q[k]);
   return rptFilterBox({top:tgl,selects,clear:aktif.length?`setQ({${aktif.map(k=>k+":''").join(',')}})`:'',summary:`Menampilkan <b class="fg">${num(rows.length)}</b> dari ${num(all.length)} baris data.`});
 }
