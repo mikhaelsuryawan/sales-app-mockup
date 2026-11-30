@@ -4536,14 +4536,13 @@ SCR.notif = () => {
 };
 SCR.akun = () => {
   const u=U();
-  return {tab:'akun', note:'Profil pegawai disinkronkan dari data SIM (BPR1), jadi tidak bisa diubah di aplikasi. User bisa ganti password dan melihat wajah referensi.',
+  return {tab:'akun', note:'Profil pegawai disinkronkan dari data SIM (BPR1), jadi tidak bisa diubah di aplikasi. User bisa ganti password.',
   html:`${appbar('Akun',{backBtn:false})}<main class="content">
     <div class="card" style="text-align:center;padding:22px 16px"><div class="av" style="width:72px;height:72px;font-size:24px;margin:0 auto 10px;background:var(--grad);color:#fff">${u.init}</div><b style="font-size:18px">${u.name}</b><div class="small muted" style="margin-top:2px">${u.roleLabel}</div></div>
     <div class="card"><div class="kv"><span>NIP</span><span>${u.nip}</span></div><div class="kv"><span>Username</span><span>${S.user}</span></div><div class="kv"><span>Klien</span><span>${u.client}</span></div><div class="kv"><span>Unit</span><span>${u.unit}</span></div><div class="kv"><span>Penempatan</span><span>${u.place}</span></div><div class="kv"><span>Penugasan toko</span><span>${moveType()}</span></div><div class="kv"><span>Tipe akun</span><span>${acctType()}</span></div><div class="kv"><span>Atasan</span><span>${S.user==='spv.sari'?'Yoga Permana (FFOR)':'Sari Wulandari'}</span></div>
       <p class="hint">${I('refresh',13,2)} Data disinkronkan dari sistem SIM (BPR1)</p></div>
     <div class="list" style="margin-top:14px">
       ${U().role==='spv'?`<button class="li" onclick="cabangSheet()"><div class="ico-tile">${I('pin',20)}</div><div class="grow"><div class="t">Pindah cabang</div><div class="s">Cabang sekarang: ${S.cabang}</div></div>${I('right',20)}</button>`:''}
-      <button class="li" onclick="go('wajah')"><div class="ico-tile">${I('face',20)}</div><div class="grow"><div class="t">Wajah referensi</div><div class="s">Direkam 26 Okt 2026</div></div>${I('right',20)}</button>
       <button class="li" onclick="go('notif-absen')"><div class="ico-tile">${I('bell',20)}</div><div class="grow"><div class="t">Notifikasi absen</div><div class="s">Pengingat dan suara</div></div>${I('right',20)}</button>
       <button class="li" onclick="go('password')"><div class="ico-tile">${I('key',20)}</div><div class="grow"><div class="t">Ganti password</div></div>${I('right',20)}</button>
       <button class="li" onclick="go('log-aktivitas')"><div class="ico-tile">${I('file',20)}</div><div class="grow"><div class="t">Log aktivitas</div><div class="s">Login, logout, dan ubah password</div></div>${I('right',20)}</button>
@@ -4554,11 +4553,6 @@ SCR.akun = () => {
   </main>`};
 };
 function logout(){ const u=S.user; logAdd('Logout','Keluar dari aplikasi','logout',''); S.user=null; reset('login',{u}); renderPanel(); }
-SCR.wajah = () => ({note:'Wajah referensi tersimpan. Penggantian wajah butuh persetujuan HR agar tidak disalahgunakan.',
-  html:`${appbar('Wajah referensi')}<main class="content" style="text-align:center">
-  <div style="width:200px;height:250px;margin:16px auto;border-radius:100px;overflow:hidden;background:#3A5566"><svg viewBox="0 0 250 320" width="200" height="250"><rect width="250" height="320" fill="#3A5566"/><ellipse cx="125" cy="140" rx="54" ry="66" fill="#D9B79B"/><path d="M30 330c6-62 44-96 95-96s89 34 95 96z" fill="#0B4D70"/><path d="M71 120c4-44 30-62 54-62s52 18 54 62c-10-22-28-30-54-30s-44 8-54 30z" fill="#3B2A20"/></svg></div>
-  <b>Direkam 26 Okt 2026, 07:46</b><p class="small muted" style="margin-top:6px;line-height:1.5">Dipakai untuk mencocokkan selfie setiap absen.</p>
-  <button class="btn ghost" style="margin-top:22px" onclick="toast('Permintaan rekam ulang dikirim ke HR')">Minta rekam ulang</button></main>`});
 /* Log aktivitas akun (feedback AMO baris 4: "pencatatan log bisa dilakukan, untuk ubah
    password hanya bisa dilakukan di SIM SIAP / BPR"). Login dan logout dicatat di sini;
    baris ubah password selalu menunjuk SIM SIAP sebagai tempat perubahannya. */
