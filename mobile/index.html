@@ -1017,17 +1017,17 @@ SCR['enroll-done'] = () => { S.enrolled[S.user]=true; return {note:'Wajah refere
 
 /* ---------- Home ---------- */
 const MENUS = {
-  spg:[['Riwayat penjualan','file',"go('penjualan')"],['Summary','target',"tab('summary')"],['Quiz','quiz',"go('quiz')"],['Survey','survey',"go('survey')"]],
-  mobile:[['Catat penjualan','bag',"act(()=>startSale())",1,'jual'],['Riwayat penjualan','file',"go('penjualan')"],['SKU display','grid',"go('sku')",0,'sku'],['Display share','pie',"go('share')",0,'share'],['Stock opname','box',"go('fm-stok')",0,'stok'],['Campaign & POSM','image',"go('posm')",0,'posm'],['Summary','target',"tab('summary')"],['Quiz','quiz',"go('quiz')"],['Survey','survey',"go('survey')"]],
-  canvas:[['Usulkan toko','plus',"go('toko-list')"],['Loading Barang','box',"act(()=>go('loading'))",1],['Unloading Barang','retur',"act(()=>go('unloading'))",1],['Riwayat penjualan','file',"go('penjualan')"],['Summary','target',"tab('summary')"],['Quiz','quiz',"go('quiz')"],['Survey','survey',"go('survey')"]],
-  order:[['Usulkan toko','plus',"go('toko-list')"],['Daftar pesanan','file',"go('pesanan')"],['Summary','target',"tab('summary')"],['Quiz','quiz',"go('quiz')"],['Survey','survey',"go('survey')"]],
-  leads:[['Leads','users',"act(()=>go('leads',{back:1}))",1],['Summary','target',"tab('summary')"],['Quiz','quiz',"go('quiz')"],['Survey','survey',"go('survey')"],['Riwayat absen','calendar',"go('absensi')"],['Notifikasi','bell',"go('notif')"]],
+  spg:[['Riwayat penjualan','file',"go('penjualan')"],['Quiz','quiz',"go('quiz')"],['Survey','survey',"go('survey')"]],
+  mobile:[['Catat penjualan','bag',"act(()=>startSale())",1,'jual'],['Riwayat penjualan','file',"go('penjualan')"],['SKU display','grid',"go('sku')",0,'sku'],['Display share','pie',"go('share')",0,'share'],['Stock opname','box',"go('fm-stok')",0,'stok'],['Campaign & POSM','image',"go('posm')",0,'posm'],['Quiz','quiz',"go('quiz')"],['Survey','survey',"go('survey')"]],
+  canvas:[['Usulkan toko','plus',"go('toko-list')"],['Loading Barang','box',"act(()=>go('loading'))",1],['Unloading Barang','retur',"act(()=>go('unloading'))",1],['Riwayat penjualan','file',"go('penjualan')"],['Quiz','quiz',"go('quiz')"],['Survey','survey',"go('survey')"]],
+  order:[['Usulkan toko','plus',"go('toko-list')"],['Daftar pesanan','file',"go('pesanan')"],['Quiz','quiz',"go('quiz')"],['Survey','survey',"go('survey')"]],
+  leads:[['Leads','users',"act(()=>go('leads',{back:1}))",1],['Quiz','quiz',"go('quiz')"],['Survey','survey',"go('survey')"],['Riwayat absen','calendar',"go('absensi')"],['Notifikasi','bell',"go('notif')"]],
   fmcg:[['Buat jadwal','route',"act(()=>go('kunjungan-form'))",1],['Quiz','quiz',"go('quiz')"],['Survey','survey',"go('survey')"]],
-  cbd:[['Summary','target',"tab('summary')"],['Quiz','quiz',"go('quiz')"],['Survey','survey',"go('survey')"]],
-  rea:[['Summary','target',"tab('summary')"],['Quiz','quiz',"go('quiz')"],['Survey','survey',"go('survey')"]],
+  cbd:[['Quiz','quiz',"go('quiz')"],['Survey','survey',"go('survey')"]],
+  rea:[['Quiz','quiz',"go('quiz')"],['Survey','survey',"go('survey')"]],
   arco:[['Assign leads','users',"go('assign')"],['Semua leads','file',"go('leads-all')"],['Tim saya','user',"tab('tim')"],['Riwayat absen','calendar',"go('absensi')"],['Notifikasi','bell',"go('notif')"]],
-  spv:[['Task pending','alert',"go('task-pending')"],['Tugaskan tim','route',"act(()=>go('kunjungan-form',{spv:1}))",1],['Tim saya','user',"tab('tim')"],['Data overdue','alert',"go('overdue')"],['Summary','target',"tab('summary')"],['Quiz','quiz',"go('quiz')"],['Survey','survey',"go('survey')"]],
-  spvM:[['Task pending','alert',"go('task-pending')"],['Tim saya','user',"tab('tim')"],['Data overdue','alert',"go('overdue')"],['Summary','target',"tab('summary')"],['Quiz','quiz',"go('quiz')"],['Survey','survey',"go('survey')"]]
+  spv:[['Task pending','alert',"go('task-pending')"],['Tim saya','user',"tab('tim')"],['Data overdue','alert',"go('overdue')"],['Quiz','quiz',"go('quiz')"],['Survey','survey',"go('survey')"]],
+  spvM:[['Task pending','alert',"go('task-pending')"],['Tim saya','user',"tab('tim')"],['Data overdue','alert',"go('overdue')"],['Quiz','quiz',"go('quiz')"],['Survey','survey',"go('survey')"]]
 };
 MENUS.spvF=MENUS.spv;
 /* Super Admin: semua menu mobile dari semua role, tanpa duplikat nama. */
@@ -1050,7 +1050,7 @@ SCR.home = () => {
   // Konfigurasi Aktivitas per role: modul yang masuk Aktivitas saya disembunyikan dari beranda, menu terpisah bisa ikut dikunci check-in
   if(cfg&&r!=='fmcg'&&!hasAkt()&&!isMobilePromo()) menus=menus.filter(m=>!cfg.akt.includes(m[4])).map(m=>cfg.checkin==='Ya'&&(cfg.gated||[]).includes(m[4])?[m[0],m[1],`spgGate(()=>${m[2]})`,m[3],m[4]]:m);
   // Grid Super Admin memuat menu semua role, jadi menu yang sudah pindah ke Aktivitas Saya disaring.
-  if(isTL()) menus=menus.filter(m=>!['Assign canvasser','Assign leads','Semua leads'].includes(m[0]));
+  if(isTL()) menus=menus.filter(m=>!['Assign canvasser','Assign leads','Semua leads','Tugaskan tim'].includes(m[0]));
   // MOM 12 Nov 2026: menu webview SIM SIAP untuk semua role
   menus=[...menus,['SIM SIAP','globe',"go('sim-siap')"]];
   let extra='', top='';
@@ -2708,14 +2708,14 @@ const TL_APPR=[
 const tlAppr=()=>TL_APPR.filter(m=>U().menu!=='spvM'||m[0]==='approval-kunjungan');
 const tlPending=()=>tlAppr().reduce((n,m)=>n+m[3](),0);
 /* Assign dan leads. Team Leader Multi Finance tidak punya canvasser. */
-const tlRow=(scr,label,ic,sub,perlu)=>`<button class="li" onclick="go('${scr}')"><div class="ico-tile ${perlu?'amber':''}">${I(ic,20)}</div><div class="grow"><div class="t">${label}</div><div class="s">${sub}</div></div>${I('right',20)}</button>`;
+const tlRow=(scr,label,ic,sub,perlu,aksi=`go('${scr}')`)=>`<button class="li" onclick="${aksi}"><div class="ico-tile ${perlu?'amber':''}">${I(ic,20)}</div><div class="grow"><div class="t">${label}</div><div class="s">${sub}</div></div>${I('right',20)}</button>`;
 SCR['tl-akt']=()=>{ const baru=S.leads.filter(l=>!l.owner).length;
-  return {tab:'tl-akt',note:'Aktivitas Saya Team Leader berisi menu approval (dengan jumlah yang menunggu), assign, dan leads. Halaman Tim dibuka dari menu Tim saya di Beranda.',
+  return {tab:'tl-akt',note:'Aktivitas Saya Team Leader berisi menu approval (dengan jumlah yang menunggu), assign termasuk Tugaskan tim, dan leads. Halaman Tim dibuka dari menu Tim saya di Beranda.',
   html:`${appbar('Aktivitas Saya',{backBtn:false})}<main class="content">
     <div class="sec-title" style="margin-top:0">Approval <span class="small muted num">${tlPending()} menunggu</span></div>
     <div class="list">${tlAppr().map(([scr,label,ic,hitung])=>{ const n=hitung(); return tlRow(scr,label,ic,n?n+' menunggu approval':'Tidak ada yang menunggu',n); }).join('')}</div>
     <div class="sec-title">Assign</div>
-    <div class="list">${U().menu==='spvM'?'':tlRow('assign-canvas','Assign canvasser','route','Pasangkan canvasser dengan toko')}${tlRow('assign','Assign leads','users',baru?baru+' leads belum di-assign':'Semua leads sudah di-assign',baru)}</div>
+    <div class="list">${U().menu==='spvM'?'':tlRow('assign-canvas','Assign canvasser','route','Pasangkan canvasser dengan toko')}${tlRow('assign','Assign leads','users',baru?baru+' leads belum di-assign':'Semua leads sudah di-assign',baru)}${U().menu==='spvM'?'':tlRow('kunjungan-form','Tugaskan tim',isLocked()?'lock':'route',isLocked()?'Absen masuk dulu untuk menugaskan':'Buat jadwal kunjungan untuk anggota tim',0,`act(()=>go('kunjungan-form',{spv:1}))`)}</div>
     <div class="sec-title">Leads</div>
     <div class="list">${tlRow('leads-all','Semua leads','file','Daftar dan status seluruh leads')}</div>
   </main>`}; };
