@@ -2725,7 +2725,7 @@ const visitReqs = () => reqAll().filter(r=>r.status==='Menunggu').map(r=>({...r,
 SCR['approval-kunjungan'] = p => {
   const L=visitReqs(), f=p.sales||'', list=L.filter(a=>!f||a.u===f);
   const sales=[...new Set([...TEAM.map(t=>t.u),...L.map(a=>a.u)])].filter(u=>USERS[u]);
-  return {note:'Kunjungan yang ditambahkan sales menunggu keputusan Team Leader. Saring per sales, buka detail pengajuan, lalu Tolak atau Terima. Sebelum disetujui sales tidak bisa beraktivitas di toko itu.',
+  return {note:'Kunjungan yang ditambahkan sales menunggu keputusan Team Leader. Filter per sales, buka detail pengajuan, lalu Tolak atau Terima. Sebelum disetujui sales tidak bisa beraktivitas di toko itu.',
   html:`${appbar('Approval kunjungan')}<main class="content">
     <label class="field"><span>Sales</span><select class="input" onchange="setP({sales:this.value})"><option value="">Semua sales (${L.length})</option>${sales.map(u=>`<option value="${u}" ${f===u?'selected':''}>${esc(USERS[u].name)} (${L.filter(a=>a.u===u).length})</option>`).join('')}</select></label>
     ${list.length?`<div class="list">${list.map(a=>{ const u=USERS[a.u], d=a.data||{}; return `<button class="li" onclick="go('approval-kunjungan-detail',{id:'${a.id}'})"><div class="av blue">${u.init}</div><div class="grow"><div class="t">${esc(a.place||a.detail)}</div><div class="s">${esc(u.name)} · ${d.jenis==='Berkala'?'Berkala '+d.periode.toLowerCase():(d.tgl||'')+' '+(d.jam||'')}</div><div style="margin-top:6px">${chip('Menunggu approval','amber')}</div></div>${I('right',18)}</button>`; }).join('')}</div>`
@@ -2887,7 +2887,7 @@ const tlPct=L=>L.length?Math.round(L.reduce((s,x)=>s+(x[3]?Math.min(1,x[2]/x[3])
 const tlStatus=L=>{ const p=tlPct(L); return p>=100?'Tercapai':p>0?'Berjalan':'Belum mulai'; };
 const TL_TONE={Tercapai:'green',Berjalan:'blue','Belum mulai':'amber'};
 const tlBar=p=>`<div class="bar ${p<50?'tan':''}" style="margin-top:6px"><i style="width:${p?Math.max(4,Math.min(100,p)):0}%"></i></div>`;
-/* Saringan yang tidak punya pilihan di periode aktif diabaikan, supaya ganti periode tidak mengosongkan daftar. */
+/* Filter yang tidak punya pilihan di periode aktif diabaikan, supaya ganti periode tidak mengosongkan daftar. */
 function tlData(per){
   const semua=tlAnggota().map(u=>{ const x=USERS[u], t=TEAM.find(a=>a.u===u)||{}; return {u,nama:x.name,peran:x.roleLabel,client:x.client,hadir:t.status||'Belum absen',tone:t.tone||'red',kerja:(TL_KERJA[per][u]||[])}; });
   const uniq=L=>[...new Set(L)];
@@ -2898,35 +2898,43 @@ function tlData(per){
     .filter(a=>(a.kerja.length||(!f.toko&&!f.jenis))&&(!f.status||tlStatus(a.kerja)===f.status));
   return {opsi,f,list};
 }
-function tlSet(k,v){ S.tlf={...S.tlf,[k]:v}; render(false,true); }
-function tlReset(){ S.tlf={}; render(false,true); }
-/* Jumlah per jenis pekerjaan dari baris yang lolos saringan. */
+/* Filter dipilih di bottom dialog sebagai draf. Halaman baru berubah setelah Terapkan; menutup dialog membuang draf. */
+function tlFilterSheet(){
+  const {opsi,f}=tlData(S.sumPer==='m'?'m':'d'); S.tlDraft={...S.tlf};
+  const pilih=(k,label,semua)=>opsi[k].length>1?`<label class="field" style="margin:0"><span>${label}</span><select class="input" onchange="S.tlDraft.${k}=this.value"><option value="">${semua}</option>${opsi[k].map(o=>{ const [v,t]=Array.isArray(o)?o:[o,o]; return `<option value="${esc(v)}" ${f[k]===v?'selected':''}>${esc(t)}</option>`; }).join('')}</select></label>`:'';
+  sheet(`<h3 style="font-size:18px;font-weight:800;margin-bottom:12px">Filter</h3>
+  <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:16px">${pilih('sales','Sales','Semua sales')}${pilih('peran','Role','Semua role')}${pilih('client','Client','Semua client')}${pilih('toko','Toko / lokasi','Semua toko')}${pilih('jenis','Jenis pekerjaan','Semua jenis')}${pilih('status','Status','Semua status')}${pilih('hadir','Kehadiran','Semua kehadiran')}</div>
+  <button class="btn" onclick="tlTerapkan()">Terapkan</button>
+  <button class="btn ghost" style="margin-top:8px" onclick="tlReset()">Hapus filter</button>`);
+}
+function tlTerapkan(){ S.tlf={...S.tlDraft}; closeSheet(); render(false,true); }
+function tlReset(){ S.tlf={}; closeSheet(); render(false,true); }
+/* Jumlah per jenis pekerjaan dari baris yang lolos filter. */
 const tlJenis=kerja=>[...new Set(kerja.map(k=>k[1]))].map(j=>{ const L=kerja.filter(k=>k[1]===j); return [j,L.reduce((s,k)=>s+k[2],0),L.reduce((s,k)=>s+k[3],0)]; });
 const tlBaris=(per,label,d,t)=>{ const p=t?Math.round(d/t*100):0; return `<div class="sdt-row"><div class="top"><span>${esc(label)}</span><span class="num"><b>${tlNum(per,label,d)}</b> / ${tlNum(per,label,t)} · ${p}%</span></div>${tlBar(p)}</div>`; };
 function tlSummary(){
   const per=S.sumPer==='m'?'m':'d', {opsi,f,list}=tlData(per), kerja=list.flatMap(a=>a.kerja);
   const perLab={d:'Hari ini',m:'Bulan ini'}, when=per==='d'?'Senin, 26 Okt 2026':'Oktober 2026';
   const orang=list.filter(a=>a.kerja.length), tercapai=orang.filter(a=>tlStatus(a.kerja)==='Tercapai').length, pct=orang.length?Math.round(orang.reduce((s,a)=>s+tlPct(a.kerja),0)/orang.length):0;
-  const pilih=(k,label,semua)=>opsi[k].length>1?`<label class="field" style="margin:0"><span>${label}</span><select class="input" onchange="tlSet('${k}',this.value)"><option value="">${semua}</option>${opsi[k].map(o=>{ const [v,t]=Array.isArray(o)?o:[o,o]; return `<option value="${esc(v)}" ${f[k]===v?'selected':''}>${esc(t)}</option>`; }).join('')}</select></label>`:'';
-  const aktif=Object.keys(f).length;
+  const aktif=Object.keys(f).length, terpilih=Object.entries(f).map(([k,v])=>k==='sales'?USERS[v].name:v);
   const seg=`<div class="segtabs sum-seg" role="group" aria-label="Periode">${['d','m'].map(k=>`<button type="button" class="${k===per?'on':''}" aria-pressed="${k===per}" onclick="sumPer('${k}')">${perLab[k]}</button>`).join('')}</div>`;
-  const saring=`<div class="sec-title">Saring ${aktif?`<a onclick="tlReset()">Hapus saringan (${aktif})</a>`:''}</div>
-    <div class="card" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">${pilih('sales','Sales','Semua sales')}${pilih('peran','Role','Semua role')}${pilih('client','Client','Semua client')}${pilih('toko','Toko / lokasi','Semua toko')}${pilih('jenis','Jenis pekerjaan','Semua jenis')}${pilih('status','Status','Semua status')}${pilih('hadir','Kehadiran','Semua kehadiran')}</div>`;
+  const filter=`<button class="btn sec" style="margin-top:12px" aria-haspopup="dialog" onclick="tlFilterSheet()">${I('adjust',18)} Filter${aktif?' ('+aktif+')':''}</button>
+    ${aktif?`<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:10px">${terpilih.map(t=>chip(esc(t),'blue')).join('')}<a class="link small" onclick="tlReset()">Hapus filter</a></div>`:''}`;
   const hero=`<section class="sum-hero" style="margin-top:12px" aria-label="Capaian tim ${perLab[per].toLowerCase()}"><div class="sum-hh"><b>Capaian tim</b><small>${when}</small></div>
-    ${orang.length?`<div class="sum-top">${sumRing(pct)}<div class="sum-meta"><div class="sum-cnt"><div><b class="num">${tercapai}</b><small>orang tercapai</small></div><div><b class="num">${orang.length-tercapai}</b><small>belum</small></div></div><p class="sum-left">${list.length} bawahan ditampilkan${per==='d'?` · ${list.filter(a=>a.hadir==='Hadir'||a.hadir==='Terlambat').length} hadir`:''}</p></div></div>`:`<p class="sum-none">Tidak ada pekerjaan untuk saringan ini.</p>`}</section>`;
+    ${orang.length?`<div class="sum-top">${sumRing(pct)}<div class="sum-meta"><div class="sum-cnt"><div><b class="num">${tercapai}</b><small>orang tercapai</small></div><div><b class="num">${orang.length-tercapai}</b><small>belum</small></div></div><p class="sum-left">${list.length} bawahan ditampilkan${per==='d'?` · ${list.filter(a=>a.hadir==='Hadir'||a.hadir==='Terlambat').length} hadir`:''}</p></div></div>`:`<p class="sum-none">Tidak ada pekerjaan untuk filter ini.</p>`}</section>`;
   const jenis=kerja.length?`<div class="sec-title">Per jenis pekerjaan</div><div class="card">${tlJenis(kerja).map(([j,d,t])=>tlBaris(per,j,d,t)).join('')}</div>`:'';
   const orangList=`<div class="sec-title">Per bawahan <span class="small muted num">${list.length} orang</span></div>${list.length?`<div class="list">${list.map(a=>{ const p=tlPct(a.kerja), st=tlStatus(a.kerja);
       return `<button class="li" onclick="go('sum-tim',{u:'${a.u}'})"><div class="av blue">${USERS[a.u].init}</div><div class="grow"><div class="t">${esc(a.nama)}</div><div class="s">${esc(a.peran)}</div><div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap">${per==='d'?chip(a.hadir,a.tone):''}${a.kerja.length?chip(st+' · '+p+'%',TL_TONE[st]):chip('Tidak ada pekerjaan','')}</div>${a.kerja.length?tlBar(p):''}</div>${I('right',18)}</button>`; }).join('')}</div>`
-    :`<div class="card"><div class="empty" style="padding:18px">Tidak ada bawahan yang cocok. Ubah atau hapus saringan.</div></div>`}`;
+    :`<div class="card"><div class="empty" style="padding:18px">Tidak ada bawahan yang cocok. Ubah atau hapus filter.</div></div>`}`;
   const tunggu=tlPending();
-  const approval=`<div class="list" style="margin-top:14px"><button class="li" onclick="tab('tl-akt')"><div class="ico-tile ${tunggu?'amber':''}">${I('check',20)}</div><div class="grow"><div class="t">${tunggu} pengajuan menunggu approval</div><div class="s">Semua bawahan, tidak ikut saringan</div></div>${I('right',20)}</button></div>`;
-  return {tab:'summary',note:'Summary Team Leader: pekerjaan bawahan hari ini atau bulan ini. Saringan: sales, role, client, toko, jenis pekerjaan, status, dan kehadiran (hari ini). Saringan hanya muncul bila datanya punya lebih dari satu pilihan. Angka pekerjaan adalah data contoh.',
-    html:`${appbar('Summary',{backBtn:false})}<main class="content">${seg}${saring}${hero}${jenis}${orangList}${approval}</main>`};
+  const approval=`<div class="list" style="margin-top:14px"><button class="li" onclick="tab('tl-akt')"><div class="ico-tile ${tunggu?'amber':''}">${I('check',20)}</div><div class="grow"><div class="t">${tunggu} pengajuan menunggu approval</div><div class="s">Semua bawahan, tidak ikut filter</div></div>${I('right',20)}</button></div>`;
+  return {tab:'summary',note:'Summary Team Leader: pekerjaan bawahan hari ini atau bulan ini. Tombol <b>Filter</b> membuka bottom dialog: sales, role, client, toko, jenis pekerjaan, status, dan kehadiran (hari ini). Filter hanya muncul bila datanya punya lebih dari satu pilihan. Angka pekerjaan adalah data contoh.',
+    html:`${appbar('Summary',{backBtn:false})}<main class="content">${seg}${filter}${hero}${jenis}${orangList}${approval}</main>`};
 }
 SCR['sum-tim']=p=>{ const per=S.sumPer==='m'?'m':'d', a=tlData(per).list.find(x=>x.u===p.u);
   if(!a) return {html:`${appbar('Detail bawahan')}<main class="content"><div class="empty">Data tidak ditemukan. Kembali ke Summary.</div></main>`};
   const st=tlStatus(a.kerja), toko=[...new Set(a.kerja.map(k=>k[0]))];
-  return {note:'Rincian pekerjaan satu bawahan per toko, mengikuti periode dan saringan di Summary.',
+  return {note:'Rincian pekerjaan satu bawahan per toko, mengikuti periode dan filter di Summary.',
   html:`${appbar(a.nama)}<main class="content">
     <div class="card"><div class="row"><div class="av blue">${USERS[a.u].init}</div><div class="grow"><b>${esc(a.nama)}</b><div class="small muted">${esc(a.peran)} · ${esc(a.client)}</div></div></div>
       <div class="kv" style="margin-top:8px"><span>Periode</span><span>${per==='d'?'Senin, 26 Okt 2026':'Oktober 2026'}</span></div>${per==='d'?`<div class="kv"><span>Kehadiran</span>${chip(a.hadir,a.tone)}</div>`:''}${a.kerja.length?`<div class="kv"><span>Capaian</span>${chip(st+' · '+tlPct(a.kerja)+'%',TL_TONE[st])}</div>`:''}</div>
