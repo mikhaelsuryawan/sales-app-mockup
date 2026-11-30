@@ -1026,7 +1026,7 @@ const MENUS = {
   cbd:[['Summary','target',"tab('summary')"],['Quiz','quiz',"go('quiz')"],['Survey','survey',"go('survey')"]],
   rea:[['Summary','target',"tab('summary')"],['Quiz','quiz',"go('quiz')"],['Survey','survey',"go('survey')"]],
   arco:[['Assign leads','users',"go('assign')"],['Semua leads','file',"go('leads-all')"],['Tim saya','user',"tab('tim')"],['Riwayat absen','calendar',"go('absensi')"],['Notifikasi','bell',"go('notif')"]],
-  spv:[['Approve Loading Barang','box',"go('approve-loading')"],['Approve Unloading Barang','retur',"go('approve-unloading')"],['Approval kunjungan','route',"go('approval-kunjungan')"],['Assign canvasser','route',"go('assign-canvas')"],['Task pending','alert',"go('task-pending')"],['Assign leads','users',"go('assign')"],['Tugaskan tim','route',"act(()=>go('kunjungan-form',{spv:1}))",1],['Tim saya','user',"tab('tim')"],['Data overdue','alert',"go('overdue')"],['Semua leads','file',"go('leads-all')"],['Summary','target',"tab('summary')"],['Quiz','quiz',"go('quiz')"],['Survey','survey',"go('survey')"]],
+  spv:[['Approve Loading Barang','box',"go('approve-loading')"],['Approve Unloading Barang','retur',"go('approve-unloading')"],['Approval kunjungan','route',"go('approval-kunjungan')"],['Approval support task','check',"go('approval-support')"],['Approval Campaign & POSM','image',"go('approval-posm')"],['Approval usulan toko','pin',"go('approval-toko')"],['Assign canvasser','route',"go('assign-canvas')"],['Task pending','alert',"go('task-pending')"],['Assign leads','users',"go('assign')"],['Tugaskan tim','route',"act(()=>go('kunjungan-form',{spv:1}))",1],['Tim saya','user',"tab('tim')"],['Data overdue','alert',"go('overdue')"],['Semua leads','file',"go('leads-all')"],['Summary','target',"tab('summary')"],['Quiz','quiz',"go('quiz')"],['Survey','survey',"go('survey')"]],
   spvM:[['Approval kunjungan','route',"go('approval-kunjungan')"],['Task pending','alert',"go('task-pending')"],['Assign leads','users',"go('assign')"],['Tim saya','user',"tab('tim')"],['Data overdue','alert',"go('overdue')"],['Semua leads','file',"go('leads-all')"],['Summary','target',"tab('summary')"],['Quiz','quiz',"go('quiz')"],['Survey','survey',"go('survey')"]]
 };
 MENUS.spvF=MENUS.spv;
@@ -1773,16 +1773,11 @@ function visitApprove(aid){ if(!visitReqs().some(x=>x.id===aid)) return;
   reqSet(aid,{status:'Disetujui',by:U().name}); visitReqSync();
   visitDone(); toast('Kunjungan disetujui. Sales bisa mulai aktivitas','check'); }
 const visitDone = () => cur().name==='approval-kunjungan-detail'?back():render(false);
-function visitRejectSheet(aid){ const a=visitReqs().find(x=>x.id===aid); if(!a) return;
-  sheet(`<h3 style="font-size:18px;font-weight:800">Tolak kunjungan ini?</h3>
-  <p class="muted small" style="margin:6px 0 14px;line-height:1.5">${esc(a.detail)} dibatalkan. Alasan wajib diisi dan terkirim ke sales.</p>
-  <label class="field"><span>Alasan penolakan</span><textarea class="input" id="vrj" placeholder="Misalnya: di luar rute hari ini"></textarea></label><div id="vrjerr"></div>
-  <button class="btn danger" onclick="visitReject('${aid}')">Tolak kunjungan</button>`); }
-function visitReject(aid){ const al=val('vrj').trim();
-  if(!al){ $('#vrjerr').innerHTML='<div class="err">Alasan wajib diisi.</div>'; return; }
-  if(!visitReqs().some(x=>x.id===aid)) return;
+function visitTolak(aid){ const a=visitReqs().find(x=>x.id===aid); if(!a) return;
+  rejectSheet('Tolak kunjungan ini?',a.detail+' dibatalkan. Alasan terkirim ke sales.',al=>visitReject(aid,al)); }
+function visitReject(aid,al){ if(!visitReqs().some(x=>x.id===aid)) return;
   reqSet(aid,{status:'Ditolak',alasanTolak:al,by:U().name}); visitReqSync();
-  closeSheet(); visitDone(); toast('Kunjungan ditolak, alasan dikirim ke sales'); }
+  visitDone(); toast('Kunjungan ditolak, alasan dikirim ke sales','x'); }
 /* R11: REA dan CBD tanpa check-in. Hasil yang disubmit dikirim ke dashboard (leadVisitDone) untuk kepatuhan. */
 function leadDone(id){ const v=visitById(id); if(!v) return; v.status='Selesai'; shSet('leadVisitDone',[...shRead('leadVisitDone',[]).filter(d=>!(d.u===fmUk()&&d.place===v.place)),{u:fmUk(),place:v.place,tgl:'26 Okt'}]); render(false,true); toast('Kunjungan ke nasabah selesai'); }
 /* Feedback AMO 2026: hapus kunjungan di-takeout. Jadwal yang batal diselesaikan lewat
@@ -1869,7 +1864,7 @@ function tokoPicker(r,pickFn){
   return `<div class="list">${active.map(t=>`<button class="li" onclick="${pickFn}('${t.id}')"><div class="ico-tile">${I('pin',20)}</div><div class="grow"><div class="t">${esc(t.name)}${t.isNew?' '+chip('Baru','green'):''}</div><div class="s">${esc(t.addr)} · ${t.cat}</div></div>${I('right',20)}</button>`).join('')}</div>
   ${pend.length?`<div class="sec-title">Menunggu Approval</div><div class="list">${pend.map(t=>`<button class="li" onclick="pendingTokoSheet('${t.id}')"><div class="ico-tile amber">${I('clock',20)}</div><div class="grow"><div class="t">${esc(t.name)}</div><div class="s">${esc(t.addr)}</div></div>${chip('Menunggu Approval','amber')}</button>`).join('')}</div>`:''}
   ${r==='spg'&&isMobilePromo()?`<p class="hint" style="margin-top:12px">Mobile Promotor berpindah ke beberapa toko dan bisa berjualan di event tertentu (MOM 1, 11.2). Event muncul selama masa acara.</p>`:r==='spg'?`<p class="hint" style="margin-top:12px">Hanya toko yang ditugaskan ke kamu. Untuk berjualan di toko lain, minta supervisor menugaskanmu ke toko tersebut.</p>`
-  :`<button class="btn ghost" style="margin-top:14px" onclick="act(()=>go('toko-baru'))">${I('plus',20)} Usulkan toko baru</button><p class="hint" style="text-align:center">Toko belum terdaftar? Usulkan ke admin untuk diverifikasi.</p>`}`;
+  :`<button class="btn ghost" style="margin-top:14px" onclick="act(()=>go('toko-baru'))">${I('plus',20)} Usulkan toko baru</button><p class="hint" style="text-align:center">Toko belum terdaftar? Usulkan ke Team Leader untuk disetujui.</p>`}`;
 }
 function pickSaleToko(id){ S.cart.toko=tokoById(id).name; S.cart.inv=null; S.cart.noInv=null; S.cart.items={}; go('jual-invoice'); }
 /* ---------- Foto invoice + OCR (harga acuan = invoice, pembanding = harga sistem) ---------- */
@@ -1971,11 +1966,9 @@ SCR['jual-toko'] = () => {
 function pendingTokoSheet(id){
   const t=tokoById(id);
   sheet(`<h3 style="font-size:18px;font-weight:800">${esc(t.name)}</h3><p class="muted small" style="margin:4px 0 14px">${esc(t.addr)}</p>
-  <div class="timeline"><div class="ti"><b>Diusulkan</b><small>26 Okt, 13:20 · kategori usulan ${t.cat}</small></div><div class="ti"><b>Verifikasi admin</b><small>Admin mengecek data, menetapkan kategori & harga</small></div><div class="ti dim"><b class="muted">Aktif</b><small>Bisa dipakai untuk transaksi</small></div></div>
-  <div class="banner blue" style="margin-top:6px">${I('alert',18)}<span>Transaksi belum bisa dicatat ke toko ini sampai disetujui, karena harga mengikuti kategori yang ditetapkan admin.</span></div>
-  <button class="btn ghost" style="margin-top:14px" onclick="approveToko('${id}')">Demo: simulasikan admin menyetujui</button>`);
+  <div class="timeline"><div class="ti"><b>Diusulkan</b><small>26 Okt, 13:20 · kategori usulan ${t.cat}</small></div><div class="ti"><b>Approval Team Leader</b><small>Team Leader mengecek data toko</small></div><div class="ti dim"><b class="muted">Aktif</b><small>Bisa dipakai untuk transaksi</small></div></div>
+  <div class="banner blue" style="margin-top:6px">${I('alert',18)}<span>Transaksi belum bisa dicatat ke toko ini sampai disetujui, karena harga mengikuti kategori toko.</span></div>`);
 }
-function approveToko(id){ const t=tokoById(id); t.status='Aktif'; t.isNew=true; closeSheet(); render(false,true); toast(t.name+' disetujui admin, kategori '+t.cat); }
 /* MOM 18 Nov: provinsi, kota/kabupaten, kecamatan, dan kelurahan di form usulan toko.
      Data wilayah contoh sama dengan master Toko di dashboard (WIL). */
   const WIL_M={'DKI Jakarta':{'Jakarta Selatan':{'Mampang Prapatan':['Bangka','Kuningan Barat'],'Pasar Minggu':['Pasar Minggu','Pejaten Timur','Jati Padang'],'Jagakarsa':['Jagakarsa','Lenteng Agung'],'Cilandak':['Cilandak Barat','Cilandak Timur','Gandaria Selatan'],'Kebayoran Baru':['Cipete Utara','Senayan']},'Jakarta Pusat':{'Tanah Abang':['Gelora','Bendungan Hilir'],'Menteng':['Menteng','Gondangdia']},'Jakarta Barat':{'Kembangan':['Kembangan Utara','Kembangan Selatan'],'Kebon Jeruk':['Kebon Jeruk','Duri Kepa']}},'Banten':{'Kota Tangerang Selatan':{'Ciputat':['Ciputat','Cipayung'],'Pondok Aren':['Pondok Karya','Jurang Mangu Barat'],'Serpong Utara':['Pakualam','Pondok Jagung'],'Serpong':['Rawa Mekar Jaya','Lengkong Gudang']},'Kota Tangerang':{'Ciledug':['Sudimara Barat','Tajur']}},'Jawa Barat':{'Kota Bandung':{'Sumur Bandung':['Braga','Kebon Pisang']},'Kota Bekasi':{'Bekasi Selatan':['Marga Jaya','Pekayon Jaya']},'Kota Depok':{'Beji':['Kemiri Muka','Beji'],'Cinere':['Cinere','Gandul']}}};
@@ -1996,9 +1989,9 @@ function approveToko(id){ const t=tokoById(id); t.status='Aktif'; t.isNew=true; 
     if(edit&&p.tn==null) Object.assign(p,{tn:edit.name,to:edit.owner||'',tp:edit.phone||'',ta:edit.addr,cat:edit.cat,ph:edit.ph||1,...edit.wil});
     const cat=p.cat||'Retail', ph=p.ph||0, v=k=>`value="${esc(p[k]??'')}" oninput="cur().p.${k}=this.value"`;
     const wsel=(label,opts,v,level,dis)=>`<label class="field grow" style="margin:0"><span>${label}</span><select class="input" ${dis?'disabled':''} onchange="wilSet('${level}',this.value)"><option value="">${dis?'Pilih tingkat di atas dulu':'Pilih '+label.toLowerCase()}</option>${opts.map(o=>`<option ${o===v?'selected':''}>${esc(o)}</option>`).join('')}</select></label>`;
-    return {note:'<span class="tagx">Usulan</span><b>Usulkan toko baru</b> dari lapangan untuk mendukung target akuisisi (BRD 2.9.5). Toko tetap master data di Web (BRD 2.8): usulan diverifikasi admin, admin menetapkan kategori (yang menentukan harga, BRD 2.13), lalu toko aktif dan muncul di daftar sales. MOM 18 Nov: alamat kini memuat provinsi, kota/kabupaten, kecamatan, dan kelurahan.',
+    return {note:'<span class="tagx">Usulan</span><b>Usulkan toko baru</b> dari lapangan untuk mendukung target akuisisi (BRD 2.9.5). Toko tetap master data di Web (BRD 2.8): usulan disetujui Team Leader (permintaan 30 Nov 2026) dengan kategori usulan sales; kategori menentukan harga (BRD 2.13), lalu toko aktif dan muncul di daftar sales. MOM 18 Nov: alamat kini memuat provinsi, kota/kabupaten, kecamatan, dan kelurahan.',
   html:`${appbar(edit?'Ubah usulan toko':'Usulkan toko baru')}<main class="content">
-    <div class="banner blue" style="margin-bottom:14px">${I('alert',18)}<span>${role()==='canvas'?'Toko baru langsung aktif dan masuk daftar kunjunganmu. Admin melihatnya di Toko Sementara dan menetapkan kategori final.':'Toko baru diverifikasi admin dulu. Setelah disetujui, toko masuk ke daftarmu dan harga mengikuti kategori yang ditetapkan admin.'}</span></div>
+    <div class="banner blue" style="margin-bottom:14px">${I('alert',18)}<span>${role()==='canvas'?'Toko baru langsung aktif dan masuk daftar kunjunganmu. Admin melihatnya di Toko Sementara dan menetapkan kategori final.':'Toko baru disetujui Team Leader dulu. Setelah disetujui, toko masuk ke daftarmu dan harga mengikuti kategori toko.'}</span></div>
     <div class="card" style="padding:0;overflow:hidden"><div class="map" style="height:150px">${mapSvg('WFA',true,true)}</div>
       <div class="row" style="padding:12px 16px"><div class="grow small"><b>Lokasi terdeteksi</b><div class="muted">Jl. Moh. Kahfi I No. 21, Jagakarsa</div></div><button class="btn sec sm" onclick="toast('Lokasi diperbarui','pin')">${I('refresh',16)} Perbarui</button></div></div>
     <div style="height:14px"></div>
@@ -2045,8 +2038,8 @@ SCR['toko-detail'] = p => { const t=tokoById(p.id), w=t.wil||{};
     <div class="card">${kv('Nama pemilik',t.owner)}${kv('No. HP',t.phone)}${kv('Alamat',t.addr)}${kv('Provinsi',w.prov)}${kv('Kota/Kabupaten',w.kota)}${kv('Kecamatan',w.kec)}${kv('Kelurahan',w.kel)}${kv('Kategori',t.cat)}${kv('Tanggal usul',t.tgl)}</div>
     <div class="sec-title">Foto toko</div><div class="thumbs">${Array.from({length:t.ph||1}).map(()=>`<div class="thumb">${I('image',22)}</div>`).join('')}</div>
   </main>`}; };
-SCR['toko-terkirim'] = p => ({note:p.direct?'Toko baru dari canvasser langsung aktif tanpa persetujuan admin. Toko masuk Toko Sementara di Web.':'Usulan toko masuk ke antrean verifikasi admin di Web. Sales dapat notifikasi saat disetujui atau ditolak.',
-  html:`<div class="result" style="padding-top:var(--sb)">${bigRing('#009DC7',p.direct?'check':'send')}<h2>${p.direct?'Toko tersimpan':'Usulan toko terkirim'}</h2><p>${p.direct?`<b>${esc(p.name)}</b> sudah aktif dan masuk daftar kunjunganmu. Admin melihatnya di Toko Sementara.`:`<b>${esc(p.name)}</b> sedang diverifikasi admin. Kamu akan dapat notifikasi setelah disetujui, lalu toko muncul di daftar pilihan toko.`}</p></div>
+SCR['toko-terkirim'] = p => ({note:p.direct?'Toko baru dari canvasser langsung aktif tanpa persetujuan admin. Toko masuk Toko Sementara di Web.':'Usulan toko masuk ke Approval usulan toko milik Team Leader. Sales dapat notifikasi saat disetujui atau ditolak.',
+  html:`<div class="result" style="padding-top:var(--sb)">${bigRing('#009DC7',p.direct?'check':'send')}<h2>${p.direct?'Toko tersimpan':'Usulan toko terkirim'}</h2><p>${p.direct?`<b>${esc(p.name)}</b> sudah aktif dan masuk daftar kunjunganmu. Admin melihatnya di Toko Sementara.`:`<b>${esc(p.name)}</b> menunggu approval Team Leader. Kamu akan dapat notifikasi setelah disetujui, lalu toko muncul di daftar pilihan toko.`}</p></div>
   <footer class="actions"><button class="btn" onclick="back()">Selesai</button></footer>`});
 function cartCalc(){
   if(S.cart.inv){ const L=S.cart.inv.lines, sub=L.reduce((a,l)=>a+l.q*l.price,0), sys=L.reduce((a,l)=>a+l.q*l.sys,0); return {sub,disc:0,total:sub,sys,promos:[],count:L.reduce((a,l)=>a+l.q,0),needCust:false,inv:true}; }
@@ -2217,7 +2210,7 @@ SCR.loading = p => {
     <div class="sec-title">Daftar produk</div>
     <div class="list">${L.map(x=>{const pr=cvById(x.id);return `<div class="li"><div class="grow"><div class="t">${esc(pr.name)}</div><div class="s">${pr.sku} · ${rp(pr.price)} ${x.by==='ocr'?chip('Scan nota','blue'):x.by==='scan'?chip('Scan barcode','tan'):chip('Manual','')}</div></div><div class="stepper"><button onclick="ldSet('${x.id}',-1)" aria-label="Kurangi">${I('minus',18,2.2)}</button><span class="num">${x.q}</span><button onclick="ldSet('${x.id}',1)" aria-label="Tambah">${I('plus',18,2.2)}</button></div></div>`}).join('')}</div>`
     : `<div class="card" style="margin-top:14px"><div class="empty" style="padding:16px">Belum ada produk. Scan nota, scan barcode, atau input manual.</div></div>`;
-  const hist = mine.length?`<div class="sec-title">Loading hari ini</div><div class="list">${mine.map(x=>`<div class="li"><div class="ico-tile">${I('box',18)}</div><div class="grow"><div class="t">${x.id}</div><div class="s">${x.time} · ${x.items.length} produk · ${rpShort(x.val)}</div></div>${chip(x.status,ST_APR[x.status])}</div>`).join('')}</div>`:'';
+  const hist = mine.length?`<div class="sec-title">Loading hari ini</div><div class="list">${mine.map(x=>`<div class="li"><div class="ico-tile">${I('box',18)}</div><div class="grow"><div class="t">${x.id}</div><div class="s">${x.time} · ${x.items.length} produk · ${rpShort(x.val)}</div>${x.alasan?`<div class="s" style="color:var(--red)">Alasan ditolak: ${esc(x.alasan)}</div>`:''}</div>${chip(x.status,ST_APR[x.status])}</div>`).join('')}</div>`:'';
   return {note:'<b>Loading Barang.</b> Tiga cara menambah produk: scan nota (hasil langsung masuk daftar beserta quantity, tanpa pilihan galeri), scan barcode (quantity 1, produk yang sama menambah 1), dan input manual (cari nama atau kode produk, tekan + untuk masuk daftar). Loading dikirim ke Team Leader untuk approval.',
   html:`${appbar('Loading barang')}<main class="content">${addCard('ld','loading')}${list}${hist}</main>${L.length?`<footer class="actions"><div class="grow"><div class="small muted">${L.reduce((a,x)=>a+x.q,0)} unit</div><b class="num" style="font-size:17px">${rp(v)}</b></div><button class="btn" style="width:auto" onclick="ldKirim()">Submit</button></footer>`:''}`};
 };
@@ -2241,7 +2234,7 @@ function returBlock(){ const L=ulRetur(); if(!L.length) return ''; const n=L.red
 SCR.unloading = p => {
   if(!S.ul) S.ul=ulBlank();
   const u=S.ul, mine=S.unloads.filter(x=>x.u===S.user), started=Object.keys(u.sisa).length>0;
-  const hist = mine.length?`<div class="sec-title">Unloading dikirim</div><div class="list">${mine.map(x=>`<div class="li"><div class="ico-tile">${I('retur',18)}</div><div class="grow"><div class="t">${x.id}</div><div class="s">${x.time} · ${rpShort(x.total)}${x.sel.length?' · ada selisih':''}</div></div>${chip(x.status,ST_APR[x.status])}</div>`).join('')}</div>`:'';
+  const hist = mine.length?`<div class="sec-title">Unloading dikirim</div><div class="list">${mine.map(x=>`<div class="li"><div class="ico-tile">${I('retur',18)}</div><div class="grow"><div class="t">${x.id}</div><div class="s">${x.time} · ${rpShort(x.total)}${x.sel.length?' · ada selisih':''}</div>${x.alasan?`<div class="s" style="color:var(--red)">Alasan ditolak: ${esc(x.alasan)}</div>`:''}</div>${chip(x.status,ST_APR[x.status])}</div>`).join('')}</div>`:'';
   if(!started) return {note:'<b>Unloading Barang.</b> Sama dengan loading: scan nota, scan barcode, atau input manual. Jumlah sisa tiap produk terisi dari hasil scan.',html:`${appbar('Unloading barang')}<main class="content">${addCard('ul','unloading')}<div class="card" style="margin-top:14px"><div class="empty" style="padding:16px">Belum ada produk. Scan nota, scan barcode, atau input manual.</div></div>${returBlock()}${hist}</main>`};
   const t=ulSum();
   const selBlock = t.sel.length ? `<div class="sec-title">Selisih barang</div>
@@ -2293,16 +2286,18 @@ SCR['approve-unloading'] = () => ({note:'Team Leader menyetujui atau menolak unl
 SCR['approve-detail'] = p => {
   const ld=p.kind==='ld', x=(ld?S.loads:S.unloads).find(a=>a.id===p.id), pend=x.status==='Menunggu approval';
   const body = ld
-    ? `<div class="card"><div class="kv"><span>Sales</span><span>${esc(x.by)}</span></div><div class="kv"><span>Waktu</span><span>${x.time}</span></div><div class="kv"><span>Sumber</span><span>${x.src}${x.nota?' · '+x.nota:''}</span></div><div class="kv"><span>Nilai</span><span class="num">${rp(x.val)}</span></div><div class="kv"><span>Status</span>${chip(x.status,ST_APR[x.status])}</div></div>
+    ? `<div class="card"><div class="kv"><span>Sales</span><span>${esc(x.by)}</span></div><div class="kv"><span>Waktu</span><span>${x.time}</span></div><div class="kv"><span>Sumber</span><span>${x.src}${x.nota?' · '+x.nota:''}</span></div><div class="kv"><span>Nilai</span><span class="num">${rp(x.val)}</span></div><div class="kv"><span>Status</span>${chip(x.status,ST_APR[x.status])}</div></div>${apprAlasan(x.alasan)}
        <div class="sec-title">Produk</div><div class="list">${x.items.map(i=>{const pr=cvById(i.id);return `<div class="li"><div class="grow"><div class="t">${esc(pr.name)}</div><div class="s">${pr.sku} · ${rp(pr.price)}</div></div><b class="num">×${i.q}</b></div>`}).join('')}</div>`
-    : `<div class="card"><div class="kv"><span>Sales</span><span>${esc(x.by)}</span></div><div class="kv"><span>Waktu</span><span>${x.time}</span></div><div class="kv"><span>Sumber</span><span>${x.src}</span></div><div class="kv"><span>Total penjualan</span><span class="num">${rp(x.total)}</span></div><div class="kv"><span>Cash</span><span class="num">${rp(x.cash)}</span></div><div class="kv"><span>Non Cash</span><span class="num">${rp(x.non)}</span></div><div class="kv"><span>Status</span>${chip(x.status,ST_APR[x.status])}</div></div>
+    : `<div class="card"><div class="kv"><span>Sales</span><span>${esc(x.by)}</span></div><div class="kv"><span>Waktu</span><span>${x.time}</span></div><div class="kv"><span>Sumber</span><span>${x.src}</span></div><div class="kv"><span>Total penjualan</span><span class="num">${rp(x.total)}</span></div><div class="kv"><span>Cash</span><span class="num">${rp(x.cash)}</span></div><div class="kv"><span>Non Cash</span><span class="num">${rp(x.non)}</span></div><div class="kv"><span>Status</span>${chip(x.status,ST_APR[x.status])}</div></div>${apprAlasan(x.alasan)}
        <div class="sec-title">Produk</div><div class="list">${x.rows.map(r=>{const pr=cvById(r.id);return `<div class="li"><div class="grow"><div class="t">${esc(pr.name)}</div><div class="s">Loading ${r.ld} · sisa sistem ${r.exp} · sisa aktual ${r.act}</div></div></div>`}).join('')}</div>
        ${x.retur?.length?`<div class="sec-title">Barang retur</div>${returList(x.retur)}`:''}
        ${x.sel.length?`<div class="sec-title">Selisih</div><div class="list">${x.sel.map(r=>`<div class="li"><div class="grow"><div class="t">${esc(cvById(r.id).name)}</div><div class="s">${r.q>0?'Kurang':'Lebih'} ${Math.abs(r.q)} unit</div></div><b class="num">${rp(r.harga)}</b></div>`).join('')}</div>
        <div class="card" style="margin-top:12px"><div class="kv"><span>Foto dokumen</span><span>${x.doc?'Terlampir':'–'}</span></div><div class="kv"><span>Alasan</span><span style="text-align:right;max-width:60%">${esc(x.reason)}</span></div></div>`:''}`;
-  return {note:'Detail untuk approval Team Leader.',html:`${appbar(x.id)}<main class="content">${body}</main>${pend?`<footer class="actions"><button class="btn danger" style="width:auto" onclick="apprDo('${p.kind}','${x.id}',false)">Tolak</button><button class="btn" onclick="apprDo('${p.kind}','${x.id}',true)">${I('check',20,2.2)} Setujui</button></footer>`:''}`};
+  return {note:'Detail untuk approval Team Leader. Tolak wajib memakai alasan.',html:`${appbar(x.id)}<main class="content">${body}</main>${pend?apprFoot(`apprTolak('${p.kind}','${x.id}')`,`apprDo('${p.kind}','${x.id}',true)`):''}`};
 };
-function apprDo(kind,id,ok){ const x=(kind==='ld'?S.loads:S.unloads).find(a=>a.id===id); x.status=ok?'Disetujui':'Ditolak'; if(!ok&&kind==='ul') (S.returs||[]).forEach(r=>{ if(r.ul===id) delete r.ul; }); back(); toast((kind==='ld'?'Loading ':'Unloading ')+id+(ok?' disetujui':' ditolak'),ok?'check':'x'); }
+function apprDo(kind,id,ok,alasan){ const x=(kind==='ld'?S.loads:S.unloads).find(a=>a.id===id); if(!x||x.status!=='Menunggu approval') return; x.status=ok?'Disetujui':'Ditolak'; x.alasan=alasan||''; if(!ok&&kind==='ul') (S.returs||[]).forEach(r=>{ if(r.ul===id) delete r.ul; }); back(); toast((kind==='ld'?'Loading ':'Unloading ')+id+(ok?' disetujui':' ditolak'),ok?'check':'x'); }
+const apprTolak=(kind,id)=>rejectSheet('Tolak '+(kind==='ld'?'loading ':'unloading ')+id+'?','Sales menerima alasan ini dan bisa mengajukan ulang.',al=>apprDo(kind,id,false,al));
+
 
 /* ---------- Stok bawaan (Canvasing) ---------- */
 /* Usulan (11 Nov 2026): sisa barang canvassing wajib kembali ke gudang dalam batas jam sejak check-out (bawaan 24 jam, diatur di dashboard).
@@ -2611,12 +2606,100 @@ SCR['tim-detail'] = p => {
     ${t.status==='Belum absen'?`<button class="btn" style="margin-top:14px" onclick="toast('Pengingat absen dikirim ke ${u.name.split(' ')[0]}','bell')">${I('bell',18)} Kirim pengingat absen</button>`:''}
   </main>`};
 };
+/* Pola semua halaman approval: daftar, lalu detail, lalu Tolak (alasan wajib) atau Terima. */
+const apprFoot=(tolak,terima)=>`<footer class="actions"><button class="btn red grow" onclick="act(()=>${tolak})">${I('x',18,2.4)} Tolak</button><button class="btn green grow" onclick="act(()=>${terima})">${I('check',18,2.4)} Terima</button></footer>`;
+const apprAlasan=al=>al?`<div class="banner red" style="margin-top:12px">${I('alert',18)}<span><b>Alasan ditolak.</b> ${esc(al)}</span></div>`:'';
+let REJECT_OK=null;
+function rejectSheet(judul,info,onOk){ REJECT_OK=onOk;
+  sheet(`<h3 style="font-size:18px;font-weight:800">${esc(judul)}</h3>
+  <p class="muted small" style="margin:6px 0 14px;line-height:1.5">${esc(info)}</p>
+  <label class="field"><span>Alasan penolakan *</span><textarea class="input" id="rj" placeholder="Tulis alasan penolakan"></textarea></label><div id="rjerr"></div>
+  <button class="btn danger" onclick="rejectSubmit()">Kirim penolakan</button>
+  <button class="btn ghost" style="margin-top:8px" onclick="closeSheet()">Batal</button>`); }
+function rejectSubmit(){ const al=val('rj'); if(!al){ $('#rjerr').innerHTML='<div class="err">Alasan wajib diisi.</div>'; return; }
+  const f=REJECT_OK; if(!f) return; REJECT_OK=null; closeSheet(); f(al); }
+const aprUser=u=>USERS[u]||Object.entries(USERS).find(([k])=>k.split('.').pop()===u)?.[1]||{name:u,init:String(u).slice(0,2).toUpperCase(),roleLabel:'–',client:'–'};
+const aprChip=st=>chip(st||'Menunggu approval',ST_APR[st]||'amber');
+const aprKv=(k,v)=>v||v===0?`<div class="kv"><span>${k}</span><span style="text-align:right;max-width:62%">${esc(v)}</span></div>`:'';
+const aprPengaju=u=>{ const x=aprUser(u); return `<div class="card"><div class="row"><div class="av blue">${esc(x.init)}</div><div class="grow"><b>${esc(x.name)}</b><div class="small muted">${esc(x.roleLabel)} · ${esc(x.client)}</div></div></div></div>`; };
+const aprRow=(go_,judul,sub,status)=>`<button class="li" onclick="${go_}"><div class="grow"><div class="t">${esc(judul)}</div><div class="s">${esc(sub)}</div><div style="margin-top:6px">${aprChip(status)}</div></div>${I('right',18)}</button>`;
+function aprListScreen(judul,note,items,row,kosong){
+  const pend=items.filter(x=>!x.status||x.status==='Menunggu approval'), done=items.filter(x=>!pend.includes(x));
+  return {note,html:`${appbar(judul)}<main class="content">
+    <div class="sec-title" style="margin-top:0">Menunggu approval <span class="small muted num">${pend.length}</span></div>${pend.length?`<div class="list">${pend.map(row).join('')}</div>`:`<div class="card"><div class="empty" style="padding:18px">${kosong}</div></div>`}
+    ${done.length?`<div class="sec-title">Sudah diproses</div><div class="list">${done.map(row).join('')}</div>`:''}
+  </main>`}; }
+const aprHilang=()=>({html:`${appbar('Detail approval')}<main class="content"><div class="empty">Data tidak ditemukan. Kembali ke daftar approval.</div></main>`});
+const aprSelesai=(msg,ok)=>{ back(); toast(msg,ok?'check':'x'); };
+
+/* Approval support task: hasil yang disimpan sales masuk antrean Team Leader (data bersama supportHasil). */
+const SUP_HASIL_DEFAULT=[
+  {id:'rina|Electronic City Kemang|Bersihkan etalase depan',u:'rina',toko:'Electronic City Kemang',task:'Bersihkan etalase depan',key:'stk1:0',foto:true,catatan:'Etalase sudah dibersihkan, kaca depan dilap',waktu:'26 Okt 08:50',status:'Menunggu approval'},
+  {id:'rangga|Best Denki Senayan City|Rapikan freezer',u:'rangga',toko:'Best Denki Senayan City',task:'Rapikan freezer',key:'stk1:1',foto:true,catatan:'Freezer dirapikan per varian',waktu:'26 Okt 09:20',status:'Menunggu approval'},
+  {id:'tari|Electronic City Kemang|Cek label harga',u:'tari',toko:'Electronic City Kemang',task:'Cek label harga',key:'stk1:2',foto:false,catatan:'Semua label sesuai',waktu:'25 Okt 15:10',status:'Disetujui',by:'Hendra Wijaya'}
+];
+const supHasil=()=>shRead('supportHasil',SUP_HASIL_DEFAULT);
+const supHasilId=(toko,task)=>uid()+'|'+toko+'|'+task;
+function supHasilPush(x,catatan){ const toko=(visitOpen()||{}).place||U().place, id=supHasilId(toko,x.t);
+  shSet('supportHasil',[{id,u:uid(),toko,task:x.t,key:x.key||'',foto:x.foto!==false,catatan,waktu:'26 Okt '+clock(),status:'Menunggu approval'},...supHasil().filter(r=>r.id!==id)]); }
+SCR['approval-support']=()=>aprListScreen('Approval support task','Hasil support task dari sales. Buka satu item untuk melihat detail, lalu Tolak atau Terima.',supHasil(),
+  x=>aprRow(`go('approval-support-detail',{id:'${encodeURIComponent(x.id).replace(/'/g,'%27')}'})`,x.task,aprUser(x.u).name+' · '+x.toko+' · '+x.waktu,x.status),'Tidak ada support task yang menunggu approval.');
+SCR['approval-support-detail']=p=>{ const x=supHasil().find(r=>r.id===decodeURIComponent(p.id)); if(!x) return aprHilang();
+  return {note:'Detail hasil support task. Penolakan membuat task kembali Belum Selesai di aplikasi sales.',html:`${appbar('Detail support task')}<main class="content">
+    ${aprPengaju(x.u)}
+    <div class="sec-title">Hasil task</div><div class="card"><div class="row between" style="gap:10px;margin-bottom:6px"><b>${esc(x.task)}</b>${aprChip(x.status)}</div>${aprKv('Toko',x.toko)}${aprKv('Dikirim',x.waktu)}${aprKv('Catatan',x.catatan||'–')}${aprKv('Diproses oleh',x.by)}</div>${apprAlasan(x.alasan)}
+    <div class="sec-title">Foto</div>${x.foto?`<div class="thumbs">${['Foto before','Foto after'].map(l=>`<div class="thumb" style="width:auto;flex:1;height:72px;font-size:11px;font-weight:600;gap:2px;align-content:center">${I('image',20)}<span>${l}</span></div>`).join('')}</div>`:`<p class="hint">Task ini tidak wajib foto.</p>`}
+  </main>${x.status==='Menunggu approval'?apprFoot(`supTolak('${p.id}')`,`supPutus('${p.id}',true)`):''}`}; };
+function supPutus(pid,ok,alasan){ const id=decodeURIComponent(pid), L=supHasil(), x=L.find(r=>r.id===id); if(!x||x.status!=='Menunggu approval') return;
+  shSet('supportHasil',L.map(r=>r.id===id?{...r,status:ok?'Disetujui':'Ditolak',alasan:alasan||'',by:U().name}:r));
+  aprSelesai(ok?'Support task diterima':'Support task ditolak, alasan dikirim ke sales',ok); }
+const supTolak=pid=>rejectSheet('Tolak support task ini?','Sales menerima alasan ini dan mengerjakan ulang task.',al=>supPutus(pid,false,al));
+
+/* Approval nilai AI Campaign & POSM: kiriman dari data bersama posmNilai. Keputusan disimpan terpisah (posmApproval) supaya data nilai tetap utuh. */
+const POSM_NILAI_M=[
+  {u:'rina',brief:'Planogram rak utama',kind:'Planogram',toko:'Electronic City Kemang',jam:'10:14',tgl:'25 Okt',ai:76,adj:6,final:82,alasan:'Rak tertutup troli saat foto, susunan sudah sesuai'},
+  {u:'fikri',brief:'POSM wobbler promo akhir tahun',kind:'POSM',toko:'Best Denki Senayan City',jam:'13:05',tgl:'25 Okt',ai:84,adj:0,final:84,alasan:''}
+];
+const posmKey=r=>r.u+'|'+r.brief;
+function posmApprRows(){ const live=shRead('posmNilai',[]), ada=new Set(live.map(posmKey)), kep=shRead('posmApproval',{});
+  return [...live,...POSM_NILAI_M.filter(r=>!ada.has(posmKey(r)))].map(r=>({...r,id:posmKey(r),status:'Menunggu approval',...kep[posmKey(r)]})); }
+SCR['approval-posm']=()=>aprListScreen('Approval Campaign & POSM','Nilai AI dan nilai akhir kiriman sales. Buka satu item untuk melihat foto dan alasan perubahan, lalu Tolak atau Terima.',posmApprRows(),
+  x=>aprRow(`go('approval-posm-detail',{id:'${encodeURIComponent(x.id).replace(/'/g,'%27')}'})`,x.brief,aprUser(x.u).name+' · '+x.toko+' · Nilai akhir '+x.final,x.status),'Tidak ada nilai yang menunggu approval.');
+SCR['approval-posm-detail']=p=>{ const x=posmApprRows().find(r=>r.id===decodeURIComponent(p.id)); if(!x) return aprHilang();
+  const brief=posmBriefsAll().find(b=>b.name===x.brief)||{}, foto=/^data:image\//.test(x.foto||'')?x.foto:posmShot(POSM_WARNA[x.kind]||'#3a7bd5',aprUser(x.u).name,x.tgl+' '+(x.jam||'')+' · '+x.toko);
+  const img=(src,alt)=>`<div class="wm-photo"><img src="${esc(src)}" alt="${esc(alt)}" style="width:100%;height:100%;object-fit:cover"></div>`;
+  return {note:'Detail nilai AI. Terima mengesahkan nilai akhir. Tolak meminta sales mengirim ulang.',html:`${appbar('Detail Campaign & POSM')}<main class="content">
+    ${aprPengaju(x.u)}
+    <div class="sec-title">Penilaian</div><div class="card"><div class="row between" style="gap:10px;margin-bottom:6px"><b>${esc(x.brief)}</b>${aprChip(x.status)}</div>${aprKv('Jenis',x.kind)}${aprKv('Toko',x.toko)}${aprKv('Dikirim',x.tgl+' '+(x.jam||''))}${aprKv('Nilai AI',x.ai)}${aprKv('Selisih',(x.adj>0?'+':'')+x.adj)}${aprKv('Nilai akhir',x.final)}${aprKv('Alasan perubahan',x.alasan)}<div class="kv"><span>Rekomendasi</span>${posmChip(x.final)}</div>${aprKv('Diproses oleh',x.by)}</div>${apprAlasan(x.alasanTolak)}
+    ${/^data:image\//.test(brief.foto||'')?`<div class="sec-title">Foto referensi</div>${img(brief.foto,'Foto referensi '+x.brief)}`:''}
+    <div class="sec-title">Foto dari lapangan</div>${img(foto,'Foto kiriman '+x.brief)}
+  </main>${x.status==='Menunggu approval'?apprFoot(`posmTolak('${p.id}')`,`posmPutus('${p.id}',true)`):''}`}; };
+function posmPutus(pid,ok,alasan){ const id=decodeURIComponent(pid), x=posmApprRows().find(r=>r.id===id); if(!x||x.status!=='Menunggu approval') return;
+  shSet('posmApproval',{...shRead('posmApproval',{}),[id]:{status:ok?'Disetujui':'Ditolak',alasanTolak:alasan||'',by:U().name}});
+  aprSelesai(ok?'Nilai akhir diterima':'Nilai ditolak, alasan dikirim ke sales',ok); }
+const posmTolak=pid=>rejectSheet('Tolak nilai ini?','Sales menerima alasan ini, lalu memotret ulang atau memperbaiki nilai.',al=>posmPutus(pid,false,al));
+
+/* Approval usulan toko baru. Toko dari canvasser langsung aktif, jadi tidak masuk antrean (kecuali data contoh lama). */
+const tokoUsulan=()=>S.newToko.slice().reverse().map(t=>({...t,status:t.status==='Menunggu Approval'?'Menunggu approval':t.status==='Aktif'?'Disetujui':t.status}));
+SCR['approval-toko']=()=>aprListScreen('Approval usulan toko','Usulan toko baru dari sales. Buka satu item untuk melihat data toko, lalu Tolak atau Terima.',tokoUsulan(),
+  x=>aprRow(`go('approval-toko-detail',{id:'${x.id}'})`,x.name,aprUser(x.u).name+' · '+x.addr+' · '+x.tgl,x.status),'Tidak ada usulan toko yang menunggu approval.');
+SCR['approval-toko-detail']=p=>{ const x=tokoUsulan().find(t=>t.id===p.id); if(!x) return aprHilang(); const w=x.wil||{};
+  return {note:'Data toko persis seperti yang diisi sales. Terima membuat toko aktif dengan kategori usulan.',html:`${appbar('Detail usulan toko')}<main class="content">
+    ${aprPengaju(x.u)}
+    <div class="sec-title">Data toko</div><div class="card"><div class="row between" style="gap:10px;margin-bottom:6px"><b>${esc(x.name)}</b>${aprChip(x.status)}</div>${aprKv('Nama pemilik',x.owner||'–')}${aprKv('No. HP',x.phone)}${aprKv('Alamat',x.addr)}${aprKv('Provinsi',w.prov)}${aprKv('Kota/Kabupaten',w.kota)}${aprKv('Kecamatan',w.kec)}${aprKv('Kelurahan',w.kel)}${aprKv('Kategori usulan',x.cat)}${aprKv('Tanggal usul',x.tgl)}${aprKv('Diproses oleh',x.by)}</div>${apprAlasan(x.alasan)}
+    <div class="sec-title">Foto toko</div><div class="thumbs">${Array.from({length:x.ph||1}).map(()=>`<div class="thumb">${I('image',22)}</div>`).join('')}</div>
+  </main>${x.status==='Menunggu approval'?apprFoot(`tokoTolak('${x.id}')`,`tokoPutus('${x.id}',true)`):''}`}; };
+function tokoPutus(id,ok,alasan){ const t=S.newToko.find(a=>a.id===id); if(!t||t.status!=='Menunggu Approval') return;
+  t.status=ok?'Aktif':'Ditolak'; t.alasan=alasan||''; t.by=U().name; if(ok) t.isNew=true;
+  aprSelesai(ok?esc(t.name)+' diterima dan sudah aktif':'Usulan '+esc(t.name)+' ditolak',ok); }
+const tokoTolak=id=>rejectSheet('Tolak usulan toko ini?','Sales menerima alasan ini di daftar usulan tokonya.',al=>tokoPutus(id,false,al));
+
 /* Approval kunjungan tambahan (Team Leader) */
 const visitReqs = () => reqAll().filter(r=>r.status==='Menunggu').map(r=>({...r,u:r.login,detail:'Kunjungan tambahan ke '+r.place}));
 SCR['approval-kunjungan'] = p => {
   const L=visitReqs(), f=p.sales||'', list=L.filter(a=>!f||a.u===f);
   const sales=[...new Set([...TEAM.map(t=>t.u),...L.map(a=>a.u)])].filter(u=>USERS[u]);
-  return {note:'Kunjungan yang ditambahkan sales menunggu keputusan Team Leader. Saring per sales, buka detail pengajuan, lalu Tolak atau Setuju. Sebelum disetujui sales tidak bisa beraktivitas di toko itu.',
+  return {note:'Kunjungan yang ditambahkan sales menunggu keputusan Team Leader. Saring per sales, buka detail pengajuan, lalu Tolak atau Terima. Sebelum disetujui sales tidak bisa beraktivitas di toko itu.',
   html:`${appbar('Approval kunjungan')}<main class="content">
     <label class="field"><span>Sales</span><select class="input" onchange="setP({sales:this.value})"><option value="">Semua sales (${L.length})</option>${sales.map(u=>`<option value="${u}" ${f===u?'selected':''}>${esc(USERS[u].name)} (${L.filter(a=>a.u===u).length})</option>`).join('')}</select></label>
     ${list.length?`<div class="list">${list.map(a=>{ const u=USERS[a.u], d=a.data||{}; return `<button class="li" onclick="go('approval-kunjungan-detail',{id:'${a.id}'})"><div class="av blue">${u.init}</div><div class="grow"><div class="t">${esc(a.place||a.detail)}</div><div class="s">${esc(u.name)} · ${d.jenis==='Berkala'?'Berkala '+d.periode.toLowerCase():(d.tgl||'')+' '+(d.jam||'')}</div><div style="margin-top:6px">${chip('Menunggu approval','amber')}</div></div>${I('right',18)}</button>`; }).join('')}</div>`
@@ -2636,7 +2719,7 @@ SCR['approval-kunjungan-detail'] = p => {
     <div class="sec-title">Data kunjungan</div>
     <div class="card"><div class="row between" style="gap:10px;margin-bottom:6px"><b>${esc(a.place||a.detail)}</b>${chip('Unplanned','amber')}</div>
       ${kv('Alamat',t.addr)}${kv('Kategori toko',t.cat)}${kv('Jenis kunjungan',d.jenis)}${kv('Tanggal',d.tgl)}${kv('Jam',d.jam)}${kv('Periode',d.periode)}${kv('Ulangi setiap',d.hari)}${kv('Mulai',d.mulai)}${kv('Berakhir',d.akhir)}${kv('Jenis tugas',(d.tasks||[]).join(', '))}${kv('Keterangan',a.reason)}${kv('Diajukan',a.when)}</div>
-  </main><footer class="actions"><button class="btn red grow" onclick="act(()=>visitRejectSheet('${a.id}'))">${I('x',18,2.4)} Tolak</button><button class="btn green grow" onclick="act(()=>visitApprove('${a.id}'))">${I('check',18,2.4)} Setuju</button></footer>`};
+  </main>${apprFoot(`visitTolak('${a.id}')`,`visitApprove('${a.id}')`)}`};
 };
 SCR.assign = p => {
   const sel=p.sel||[], list=S.leads.filter(l=>!l.owner&&leadCab(l)===S.cabang), u=p.u, members=mfUsers();
@@ -2918,25 +3001,31 @@ const SUP_DEFAULT=[{id:'stk1',client:'cl1',clientName:'Arunika Elektronik',tasks
 function supClientTasks(){ const cl=U()?.client, cur=shRead('supportTasks',null), recs=Array.isArray(cur)&&cur.length&&cur.every(r=>r.client&&Array.isArray(r.tasks))?cur:SUP_DEFAULT;
   return recs.filter(r=>!r.del&&r.status==='Aktif'&&r.clientName===cl).flatMap(r=>r.tasks.map((t,i)=>({key:r.id+':'+i,t:t.name,foto:t.foto!==false}))); }
 function supTasks(){ const o=visitOpen(), st=k=>(o&&(o.sup||{})[k])||{};
-  return [...supClientTasks().map(c=>({t:c.t,from:'Dari client',key:c.key,foto:c.foto,sync:true,done:!!st(c.key).done,draft:!!st(c.key).draft})),...S.fm.tasks]; }
-SCR['fm-task'] = () => { const L=supTasks(); return {note:'Support task (MOM 10.2). Task dari client dibuat di dashboard dan berlaku untuk semua toko milik client itu. Team Leader melihat hasilnya tanpa approval.',
+  const L=[...supClientTasks().map(c=>({t:c.t,from:'Dari client',key:c.key,foto:c.foto,sync:true,done:!!st(c.key).done,draft:!!st(c.key).draft})),...S.fm.tasks];
+  if(!o) return L;
+  const H=supHasil();
+  return L.map(x=>{ const h=H.find(r=>r.id===supHasilId(o.place,x.t)); if(!h||!x.done) return x; return {...x,appr:h.status,alasanTolak:h.alasan,done:h.status!=='Ditolak'}; }); }
+SCR['fm-task'] = () => { const L=supTasks(); return {note:'Support task (MOM 10.2). Task dari client dibuat di dashboard dan berlaku untuk semua toko milik client itu. Hasil yang disimpan masuk Approval support task milik Team Leader.',
   html:`${appbar('Support task')}<main class="content">
-    ${L.length?`<div class="list">${L.map((x,i)=>`<button class="li" onclick="act(()=>go('fm-task-form',{i:${i}}))"><div class="ico-tile ${x.done?'green':'tan'}">${I(x.done?'check':'clock',20,2)}</div><div class="grow"><div class="t">${esc(x.t)}</div><div class="s">${x.from||'Dibuat sendiri'}</div></div>${stChip(x.done?'Selesai':x.draft?'Draft':'Belum Selesai')}</button>`).join('')}</div>`:`<div class="empty">Belum ada support task untuk client ini.</div>`}
+    ${L.length?`<div class="list">${L.map((x,i)=>`<button class="li" onclick="act(()=>go('fm-task-form',{i:${i}}))"><div class="ico-tile ${x.done?'green':'tan'}">${I(x.done?'check':'clock',20,2)}</div><div class="grow"><div class="t">${esc(x.t)}</div><div class="s">${x.from||'Dibuat sendiri'}</div></div>${x.appr?aprChip(x.appr):stChip(x.done?'Selesai':x.draft?'Draft':'Belum Selesai')}</button>`).join('')}</div>`:`<div class="empty">Belum ada support task untuk client ini.</div>`}
   </main>`}; };
 SCR['fm-task-form'] = p => {
   const x=p.i!=null?supTasks()[p.i]:null, foto=!x||x.foto!==false;
   return {note:'Isi task: foto before, foto after (bila diwajibkan), dan catatan.',
   html:`${appbar(x?'Isi task':'Buat task')}<main class="content">
+    ${apprAlasan(x&&x.appr==='Ditolak'?x.alasanTolak:'')}
     ${x?`<div class="card"><b>${esc(x.t)}</b><div class="small muted">${x.from||'Dibuat sendiri'}</div></div>`:`<label class="field"><span>Nama task</span><input class="input" id="ft_t" value="${esc(p.t||'')}" placeholder="Contoh: Bersihkan freezer"></label>`}
     ${foto?`<div class="thumbs" style="margin-top:12px">${photoSlot('Foto before',p.b,`cur().p.t=val('ft_t');setP({b:1})`)}${photoSlot('Foto after',p.a,`cur().p.t=val('ft_t');setP({a:1})`)}</div>`:`<p class="hint" style="margin-top:12px">Task ini tidak wajib foto.</p>`}
     <label class="field" style="margin-top:14px"><span>Catatan</span><textarea class="input" id="ft_n"></textarea></label>
   </main><footer class="actions"><button class="btn ghost" style="width:auto" onclick="fmTaskSave(1)">Simpan sementara</button><button class="btn" ${!foto||(p.b&&p.a)?'':'disabled'} onclick="fmTaskSave()">Simpan task</button></footer>`};
 };
 function fmTaskSave(draft){
-  const p=cur().p;
-  if(p.i!=null){ const x=supTasks()[p.i]; if(x.sync){ const o=visitOpen(); if(o){ o.sup=o.sup||{}; o.sup[x.key]={done:!draft,draft:!!draft}; } } else if(draft) x.draft=true; else { x.done=true; x.draft=false; } }
-  else { const t=val('ft_t'); if(!t){ toast('Isi nama task','alert'); return; } S.fm.tasks.unshift({t,from:'Dibuat sendiri',done:!draft,draft:!!draft}); }
-  fmLogPush('support',draft?'Draft':'Selesai'); back(); toast(draft?'Disimpan sementara, status Draft':'Task tersimpan, Team Leader bisa melihatnya');
+  const p=cur().p, catatan=val('ft_n'); let hasil;
+  /* supTasks() mengembalikan salinan untuk task yang sudah diputuskan, jadi task buatan sendiri diubah lewat S.fm.tasks. */
+  if(p.i!=null){ const x=supTasks()[p.i]; hasil=x; if(x.sync){ const o=visitOpen(); if(o){ o.sup=o.sup||{}; o.sup[x.key]={done:!draft,draft:!!draft}; } } else { const asli=S.fm.tasks.find(a=>a.t===x.t); asli.done=!draft; asli.draft=!!draft; } }
+  else { const t=val('ft_t'); if(!t){ toast('Isi nama task','alert'); return; } hasil={t,foto:true}; S.fm.tasks.unshift({t,from:'Dibuat sendiri',done:!draft,draft:!!draft}); }
+  if(!draft) supHasilPush(hasil,catatan);
+  fmLogPush('support',draft?'Draft':'Selesai'); back(); toast(draft?'Disimpan sementara, status Draft':'Task terkirim ke Team Leader untuk approval');
 }
 
 /* ---------- POSM & planogram ---------- */
@@ -2944,7 +3033,8 @@ function fmTaskSave(draft){
 const posmArt=c=>'data:image/svg+xml;utf8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 90"><rect width="160" height="90" fill="#eef2f8"/><path d="M12 36h136M12 62h136M12 86h136" stroke="#9aa6b8" stroke-width="3"/><g fill="${c}">${[14,36,58,80,102,124].map((x,i)=>`<rect x="${x}" y="${14+i%2*4}" width="18" height="${20-i%2*4}" rx="2"/><rect x="${x}" y="42" width="18" height="18" rx="2" opacity=".65"/><rect x="${x}" y="${68+i%2*3}" width="18" height="${16-i%2*3}" rx="2" opacity=".4"/>`).join('')}</g></svg>`);
 const POSM_DEFAULT=[{id:'pm3',name:'Campaign: penempatan barang promo akhir tahun',kind:'Campaign',to:'SPG / Promotor, Mobile Promotor',acuan:'Barang promo di end gondola',foto:posmArt('#d17a22')},{id:'pm1',name:'Planogram rak utama',kind:'Planogram',to:'SPG / Promotor, Mobile Promotor',acuan:'Urutan brand dan jumlah facing',foto:posmArt('#3a7bd5')},{id:'pm2',name:'POSM wobbler promo akhir tahun',kind:'POSM',to:'SPG / Promotor, Mobile Promotor',acuan:'Posisi wobbler di depan rak',foto:posmArt('#2f9e5b')}];
 /* Brief dibuat di dashboard (shared posmBrief) dan disaring sesuai role yang di-assign. */
-const posmBriefs=()=>shRead('posmBrief',POSM_DEFAULT).filter(x=>(x.to||'').split(', ').includes(isMobilePromo()?'Mobile Promotor':'SPG / Promotor'));
+const posmBriefsAll=()=>shRead('posmBrief',POSM_DEFAULT);
+const posmBriefs=()=>posmBriefsAll().filter(x=>(x.to||'').split(', ').includes(isMobilePromo()?'Mobile Promotor':'SPG / Promotor'));
 const posmAll=()=>[...posmBriefs(),...(S.posmExtra||[])];
 const posmRef=x=>/^data:image\//.test(x.foto||'')?`<div class="wm-photo"><img src="${esc(x.foto)}" alt="Foto referensi ${esc(x.name)}" style="width:100%;height:100%;object-fit:contain;background:#fff"></div>`:`<p class="hint">Belum ada foto referensi dari dashboard.</p>`;
 SCR.posm = () => ({note:'POSM dan planogram (MOM 13). User memotret lokasi, lalu foto dicocokkan dengan foto brief yang di-assign. AI memberi nilai berdasarkan acuan (simulasi).',
@@ -2959,10 +3049,11 @@ function posmAdd(){ const n=val('px_n').replace(/[<>"'`]/g,'').trim(); if(!n){ $
   S.posmExtra=S.posmExtra||[]; S.posmExtra.push({id:'pmx'+(S.posmExtra.length+1),name:n,kind:val('px_k'),acuan:'Ditambahkan oleh sales',own:true}); closeSheet(); render(false,true); toast(n+' ditambahkan sebagai item sales'); }
 SCR['posm-detail'] = p => {
   const x=posmAll().find(a=>a.id===p.id), n=S.posm[x.id];
-  const a=(S.posmAdj||{})[x.id]||{final:null,alasan:''}, f=posmFinal(x.id), d=n?f-n:0;
+  const a=(S.posmAdj||{})[x.id]||{final:null,alasan:''}, f=posmFinal(x.id), d=n?f-n:0, kep=shRead('posmApproval',{})[uid()+'|'+x.name];
   return {note:'Nilai AI di sini simulasi. Rekomendasi ambang: 80 atau lebih lulus, 70 sampai 79 ditinjau Team Leader, di bawah 70 foto ulang. Acuan final menunggu klien. <b>MOM 12 Nov:</b> setelah nilai AI keluar, isi nilai adjustment (−20 sampai +20). Alasan wajib jika adjustment bukan 0. Nilai akhir = nilai AI + adjustment (0–100) dan menentukan status. Nilai tersimpan ke dashboard lewat posmNilai.',
   html:`${appbar(x.kind)}<main class="content">
     <div class="card"><b>${x.name}</b>${x.acuan?`<div class="small muted" style="margin-top:2px">Acuan: ${x.acuan}</div>`:''}</div>
+    ${n?`<div class="row between" style="margin-top:12px"><span class="small muted">Approval Team Leader</span>${aprChip(kep?.status)}</div>${apprAlasan(kep?.alasanTolak)}`:''}
     ${x.own?`<div class="banner tan" style="margin-top:12px">${I('plus',18)}<span>Item ini ditambahkan sales, jadi tidak ada foto referensi.</span></div>`:`<div class="sec-title">Foto referensi</div>${posmRef(x)}`}
     <div class="sec-title">Foto kamu</div>${n?`<div class="wm-photo"><img src="${posmFoto(x)}" alt="Foto kiriman ${esc(x.name)}" style="width:100%;height:100%;object-fit:cover"></div><div class="card" style="margin-top:12px"><div class="row between"><div class="small muted">Nilai AI</div>${posmChip(n)}</div><div class="big-num num">${n}</div><p class="hint">Dicocokkan dengan foto referensi.</p></div>
     <div class="sec-title">Nilai akhir</div>
@@ -2974,7 +3065,7 @@ SCR['posm-detail'] = p => {
       <div class="kv" style="margin-top:6px"><span>Nilai AI</span><span class="num">${n}</span></div>
       <div class="kv"><span>Selisih dari nilai AI</span><span class="num" id="pa_v">${d>0?'+':''}${d}</span></div>
       <div class="kv" style="align-items:center"><span>Nilai akhir</span><span class="row" style="gap:8px"><b class="num" id="pa_f" style="font-size:18px">${f}</b><span id="pa_c">${posmChip(f)}</span></span></div>
-      ${a.saved?`<p class="hint" style="margin:4px 0 0">Tersimpan. Team Leader melihat nilai ini di dashboard.</p>`:''}
+      ${a.saved?`<p class="hint" style="margin:4px 0 0">Tersimpan dan terkirim ke Team Leader untuk approval.</p>`:''}
     </div>`:`<button class="wm-photo add" onclick="act(()=>posmShoot('${x.id}'))" aria-label="Ambil foto">${I('camera',26)}<span class="small">Ambil foto</span></button>`}
   </main>${n?`<footer class="actions"><button class="btn" onclick="act(()=>posmAdjSave('${x.id}'))">Simpan nilai</button></footer>`:''}`};
 };
@@ -2990,7 +3081,8 @@ const posmToko=()=>(visitOpen()||{}).place||(isSpg()?spgToko().name:U().place);
 const posmFoto=x=>posmShot(POSM_WARNA[x.kind]||'#3a7bd5',U().nip+' · '+U().name,'26 Okt '+VISIT_NOW.in+' · '+posmToko());
 function posmPush(id){ const x=posmAll().find(a=>a.id===id), ai=S.posm[id], a=(S.posmAdj||{})[id], fin=a&&a.final!=null?posmClamp(a.final):ai;
   const e={u:uid(),briefId:x.id,brief:x.name,kind:x.kind,toko:posmToko(),jam:VISIT_NOW.in,foto:posmFoto(x),ai,adj:fin-ai,final:fin,alasan:(a&&a.alasan)||'',tgl:'26 Okt',own:!!x.own};
-  shSet('posmNilai',[...shRead('posmNilai',[]).filter(r=>!(r.u===e.u&&r.brief===e.brief)),e]); return e; }
+  shSet('posmNilai',[...shRead('posmNilai',[]).filter(r=>!(r.u===e.u&&r.brief===e.brief)),e]);
+  const kep={...shRead('posmApproval',{})}; delete kep[posmKey(e)]; shSet('posmApproval',kep); return e; }
 function posmAdjSave(id){ const raw=val('pa_adj'), ai=S.posm[id], fin=raw===''?ai:Number(raw), alasan=val('pa_al');
   if(!Number.isInteger(fin)||fin<0||fin>100){ $('#pa_err').innerHTML='<div class="err">Nilai akhir harus bilangan bulat dari 0 sampai 100.</div>'; return; }
   if(fin!==ai&&!alasan){ $('#pa_err').innerHTML='<div class="err">Isi alasan perubahan nilai.</div>'; return; }
