@@ -2674,7 +2674,13 @@ const SUP_HASIL_DEFAULT=[
   {id:'rangga|Best Denki Senayan City|Rapikan freezer',u:'rangga',toko:'Best Denki Senayan City',task:'Rapikan freezer',key:'stk1:1',foto:true,catatan:'Freezer dirapikan per varian',waktu:'26 Okt 09:20',status:'Menunggu approval'},
   {id:'tari|Electronic City Kemang|Cek label harga',u:'tari',toko:'Electronic City Kemang',task:'Cek label harga',key:'stk1:2',foto:false,catatan:'Semua label sesuai',waktu:'25 Okt 15:10',status:'Disetujui',by:'Hendra Wijaya'}
 ];
-const supHasil=()=>shRead('supportHasil',SUP_HASIL_DEFAULT);
+const SUP_HASIL_MF=[
+  {id:'tono|Pasar Demo Minggu|Bagikan brosur pembiayaan di pasar',u:'tono',toko:'Pasar Demo Minggu',task:'Bagikan brosur pembiayaan di pasar',key:'stm1:0',asal:'Task dari client',foto:true,catatan:'Sekitar 60 brosur dibagikan, tiga pedagang minta dihubungi',waktu:'26 Okt 10:15',status:'Menunggu approval'},
+  {id:'nina|Kantor Cabang Fatmawati|Lengkapi dokumen calon nasabah yang kurang',u:'nina',toko:'Kantor Cabang Fatmawati',task:'Lengkapi dokumen calon nasabah yang kurang',key:'stm3:0',asal:'Dibuat sendiri',foto:false,catatan:'Dua calon nasabah masih kurang slip gaji, sudah dihubungi lewat telepon',waktu:'26 Okt 09:30',status:'Menunggu approval'},
+  {id:'nina|Mitra Pasar Baru|Edukasi mitra tentang produk Dana Tunai',u:'nina',toko:'Mitra Pasar Baru',task:'Edukasi mitra tentang produk Dana Tunai',key:'stm4:0',asal:'Task dari client',foto:false,catatan:'Mitra paham syarat dan tenor, minta materi cetak',waktu:'25 Okt 15:20',status:'Disetujui',by:'Lia Kartika'}
+];
+const supKey=()=>U().menu==='spvM'?'supportHasilMf':'supportHasil';
+const supHasil=()=>U().menu==='spvM'?shRead('supportHasilMf',SUP_HASIL_MF):shRead('supportHasil',SUP_HASIL_DEFAULT);
 const supHasilId=(toko,task)=>uid()+'|'+toko+'|'+task;
 function supHasilPush(x,catatan){ const toko=(visitOpen()||{}).place||U().place, id=supHasilId(toko,x.t);
   shSet('supportHasil',[{id,u:uid(),toko,task:x.t,key:x.key||'',asal:x.sync?'Task dari client':'Dibuat sendiri',foto:x.foto!==false,catatan,waktu:'26 Okt '+clock(),status:'Menunggu approval'},...supHasil().filter(r=>r.id!==id)]); }
@@ -2687,7 +2693,7 @@ SCR['approval-support-detail']=p=>{ const x=supHasil().find(r=>r.id===decodeURIC
     ${x.foto?aprFoto(fotoSupport(x,aprUser(x.u).name)):`<div class="sec-title">Foto</div><p class="hint">Task ini tidak wajib foto.</p>`}
   </main>${x.status==='Menunggu approval'?apprFoot(`supTolak('${p.id}')`,`supPutus('${p.id}',true)`):''}`}; };
 function supPutus(pid,ok,alasan){ const id=decodeURIComponent(pid), L=supHasil(), x=L.find(r=>r.id===id); if(!x||x.status!=='Menunggu approval') return;
-  shSet('supportHasil',L.map(r=>r.id===id?{...r,status:ok?'Disetujui':'Ditolak',alasan:alasan||'',by:U().name}:r));
+  shSet(supKey(),L.map(r=>r.id===id?{...r,status:ok?'Disetujui':'Ditolak',alasan:alasan||'',by:U().name}:r));
   aprSelesai(ok?'Support task diterima':'Support task ditolak, alasan dikirim ke sales',ok); }
 const supTolak=pid=>rejectSheet('Tolak support task ini?','Sales menerima alasan ini dan mengerjakan ulang task.',al=>supPutus(pid,false,al));
 
@@ -3246,8 +3252,18 @@ const STK_SEED=[
   {id:'stk3',name:'Cek kelengkapan brosur',client:'PT Demo Sejahtera',note:'Laporkan lewat catatan saja.',foto:false,asg:'md.rangga',st:'Menunggu approval'},
   {id:'stk4',name:'Tukar poster kampanye',client:'PT Demo Elektronik',note:'',foto:true,asg:'sales.budi',st:'Ditolak'}
 ];
-const stkList=()=>shRead('tlSupport',STK_SEED);
-const stkSave=l=>shSet('tlSupport',l);
+/* Team Leader Multi Finance punya daftar sendiri: tim REA dan CBD, client pembiayaan, tugas di lapangan non-toko. */
+const stkMf=()=>U().menu==='spvM';
+const STK_SEED_MF=[
+  {id:'stm1',name:'Bagikan brosur pembiayaan di pasar',client:'BPR Mitra Usaha',note:'Sebar di area parkir dan pintu masuk, foto lokasi sebelum dan sesudah.',foto:true,asg:'cbd.tono',st:'Belum dikerjakan'},
+  {id:'stm2',name:'Pasang spanduk promo bunga ringan di kantor cabang',client:'BPR Mitra Usaha',note:'',foto:true,asg:'',st:'Belum dikerjakan'},
+  {id:'stm3',name:'Lengkapi dokumen calon nasabah yang kurang',client:'BPR Mitra Usaha',note:'Cek KTP, slip gaji, dan jaminan. Catat yang masih kurang.',foto:false,asg:'rea.nina',st:'Menunggu approval'},
+  {id:'stm4',name:'Edukasi mitra tentang produk Dana Tunai',client:'BPR Mitra Usaha',note:'Fokus syarat, tenor, dan jaminan.',foto:false,asg:'rea.nina',st:'Disetujui'},
+  {id:'stm5',name:'Survei lokasi usaha calon debitur',client:'BPR Mitra Usaha',note:'Foto tempat usaha dan papan nama.',foto:true,asg:'cbd.tono',st:'Ditolak'}
+];
+const stkTeam=()=>stkMf()?TEAM.filter(t=>t.u==='rea.nina'||t.u==='cbd.tono'):TEAM;
+const stkList=()=>stkMf()?shRead('tlSupportMf',STK_SEED_MF):shRead('tlSupport',STK_SEED);
+const stkSave=l=>shSet(stkMf()?'tlSupportMf':'tlSupport',l);
 const stkBoleh=(x,aksi)=>aksi==='ubah'?x.st==='Belum dikerjakan':(x.st==='Belum dikerjakan'||x.st==='Ditolak');
 const stkTone=st=>st==='Disetujui'?'green':st==='Ditolak'?'red':st==='Menunggu approval'?'amber':'';
 SCR['support-task'] = () => { const L=stkList();
@@ -3264,8 +3280,8 @@ SCR['support-task-form'] = p => { const x=p.id?stkList().find(y=>y.id===p.id):nu
   const foto=p.f!==false, v=(k,f)=>`value="${esc(p[k]??'')}" oninput="cur().p.${k}=this.value"`;
   return {note:'Nama task dan client wajib. Foto sebelum dan sesudah diisi sales saat mengerjakan.',
   html:`${appbar(x?'Ubah support task':'Tambah support task')}<main class="content">
-    <label class="field"><span>Nama task *</span><input class="input" id="stn" ${v('n')} placeholder="contoh: Pasang banner promo"></label>
-    <label class="field"><span>Client *</span><input class="input" id="stc" ${v('c')} placeholder="contoh: PT Demo Sejahtera"></label>
+    <label class="field"><span>Nama task *</span><input class="input" id="stn" ${v('n')} placeholder="contoh: ${stkMf()?'Bagikan brosur pembiayaan':'Pasang banner promo'}"></label>
+    <label class="field"><span>Client *</span><input class="input" id="stc" ${v('c')} placeholder="contoh: ${stkMf()?'BPR Mitra Usaha':'PT Demo Sejahtera'}"></label>
     <label class="field"><span>Catatan</span><input class="input" id="stt" ${v('t')} placeholder="Instruksi untuk sales (opsional)"></label>
     <div class="field"><span>Wajib foto sebelum dan sesudah</span><div class="opts">${[[true,'Ya'],[false,'Tidak']].map(([b,l])=>`<button class="opt ${foto===b?'on':''}" onclick="setP({f:${b}})">${l}</button>`).join('')}</div><div class="hint">Sales tidak bisa mengirim hasil tanpa kedua foto.</div></div>
     <div id="sterr"></div>
@@ -3280,7 +3296,7 @@ function stkSubmit(){
 }
 function stkAssignSheet(id){ const x=stkList().find(y=>y.id===id); if(!x) return;
   sheet(`<h3 style="font-size:18px;font-weight:800">Pilih penerima</h3><p class="muted small" style="margin:6px 0 12px">${esc(x.name)}</p>
-    <div class="list">${TEAM.map(t=>{const u=USERS[t.u];return `<button class="li" onclick="stkAssign('${id}','${t.u}')"><div class="av blue">${u.init}</div><div class="grow"><div class="t">${u.name}</div><div class="s">${u.roleLabel}</div></div>${x.asg===t.u?I('check',20):''}</button>`}).join('')}</div>`); }
+    <div class="list">${stkTeam().map(t=>{const u=USERS[t.u];return `<button class="li" onclick="stkAssign('${id}','${t.u}')"><div class="av blue">${u.init}</div><div class="grow"><div class="t">${u.name}</div><div class="s">${u.roleLabel}</div></div>${x.asg===t.u?I('check',20):''}</button>`}).join('')}</div>`); }
 function stkAssign(id,u){ const L=stkList().map(y=>({...y})), x=L.find(y=>y.id===id); if(!x||!stkBoleh(x,'assign')) return;
   x.asg=u; x.st='Belum dikerjakan'; stkSave(L); closeSheet(); render(false,true); toast('Support task di-assign'); }
 function stkDelAsk(id){ const x=stkList().find(y=>y.id===id); if(!x) return;
