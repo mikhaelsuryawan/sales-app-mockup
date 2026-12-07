@@ -1097,8 +1097,8 @@ function fieldDash(){
   if(r==='fmcg') return `<div class="banner blue">${I('grid',18)}<span>Check-in di tab ${fmAktLabel()}, lalu kerjakan pekerjaan di halaman yang sama. Tanpa penjualan.</span></div>
     <!--SPLIT-->${todayVisits()}`;
   if(r==='leads'){
-    const mine=S.leads.filter(l=>l.owner===S.user), c=k=>mine.filter(l=>l.status===k).length;
-    const goal=mine.filter(l=>l.status==='Deal').reduce((s,l)=>s+(l.goal||0),0);
+    const mine=S.leads.filter(l=>l.owner===S.user), c=k=>mine.filter(l=>k==='Deal'?leadIsDeal(l):l.status===k).length;
+    const goal=mine.filter(leadIsDeal).reduce((s,l)=>s+leadNilai(l),0);
     return `<div class="sec-title">${isMf()?'Sales Listing':'Leads saya'} <a onclick="go('leads',{back:1})">Lihat semua</a></div>
     <div class="card"><div class="stat3"><div><small>Baru</small><b>${c('Baru')}</b></div><div><small>Prospect</small><b>${c('Prospect')}</b></div><div><small>Deal</small><b>${c('Deal')}</b></div></div>
     <div class="row between" style="margin-top:14px"><span class="small muted">Goal pencairan Oktober</span><b class="num">${rpShort(goal)} / Rp150 jt</b></div><div class="bar tan" style="margin-top:8px"><i style="width:${Math.max(4,goal/150e6*100)}%"></i></div></div>
@@ -1252,8 +1252,8 @@ function visitRow(x){
   return `<button class="li" onclick="go('kunjungan-detail',{id:'${x.id}'})"><div class="ico-tile ${x.status==='Selesai'?'green':tt?'tan':''}">${I(tt?'lock':'pin',20)}</div><div class="grow"><div class="t">${x.place}${x.unplanned?' '+chip('Unplanned','amber'):''}</div><div class="s">${x.time} · ${x.tasks.join(', ')}${jarakText(x.place)?' · '+jarakText(x.place):''}</div></div>${chip(x.status,tone)}</button>`;
 }
 function spvDash(){
-  const L=S.leads, c=k=>L.filter(l=>l.status===k).length;
-  const goal=L.filter(l=>l.status==='Deal').reduce((s,l)=>s+(l.goal||0),0);
+  const L=S.leads, c=k=>L.filter(l=>k==='Deal'?leadIsDeal(l):l.status===k).length;
+  const goal=L.filter(leadIsDeal).reduce((s,l)=>s+leadNilai(l),0);
   const unassigned=L.filter(l=>!l.owner).length;
   return `<div class="sec-title">Kehadiran tim hari ini <a onclick="tab('tim')">Detail</a></div>
   <div class="card"><div class="stat3"><div><small>Hadir</small><b>2<span class="muted small">/4</span></b></div><div><small>Terlambat</small><b style="color:var(--amber)">1</b></div><div><small>Cuti / belum</small><b>2</b></div></div>
@@ -2458,8 +2458,12 @@ function fuSheet(id){
 }
 
 /* ---------- Leads (Sales Automation) ---------- */
-const LTONE={Baru:'blue',Prospect:'amber',Deal:'green','Belum Tertarik':'red'};
-const leadClosed = l => l.status==='Deal'||l.sub==='Rejected';
+const LTONE={Baru:'blue',Prospect:'amber',Deal:'green',Booked:'green','Belum Tertarik':'red'};
+/* Booked: Deal yang data aktual dan dokumennya sudah di-Submit. Dihitung sebagai Deal di ringkasan. */
+const leadIsDeal = l => l.status==='Deal'||l.status==='Booked';
+/* Laporan memakai nominal aktual; data Prospect (l.amount) tetap tersimpan. */
+const leadNilai = l => l.act?l.act.amount:(l.goal||0);
+const leadClosed = l => leadIsDeal(l)||l.sub==='Rejected';
 const leadLabel = l => l.sub?l.status+' · '+l.sub:l.status;
 const leadCab = l => l.cabang||'Fatmawati';
 function cabangSheet(){ sheet(`<h3 style="font-size:18px;font-weight:800;margin-bottom:12px">Pindah cabang</h3><div class="list">${['Fatmawati','Cilandak'].map(c=>`<button class="li" onclick="pindahCabang('${c}')"><div class="grow"><div class="t">${c}</div><div class="s">${S.leads.filter(l=>leadCab(l)===c).length} leads</div></div>${S.cabang===c?chip('Sekarang','green'):''}</button>`).join('')}</div>`); }
@@ -2467,7 +2471,7 @@ function pindahCabang(c){ S.cabang=c; closeSheet(); render(false,true); toast('S
 function acctType(){ const u=S.user; if(u==='spv.sari'||u==='spv.hendra') return 'User client (SPV 1 / CRH)'; if(u==='arco.maya') return 'User client, di luar BPR'; if(['bantuan.gita','bantuan.eko','bantuan.citra'].includes(u)) return 'Di luar BPR, non SIM dan non client'; return 'Pegawai SIM (BPR)'; }
 function moveType(){ const u=U(), rl=u.roleLabel; if(/Canvas|Taking|CBD|Mobile/.test(rl)||u.role==='canvas'||u.role==='order') return 'Bergerak (lebih dari 1 toko)'; if(u.role==='spg') return TOKO.spg.length>1?'Bergerak (lebih dari 1 toko)':'Diam (1 toko)'; if(u.role==='fmcg'||/REA/.test(rl)) return 'Diam (1 lokasi)'; return '–'; }
 function leadRow(l,showOwner){
-  return `<button class="li" style="${leadTint(l)}" onclick="go('lead-detail',{id:'${l.id}'})"><div class="av ${l.status==='Baru'?'blue':''}">${l.name.split(' ').map(s=>s[0]).join('').slice(0,2)}</div><div class="grow"><div class="t">${l.name}</div><div class="s">${leadSrc(l)}${l.prod} · ${rpShort(l.amount)}${showOwner?' · '+(l.owner?USERS[l.owner].name.split(' ')[0]:'Belum di-assign'):''}${l.status==='Baru'&&l.age?' · '+l.age:''}${l.status==='Prospect'&&l.fu?' · follow up '+l.fu:''}${l.pending?' · menunggu sinkron':''}</div></div>${chip(l.status==='Deal'?'Deal '+rpShort(l.goal):l.status,LTONE[l.status])}</button>`;
+  return `<button class="li" style="${leadTint(l)}" onclick="go('lead-detail',{id:'${l.id}'})"><div class="av ${l.status==='Baru'?'blue':''}">${l.name.split(' ').map(s=>s[0]).join('').slice(0,2)}</div><div class="grow"><div class="t">${l.name}</div><div class="s">${leadSrc(l)}${l.prod} · ${rpShort(l.amount)}${showOwner?' · '+(l.owner?USERS[l.owner].name.split(' ')[0]:'Belum di-assign'):''}${l.status==='Baru'&&l.age?' · '+l.age:''}${l.status==='Prospect'&&l.fu?' · follow up '+l.fu:''}${l.pending?' · menunggu sinkron':''}</div></div>${chip(leadIsDeal(l)?l.status+' '+rpShort(leadNilai(l)):l.status,LTONE[l.status])}</button>`;
 }
 /* Flag sumber data: Mobile (dibuat sales di aplikasi) atau Sistem (upload backend). */
 const isMf = () => ['cbd','rea'].includes(vk());
@@ -2477,7 +2481,7 @@ const leadTint = l => l.self?'background:rgba(239,164,119,.16)':'background:rgba
 const leadMine = () => S.leads.filter(l=>l.owner===S.user);
 function leadsList(f='Semua',src='Semua'){ const mine=leadMine(), bySrc=mine.filter(l=>src==='Semua'||(src==='Data HO'?!l.self:!!l.self)), list=bySrc.filter(l=>f==='Semua'||l.status===f);
   return `<div class="segtabs">${[['Semua','Semua data',mine.length],['Data HO','Data HO',mine.filter(l=>!l.self).length],['Data Saya','Data Saya',mine.filter(l=>l.self).length]].map(([k,t,n])=>`<button class="${src===k?'on':''}" onclick="setP({src:'${k}'})">${t} ${n}</button>`).join('')}</div>
-    <div class="segtabs">${['Semua','Baru','Prospect','Deal','Belum Tertarik'].map(x=>`<button class="${f===x?'on':''}" onclick="setP({f:'${x}'})">${x} ${x==='Semua'?bySrc.length:bySrc.filter(l=>l.status===x).length}</button>`).join('')}</div>
+    <div class="segtabs">${['Semua','Baru','Prospect','Deal','Booked','Belum Tertarik'].map(x=>`<button class="${f===x?'on':''}" onclick="setP({f:'${x}'})">${x} ${x==='Semua'?bySrc.length:bySrc.filter(l=>l.status===x).length}</button>`).join('')}</div>
     <div class="list">${list.length?list.map(l=>leadRow(l)).join(''):`<div class="empty">Tidak ada leads dengan status ini.</div>`}</div>`; }
 const leadBaruBtn = () => `<button class="ib" onclick="act(()=>go('lead-baru'))" aria-label="${isMf()?'Buat Sales Listing':'Buat leads'}">${I('plus',24,2)}</button>`;
 SCR.leads = p => {
@@ -2502,7 +2506,7 @@ SCR['leads-all'] = p => {
   const f=p.f||'Semua', list=S.leads.filter(l=>leadCab(l)===S.cabang).filter(l=>f==='Semua'||(f==='Belum di-assign'?!l.owner:l.status===f));
   return {note:'Team Leader melihat leads di cabang tempat ia bekerja. Saat pindah cabang, ia menerima leads cabang baru (MOM 12.5). Pindah cabang ada di menu Akun.',
   html:`${appbar('Semua leads',{right:`<button class="ib" onclick="go('assign')" aria-label="Assign">${I('users',22)}</button>`})}<main class="content">
-    <div class="segtabs">${['Semua','Belum di-assign','Baru','Prospect','Deal','Belum Tertarik'].map(x=>`<button class="${f===x?'on':''}" onclick="setP({f:'${x}'})">${x}</button>`).join('')}</div>
+    <div class="segtabs">${['Semua','Belum di-assign','Baru','Prospect','Deal','Booked','Belum Tertarik'].map(x=>`<button class="${f===x?'on':''}" onclick="setP({f:'${x}'})">${x}</button>`).join('')}</div>
     <div class="list">${list.map(l=>leadRow(l,true)).join('')}</div>
   </main>`};
 };
@@ -2512,10 +2516,10 @@ SCR['lead-detail'] = p => {
   html:`${appbar(l.id)}<main class="content">
     <div class="card"><div class="row"><div class="av blue" style="width:48px;height:48px;font-size:16px">${l.name.split(' ').map(s=>s[0]).join('').slice(0,2)}</div><div class="grow"><div style="font-weight:800;font-size:17px">${l.name}</div><div class="small muted">${l.job}</div></div>${chip(leadLabel(l),LTONE[l.status])}</div>
       <div class="row" style="gap:8px;margin-top:14px"><a class="btn sec sm grow" href="tel:${l.phone}" onclick="event.preventDefault();contactLead('${l.id}','phone')">${I('phone',18)} Telepon</a><a class="btn sec sm grow" href="#" onclick="event.preventDefault();contactLead('${l.id}','chat')">${I('chat',18)} WhatsApp</a></div></div>
-    <div class="card"><div class="kv"><span>Produk</span><span>${l.prod}</span></div><div class="kv"><span>Jaminan</span><span>${esc(l.jaminan||'–')}</span></div><div class="kv"><span>Nominal pengajuan</span><span class="num">${l.amount?rp(l.amount):'Diisi saat Deal'}</span></div><div class="kv"><span>Tenor</span><span>${l.tenor} bulan</span></div>${l.status==='Deal'?`<div class="kv"><span>Nominal disetujui (goal)</span><span class="num" style="color:var(--green)">${rp(l.goal)}</span></div>`:''}<div class="kv"><span>No. HP</span><span class="num">${l.phone}</span></div><div class="kv"><span>Alamat</span><span>${l.addr}</span></div><div class="kv"><span>Sumber data</span><span>${l.self?'Data Saya (input di aplikasi)':'Data HO (dari dashboard)'}</span></div><div class="kv"><span>Masuk</span><span>${l.date}</span></div><div class="kv"><span>Ditangani</span><span>${l.owner?USERS[l.owner].name:'Belum di-assign'}</span></div>${l.calls?`<div class="kv"><span>Percobaan kontak</span><span>${l.calls} kali</span></div>`:''}</div>
+    <div class="card"><div class="kv"><span>Produk</span><span>${l.prod}</span></div><div class="kv"><span>Jaminan</span><span>${esc(l.jaminan||'–')}</span></div><div class="kv"><span>${leadIsDeal(l)?'Nominal Disetujui':'Nominal pengajuan'}</span><span class="num">${l.amount?rp(l.amount):'Diisi saat Deal'}</span></div><div class="kv"><span>Tenor</span><span>${l.tenor} bulan</span></div><div class="kv"><span>No. HP</span><span class="num">${l.phone}</span></div><div class="kv"><span>Alamat</span><span>${l.addr}</span></div><div class="kv"><span>Sumber data</span><span>${l.self?'Data Saya (input di aplikasi)':'Data HO (dari dashboard)'}</span></div><div class="kv"><span>Masuk</span><span>${l.date}</span></div><div class="kv"><span>Ditangani</span><span>${l.owner?USERS[l.owner].name:'Belum di-assign'}</span></div>${l.calls?`<div class="kv"><span>Percobaan kontak</span><span>${l.calls} kali</span></div>`:''}</div>
     ${leadExtra(l)}
     ${l.log.length?`<div class="sec-title">Riwayat status</div><div class="card"><div class="timeline">${l.log.map(x=>`<div class="ti"><b>${x.t}</b><small>${x.s}</small></div>`).join('')}</div></div>`:''}
-  </main>${!leadClosed(l)?`<footer class="actions"><button class="btn ${isLocked()?'locked':''}" onclick="act(()=>go('lead-hasil',{id:'${l.id}'}))">${isLocked()?I('lock',18):''} Input hasil verifikasi</button></footer>`:(l.status==='Deal'&&l.docOk&&(!l.docCair||!l.docSerah)?`<footer class="actions"><button class="btn ${isLocked()?'locked':''}" onclick="act(()=>leadDealSubmit('${l.id}'))">${isLocked()?I('lock',18):''} Submit</button></footer>`:'')}`};
+  </main>${!leadClosed(l)?`<footer class="actions"><button class="btn ${isLocked()?'locked':''}" onclick="act(()=>go('lead-hasil',{id:'${l.id}'}))">${isLocked()?I('lock',18):''} Input hasil verifikasi</button></footer>`:(l.status==='Deal'&&l.docOk?`<footer class="actions"><button class="btn ${isLocked()?'locked':''}" id="dealSubmit" ${leadDealReady(l)?'':'disabled'} onclick="act(()=>leadDealSubmit('${l.id}'))">${isLocked()?I('lock',18):''} Submit</button></footer>`:'')}`};
 };
 /* Dua tahap. Belum Prospect: pilih Prospect (isi data pengajuan) atau Belum Tertarik. Sudah Prospect: Deal atau Reject. */
 SCR['lead-hasil'] = p => {
@@ -3442,41 +3446,53 @@ function saleFreeGo(){ const n=val('ft_o'); if(!n){ toast('Isi nama outlet','ale
 
 /* ---------- Multi Finance ---------- */
 const isCbd = () => S.user==='cbd.tono';
-/* Detail Deal: data aktual (beda dari data pengajuan Prospect), Order ID opsional, dan dokumen. Foto diambil dulu,
-   lalu Submit menyimpan semuanya. Data aktual dan Order ID tersimpan bersama dokumen pertama; sesudahnya hanya dokumen. */
+/* Detail Deal: data aktual (beda dari data pengajuan Prospect), Order ID opsional, dan dokumen. Form terisi dari data
+   Prospect. Submit aktif bila form lengkap dan kedua dokumen sudah difoto; Submit mengubah status menjadi Booked.
+   Data Prospect (l.amount, l.tenor, l.phone, l.addr) tidak diganti; data aktual disimpan di l.act dan dipakai laporan. */
+function leadDealVals(l,p){
+  return {prod:p.ap??l.prod, jam:p.aj??l.jaminan??'', amt:p.aa??(l.amount||0).toLocaleString('id-ID'), ten:p.at??l.tenor, hp:p.ah??l.phone??'', alm:p.al??(l.addr&&l.addr!=='–'?l.addr:''), oid:p.ao??l.orderId??''};
+}
+function leadDealReady(l){
+  const p=cur().p, v=leadDealVals(l,p), stg=p.stg||{};
+  const amt=parseInt(String(v.amt).replace(/\D/g,''))||0, ten=parseInt(v.ten)||0;
+  return !!(amt&&ten&&String(v.hp).trim()&&String(v.alm).trim()&&(l.docCair||stg.cair)&&(l.docSerah||stg.serah));
+}
+/* Dipanggil tiap isian berubah: tombol Submit mengikuti kelengkapan tanpa render ulang (fokus input tetap). */
+function leadDealCheck(id){ const l=S.leads.find(x=>x.id===id), b=document.getElementById('dealSubmit'); if(l&&b) b.disabled=!leadDealReady(l); }
 function leadDealForm(l,p){
   const kv=(a,b)=>`<div class="kv"><span>${a}</span><span>${b}</span></div>`;
-  if(l.act) return `<div class="sec-title">Data aktual</div><div class="card">${kv('Produk',l.act.prod)}${kv('Jaminan',esc(l.act.jaminan||'–'))}${kv('Nominal aktual',`<span class="num">${rp(l.act.amount)}</span>`)}${kv('Tenor',l.act.tenor+' bulan')}${kv('Order ID',esc(l.orderId||'–'))}</div>`;
-  const prod=p.ap??l.prod, jam=p.aj??l.jaminan??'', amt=p.aa??(l.goal||l.amount||0).toLocaleString('id-ID'), ten=p.at??l.tenor, oid=p.ao??l.orderId??'';
-  return `<div class="sec-title">Data aktual</div><p class="hint" style="margin:-4px 2px 10px">Data Prospect di atas adalah pengajuan. Isi data aktual Deal sebelum mengunggah dokumen.</p>
-    <label class="field"><span>Produk</span><select class="input" onchange="cur().p.ap=this.value">${MF_PRODUK.map(x=>`<option ${prod===x?'selected':''}>${x}</option>`).join('')}</select></label>
-    <label class="field"><span>Jaminan</span><select class="input" onchange="cur().p.aj=this.value"><option value="">Pilih jaminan</option>${JAMINAN.map(x=>`<option ${jam===x?'selected':''}>${x}</option>`).join('')}</select></label>
-    <label class="field"><span>Nominal pengajuan</span><input class="input num" inputmode="numeric" placeholder="Rp" value="${esc(amt)}" oninput="cur().p.aa=this.value=this.value.replace(/\D/g,'')?(+this.value.replace(/\D/g,'')).toLocaleString('id-ID'):''"></label>
-    <label class="field"><span>Tenor (bulan)</span><input class="input num" inputmode="numeric" value="${esc(ten)}" oninput="cur().p.at=this.value"></label>
-    <label class="field"><span>Order ID (opsional)</span><input class="input" value="${esc(oid)}" oninput="cur().p.ao=this.value"></label>`;
+  if(l.act) return `<div class="sec-title">Data aktual</div><div class="card">${kv('Produk',l.act.prod)}${kv('Jaminan',esc(l.act.jaminan||'–'))}${kv('Nominal Disetujui',`<span class="num">${rp(l.act.amount)}</span>`)}${kv('Tenor',l.act.tenor+' bulan')}${kv('No. HP',`<span class="num">${esc(l.act.phone)}</span>`)}${kv('Alamat',esc(l.act.addr))}${kv('Order ID',esc(l.orderId||'–'))}</div>`;
+  const v=leadDealVals(l,p), on=k=>`oninput="cur().p.${k}=this.value;leadDealCheck('${l.id}')"`;
+  return `<div class="sec-title">Data aktual</div><p class="hint" style="margin:-4px 2px 10px">Terisi dari data Prospect. Koreksi bila data aktual berbeda; data Prospect tetap tersimpan. Submit aktif setelah form lengkap dan kedua dokumen difoto.</p>
+    <label class="field"><span>Produk</span><select class="input" onchange="cur().p.ap=this.value">${MF_PRODUK.map(x=>`<option ${v.prod===x?'selected':''}>${x}</option>`).join('')}</select></label>
+    <label class="field"><span>Jaminan</span><select class="input" onchange="cur().p.aj=this.value"><option value="">Pilih jaminan</option>${JAMINAN.map(x=>`<option ${v.jam===x?'selected':''}>${x}</option>`).join('')}</select></label>
+    <label class="field"><span>Nominal Disetujui *</span><input class="input num" inputmode="numeric" placeholder="Rp" value="${esc(v.amt)}" oninput="cur().p.aa=this.value=this.value.replace(/\D/g,'')?(+this.value.replace(/\D/g,'')).toLocaleString('id-ID'):'';leadDealCheck('${l.id}')"></label>
+    <label class="field"><span>Tenor (bulan) *</span><input class="input num" inputmode="numeric" value="${esc(v.ten)}" ${on('at')}></label>
+    <label class="field"><span>No. HP *</span><input class="input num" inputmode="tel" value="${esc(v.hp)}" ${on('ah')}></label>
+    <label class="field"><span>Alamat *</span><input class="input" value="${esc(v.alm)}" ${on('al')}></label>
+    <label class="field"><span>Order ID (opsional)</span><input class="input" value="${esc(v.oid)}" oninput="cur().p.ao=this.value"></label>`;
 }
 function leadExtra(l){
-  if(!(l.status==='Deal'&&l.docOk)) return '';
+  if(!(leadIsDeal(l)&&l.docOk)) return '';
   const p=cur().p, stg=p.stg||{};
   const st=(ok,staged)=>ok?`<span style="color:var(--green)">Terunggah</span>`:staged?`<span style="color:var(--blue)">Siap dikirim</span>`:`<span style="color:var(--amber)">Belum</span>`;
-  const btn=(k,label,on)=>`<button class="btn sec sm" style="margin-top:10px" onclick="act(()=>setP({stg:{...cur().p.stg,${k}:1}}))">${I('camera',18)} ${on?'Ganti foto':label}</button>`;
-  return `${leadDealForm(l,p)}<div class="sec-title">Dokumen</div><div class="card"><div class="kv"><span>Bukti sudah approve</span><span style="color:var(--green)">Terunggah</span></div><div class="kv"><span>Persetujuan pencairan dana</span>${st(l.docCair,stg.cair)}</div><div class="kv"><span>Dokumen serah terima dana dengan nasabah</span>${st(l.docSerah,stg.serah)}</div>${S.user==='rea.nina'&&!l.docCair?`<p class="hint">Insentif cair setelah foto dokumen pencairan diunggah.</p>`:''}${!l.docCair?btn('cair','Ambil foto persetujuan pencairan dana',stg.cair):''}${!l.docSerah&&(l.docCair||stg.cair)?btn('serah','Ambil foto dokumen serah terima dana',stg.serah):''}</div>`;
+  const btn=(k,label,on)=>`<button class="btn sec sm" style="margin-top:10px" onclick="act(()=>{setP({stg:{...cur().p.stg,${k}:1}});leadDealCheck('${l.id}')})">${I('camera',18)} ${on?'Ganti foto':label}</button>`;
+  const open=l.status==='Deal';
+  return `${leadDealForm(l,p)}<div class="sec-title">Dokumen</div><div class="card"><div class="kv"><span>Bukti sudah approve</span><span style="color:var(--green)">Terunggah</span></div><div class="kv"><span>Persetujuan pencairan dana</span>${st(l.docCair,stg.cair)}</div><div class="kv"><span>Dokumen serah terima dana dengan nasabah</span>${st(l.docSerah,stg.serah)}</div>${S.user==='rea.nina'&&!l.docCair?`<p class="hint">Insentif cair setelah foto dokumen pencairan diunggah.</p>`:''}${open&&!l.docCair?btn('cair','Ambil foto persetujuan pencairan dana',stg.cair):''}${open&&!l.docSerah?btn('serah','Ambil foto dokumen serah terima dana',stg.serah):''}</div>`;
 }
 function leadDealSubmit(id){
   const l=S.leads.find(x=>x.id===id), p=cur().p, stg=p.stg||{};
-  if(!l) return;
-  if(!stg.cair&&!stg.serah){ toast('Ambil minimal satu foto dokumen sebelum Submit','alert'); return; }
-  if(!l.act){
-    const amt=parseInt(String(p.aa??(l.goal||l.amount||0)).replace(/\D/g,''))||0, ten=parseInt(p.at??l.tenor)||0;
-    if(!amt||!ten){ toast('Isi nominal dan tenor aktual','alert'); return; }
-    l.act={prod:p.ap??l.prod,jaminan:p.aj??l.jaminan??'',amount:amt,tenor:ten}; l.orderId=String(p.ao??l.orderId??'').trim();
-  }
+  if(!l||l.status!=='Deal'||!leadDealReady(l)) return;
+  const v=leadDealVals(l,p);
+  l.act={prod:v.prod,jaminan:v.jam,amount:parseInt(String(v.amt).replace(/\D/g,'')),tenor:parseInt(v.ten),phone:String(v.hp).trim(),addr:String(v.alm).trim()};
+  l.orderId=String(v.oid||'').trim();
   if(stg.cair&&!l.docCair){ l.docCair=true; l.log.unshift({t:'Persetujuan pencairan dana',s:'26 Okt · Terunggah'}); }
   if(stg.serah&&!l.docSerah){ l.docSerah=true; l.log.unshift({t:'Dokumen serah terima dana dengan nasabah',s:'26 Okt · Terunggah'}); }
+  l.status='Booked'; l.log.unshift({t:'Booked',s:`26 Okt · Data aktual ${rp(l.act.amount)}${l.orderId?' · Order ID '+l.orderId:''}`});
   delete p.stg;
-  /* Dashboard membaca Order ID dan data aktual dari state bersama. */
-  shSet('leadAktual',{...shRead('leadAktual',{}),[l.id]:{orderId:l.orderId||'',act:l.act}});
-  render(false,true); toast('Data aktual dan dokumen tersimpan');
+  /* Dashboard membaca Order ID, data aktual, dan status Booked dari state bersama. */
+  shSet('leadAktual',{...shRead('leadAktual',{}),[l.id]:{orderId:l.orderId,act:l.act,status:'Booked'}});
+  render(false,true); toast('Data aktual dan dokumen tersimpan, status Booked');
 }
 /* Pilihan Jaminan leads (data contoh, menunggu daftar resmi dari klien). Isinya harus sama di mobile dan dashboard. */
 const JAMINAN=['BPKB Motor','BPKB Mobil','Sertifikat Rumah (SHM)','Sertifikat HGB','SK Karyawan','Deposito','Tanpa jaminan'];
@@ -4561,7 +4577,7 @@ function sumItems(per){
     out=[mk('Total tim','target',rows.reduce((x,i)=>x+i.done,0),rows.reduce((x,i)=>x+i.total,0),'',D.unit,akt,{money:true,head:true,
       detail:kv(D.toko.map(([n,sl,a,t])=>[n+' · '+sl.split(' ')[0],f(a)+' / '+f(t)])),detailTitle:'Target per '+(U().menu==='spvM'||U().menu==='arco'?'lokasi':'toko')}),...rows];
   } else if(r==='leads'){
-    const deal=leadMine().filter(l=>l.status==='Deal'), M=mitraAll(), A=actNow().length;
+    const deal=leadMine().filter(leadIsDeal), M=mitraAll(), A=actNow().length;
     out=[mk('Goal pencairan','money',deal.reduce((s,l)=>s+(l.goal||0),0),150e6,'','target Rp150 jt',"act(()=>go('leads',{back:1}))",{money:true,info:'Goal dihitung dari nominal disetujui pada Direct Sales berstatus Deal.'}),
       mk('Deal','check',deal.length,12,'deal','dari data kamu',"act(()=>go('leads',{back:1}))"),
       mk('Mitra dipantau','store',M.filter(m=>mmNow(m.id).length).length,M.length,'mitra','bulan ini',"act(()=>go('mitra'))"),

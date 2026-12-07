@@ -1048,7 +1048,7 @@ const AV_COLORS=['#4c5a78','#5b6b57','#7a5b5b','#5b6f7a','#6b5b7a','#7a6b4c','#4
 const av=(name,cls='',{ring=false,title=''}={})=>`<span class="av ${cls} ${ring?'ring':''}" role="img" aria-label="${esc(name)}" title="${esc(title||name)}" style="background:${AV_COLORS[hash(name)%AV_COLORS.length]}">${initials(name)}</span>`;
 
 /* Satu peta status ke tone untuk badge, tile, stat, dan dot */
-const STATUS_TONE={Aktif:'success',Nonaktif:'muted',Selesai:'success',Lunas:'success',Terkirim:'success',Disetujui:'success',Hadir:'success',Deal:'success',Berhasil:'success',Lulus:'success',Sesuai:'success',
+const STATUS_TONE={Aktif:'success',Nonaktif:'muted',Selesai:'success',Lunas:'success',Terkirim:'success',Disetujui:'success',Hadir:'success',Deal:'success',Booked:'success',Berhasil:'success',Lulus:'success',Sesuai:'success',
   Dikirim:'info','Sedang diperbaiki':'info','Sedang berjalan':'info',Proses:'info',Prospect:'info',Cuti:'info',Sakit:'info',
   'Menunggu approval':'warning','Perlu approval':'warning','Menunggu assign':'warning','Menunggu verifikasi':'warning','Menunggu batal':'warning','Menunggu jawaban':'warning',Terlambat:'warning',Belum:'warning',Pending:'warning',Menunggu:'warning',
   Ditolak:'danger',Overdue:'danger','Tidak hadir':'danger',Gagal:'danger',Dibatalkan:'danger',Dihapus:'danger','Belum Tertarik':'danger',
@@ -1580,8 +1580,8 @@ function repTable(tab,q){
   const money=r=>`<b class="fg tabular">${rp(r.val)}</b>`;
   if(tab==='klien'){
     const rows=repGroup(atoms,a=>a.t.client); const bpr=(!q.cl||q.cl==='cl2')&&!q.cb&&!q.tk&&!q.u&&repRange(q).to>='2026-10-01';
-    const goal=D.leads.filter(l=>l.status==='Deal').reduce((a,b)=>a+b.goal,0), goalT=tgtUser(10,'nina')+tgtUser(10,'tono');
-    return dataTable('rp_klien',{rows:[...rows,...(bpr?[{_id:'cl2',key:'cl2',bpr:true,val:goal,trx:D.leads.filter(l=>l.status==='Deal').length,tg:goalT,us:new Set(['nina','tono']),ts:new Set(),cb:new Set(['Jakarta Selatan']),cl:new Set(['cl2'])}]:[])],rowClick:r=>r.bpr?`go('/leads')`:`setQ({tab:'cabang',cl:'${r.key}'})`,cols:[
+    const goal=D.leads.filter(leadIsDeal).reduce((a,b)=>a+leadNilai(b),0), goalT=tgtUser(10,'nina')+tgtUser(10,'tono');
+    return dataTable('rp_klien',{rows:[...rows,...(bpr?[{_id:'cl2',key:'cl2',bpr:true,val:goal,trx:D.leads.filter(leadIsDeal).length,tg:goalT,us:new Set(['nina','tono']),ts:new Set(),cb:new Set(['Jakarta Selatan']),cl:new Set(['cl2'])}]:[])],rowClick:r=>r.bpr?`go('/leads')`:`setQ({tab:'cabang',cl:'${r.key}'})`,cols:[
       {label:'Klien',render:r=>`<span class="fg" style="font-weight:500">${esc(clientName(r.key))}</span><span class="xs muted" style="display:block">${r.bpr?'Sales automation · goal pinjaman disetujui':'Sales retail · sell-out'}</span>`,prim:true},
       {label:'Penjualan',render:r=>money(r),align:'r'},{label:'Kontribusi',render:r=>r.bpr?'<span class="muted">–</span>':shareBar(r.val,tot),hide:true},{label:r=>'Transaksi',render:r=>r.bpr?r.trx+' deal':r.trx,align:'r',hide:true},
       {label:'Cabang',render:r=>r.cb.size,align:'r',hide:true},{label:'Toko',render:r=>r.bpr?'–':r.ts.size,align:'r',hide:true},{label:'Sales',render:r=>r.us.size,align:'r',hide:true},{label:'Pencapaian',render:r=>achBar(r.val,r.tg)}].map(c=>({...c,label:typeof c.label==='function'?'Transaksi':c.label}))});
@@ -2059,7 +2059,7 @@ function syncUserOff(){ try{ const m={}; MD.user.forEach(u=>{ if(u.off) m[u.id]=
 function syncTokoBaru(){ shRead('tokoBaruSales',[]).forEach(n=>{ if(TOKO.some(t=>t.id===n.id)) return; TOKO.push({id:n.id,name:n.name,cat:n.cat,cabang:'Jakarta Selatan',dealer:'–',sales:[n.u],addr:n.addr,...(n.wil||{}),client:'cl1',mapClients:['cl1'],sumber:'Input sales',status:'Takeout',radius:100,lat:-6.2900,lng:106.8000}); const us=MD.user.find(x=>x.id===n.u); if(us&&!(us.toko||[]).includes(n.id)) us.toko=[...(us.toko||[]),n.id]; }); }
 function render(scrollTop=true){
   navRebuild();
-  syncProducts(); refreshDerived(); syncApp(); syncTokoBaru(); syncUserOff(); syncUserBawa(); syncUserTambah(); syncPenugasanToko(); syncOwnVisits(); syncVisitReq(); syncLeadBaru(); syncTokoUsul();
+  syncProducts(); refreshDerived(); syncApp(); syncTokoBaru(); syncUserOff(); syncUserBawa(); syncUserTambah(); syncPenugasanToko(); syncOwnVisits(); syncVisitReq(); syncLeadBaru(); syncLeadAktual(); syncTokoUsul();
   const {path,q}=parse(); const app=$('#app');
   if(path==='/login'){ app.innerHTML=pageLogin(); lastPath=path; return; }
   if(!AUTHED){ ST.from=location.hash.slice(1)||'/'; location.replace('#/login'); return; }
@@ -2139,7 +2139,7 @@ function pageOverview(){
   const ch=prev?Math.round((s.value-prev.value)/prev.value*1000)/10:0;
   const total=data.reduce((a,b)=>a+b.value,0), onT=data.filter(d=>d.value>=d.target).length;
   const hadir=TODAY.filter(t=>t.st==='Hadir').length, telat=TODAY.filter(t=>t.st==='Terlambat').length;
-  const L=D.leads, deal=L.filter(l=>l.status==='Deal'), goal=deal.reduce((a,b)=>a+b.goal,0);
+  const L=D.leads, deal=L.filter(leadIsDeal), goal=deal.reduce((a,b)=>a+leadNilai(b),0);
   const top=[...GRADE].sort((a,b)=>b.jual-a.jual).slice(0,5);
   const today=sellout14()[13], tgd=tgtDay(10), tPct=tgd?Math.round(today/tgd*100):0, mix=catMix(trxOct()), topCat=mix.items[0];
   const rk=REKON.find(r=>r.sys!==r.cli&&!r.adj);
@@ -2763,7 +2763,7 @@ function pageTarget(q){
      ${tab==='toko'?dataTable('tgt',{rows:tToko,rowClick:r=>`tgtModal('toko','${r._id}')`,empty:'Belum ada target toko di periode ini.',cols:[{label:'Toko',k:'n',prim:true},{label:'Aktual',render:r=>rp(r.a),align:'r'},{label:'Target',render:r=>rp(r.t),align:'r'},{label:'Pencapaian',render:ach}]}):''}
     ${tab==='user'?dataTable('tgu',{rows:tUser,rowClick:r=>`tgtModal('user','${r._id}')`,acts:r=>btn('Nilai',{v:'outline',size:'sm',on:`go('/grading?u=${r._id}')`}),cols:[{label:'Sales',render:r=>r.s.name,prim:true},{label:'Tipe',render:r=>r.s.job,hide:true},{label:'Nominal',render:r=>r.t?jt(r.a)+' / '+jt(r.t):'–',align:'r'},{label:'Quantity',render:r=>r.qt?r.qa+' / '+r.qt+' unit':'–',align:'r'},{label:'Pencapaian',render:r=>r.t||r.qt?achU(r):'<span class="muted">Target pinjaman di Leads</span>'}]}):''}
     ${tab==='qty'?`<p class="xs muted" style="margin-bottom:10px">Target unit per kategori untuk role yang memakai metrik quantity di Aktivitas per role. Total per user menjadi target bulanan di aplikasi, dan target harian dihitung prorata.</p>${crudList('tgtqty',q)}`:''}
-     ${tab==='mf'?dataTable('tgm',{rows:['tono','nina'].map(u=>{ const n=D.leads.filter(l=>l.owner===u), dl=n.filter(l=>l.status==='Deal'), row=(MD.tgtnom||[]).find(x=>x.m===m&&x.u===u)||{}; return {_id:u,n:userName(u),a:jt(dl.reduce((a,l)=>a+l.goal,0))+' / '+jt(row.amount||0),d:dl.length+' / '+(row.dealT||0),l:n.filter(l=>l.status!=='Baru').length+' / '+(row.kontakT||0)}; }),rowClick:r=>`go('/leads')`,cols:[{label:'Sales',k:'n',prim:true},{label:'Amount',k:'a',align:'r'},{label:'Deal',k:'d',align:'r'},{label:'Leads dihubungi',k:'l',align:'r',hide:true}]}):''}
+     ${tab==='mf'?dataTable('tgm',{rows:['tono','nina'].map(u=>{ const n=D.leads.filter(l=>l.owner===u), dl=n.filter(leadIsDeal), row=(MD.tgtnom||[]).find(x=>x.m===m&&x.u===u)||{}; return {_id:u,n:userName(u),a:jt(dl.reduce((a,l)=>a+l.goal,0))+' / '+jt(row.amount||0),d:dl.length+' / '+(row.dealT||0),l:n.filter(l=>l.status!=='Baru').length+' / '+(row.kontakT||0)}; }),rowClick:r=>`go('/leads')`,cols:[{label:'Sales',k:'n',prim:true},{label:'Amount',k:'a',align:'r'},{label:'Deal',k:'d',align:'r'},{label:'Leads dihubungi',k:'l',align:'r',hide:true}]}):''}
      ${tab==='sellin'?dataTable('tgs',{rows:tSell,rowClick:r=>`openForm('sellin','${r._id}')`,empty:'Belum ada sell-in di periode ini.',cols:[{label:'Dealer',k:'n',prim:true},{label:'Sell-in',render:r=>rp(r.a),align:'r'},{label:'Target',render:r=>rp(r.t),align:'r'},{label:'Pencapaian',render:ach}]}):''}`,
      {acts:`${['toko','user','sellin'].includes(tab)?sel(LD_MONTHS.map(x=>[x,LD_FULL[x]+' 2026']),m,"setQ({p:this.value})",{label:'Periode',cls:'sm'}):''}${btn('Template',{v:'outline',size:'sm',icon:'down',on:"toast('Template diunduh','template_target_"+LD_MN[m].toLowerCase()+"2026.xlsx')"})}${btn('Upload bulk',{v:'outline',size:'sm',icon:'up',on:"uploadModal('Target')"})}${tab==='sellin'?btn('Tambah sell-in',{v:'accent',size:'sm',icon:'plus',on:"openForm('sellin')"}):['toko','user'].includes(tab)?btn('Tambah target',{v:'accent',size:'sm',icon:'plus',on:`tgtModal('${tab}','')`}):''}`})}
   ${card('Aturan target',`<div class="rows">
@@ -2882,8 +2882,8 @@ function pageLeads(q){
   const f=q.f||'', qq=(q.q||'').toLowerCase();
   const base=D.leads.filter(l=>leadDimOk(l,q)&&leadIn(l,q));
   const rows=base.filter(l=>f==='unassigned'?!l.owner:!f||l.status===f).filter(l=>!qq||l.name.toLowerCase().includes(qq)).map(l=>({...l,_id:l.id}));
-  const c=k=>base.filter(l=>l.status===k).length; const S=ST.sel.lds||(ST.sel.lds=new Set());
-  const goal=base.filter(l=>l.status==='Deal').reduce((a,b)=>a+b.goal,0);
+  const c=k=>base.filter(l=>k==='Deal'?leadIsDeal(l):l.status===k).length; const S=ST.sel.lds||(ST.sel.lds=new Set());
+  const goal=base.filter(leadIsDeal).reduce((a,b)=>a+leadNilai(b),0);
   return {title:'Sales Listing',html:`
   <div style="margin-bottom:16px">${ldFilters(q,base)}</div>
   <div class="stats">
@@ -2903,7 +2903,7 @@ function pageLeads(q){
       {label:'Nasabah',render:r=>`<span class="fg" style="font-weight:500">${r.name}</span><span class="mono muted" style="display:block">${r.id}</span>`,prim:true,sort:r=>r.name},{label:'Sumber',render:r=>leadSrcTag(r),sort:r=>leadSrc(r)},{label:'Produk',k:'prod',hide:true},{label:'Jaminan',render:r=>esc(r.jaminan||'–'),sort:r=>r.jaminan||'',hide:true},
       {label:'Cabang',render:r=>leadCab(r),hide:true},{label:'Pengajuan',render:r=>rp(r.amount),align:'r',sort:r=>r.amount},{label:'Goal',render:r=>r.goal?`<b class="fg tabular">${rp(r.goal)}</b>`:'–',align:'r',hide:true},
       {label:'Ditangani',render:r=>r.owner?personChip(r.owner==='sari'?'Sari W. (manager)':byU(r.owner).name):tag('Belum di-assign','accent'),sort:r=>r.owner?(r.owner==='sari'?'Sari W.':byU(r.owner).name):''},
-      {label:'Status',render:r=>spill(r.sub?r.status+' · '+r.sub:r.status,{Baru:'accent',Prospect:'warning',Deal:'success','Belum Tertarik':'muted'}[r.status])},{label:'SIM',render:r=>r.sync?tag('Terkirim','success'):'–',hide:true}]})}`,
+      {label:'Status',render:r=>spill(r.sub?r.status+' · '+r.sub:r.status,{Baru:'accent',Prospect:'warning',Deal:'success',Booked:'success','Belum Tertarik':'muted'}[r.status])},{label:'SIM',render:r=>r.sync?tag('Terkirim','success'):'–',hide:true}]})}`,
     {acts:`${btn('Buat Sales Listing',{perm:'leads.assign',v:'accent',size:'sm',icon:'plus',on:'leadForm()'})}${btn('Template',{v:'outline',size:'sm',icon:'down',on:"toast('Template diunduh','template_leads_crm.xlsx. Kolom wajib: ID sumber, nama, nomor HP, produk, cabang.')"})}${btn('Assign leads',{v:'outline',size:'sm',icon:'users',on:"assignModal()"})}${btn('Import assign',{v:'outline',size:'sm',icon:'up',on:"uploadModal('Assign leads')"})}${btn('Upload pengajuan',{v:'accent',size:'sm',icon:'up',on:"uploadModal('Data pengajuan')"})}`})}`};
 }
 function leadPer(){ toast('Periode diubah','Data mockup tetap sama.'); }
@@ -2918,9 +2918,9 @@ function ldFilters(q,base){
   const cabs=[...new Set(D.leads.map(leadCab))], prods=[...new Set(D.leads.map(l=>l.prod))];
   const owners=[...new Set(D.leads.filter(l=>leadDimOk(l,{...q,u:''})).map(l=>l.owner).filter(Boolean))];
   const dirty=q.src||q.cl||q.cb||q.pk||q.u||q.from||q.to||(q.per&&q.per!=='m');
-  const goal=base.filter(l=>l.status==='Deal').reduce((a,b)=>a+(b.goal||0),0);
+  const goal=base.filter(leadIsDeal).reduce((a,b)=>a+leadNilai(b),0);
   const lf=q.f||'', lq=(q.q||'');
-  return filterCard({search:searchBox(lq,{ph:'Cari nama nasabah',label:'Cari nasabah'}),chips:{key:'f',val:lf==='unassigned'?'__':lf,label:'Status',items:[['','Semua',base.length],...['Baru','Prospect','Deal','Belum Tertarik'].map(k=>[k,k,base.filter(l=>l.status===k).length])]},top:`${pills(REP_PRESETS.map(x=>[x[0],x[1]]),(REP_PRESETS.find(x=>x[2][0]===r.from&&x[2][1]===r.to)||[''])[0],'ldPer')}${rangePicker({id:'ld',from:r.from,to:r.to,min:LD_START,max:LD_END,on:'ldDate',presets:REP_PRESETS})}`,
+  return filterCard({search:searchBox(lq,{ph:'Cari nama nasabah',label:'Cari nasabah'}),chips:{key:'f',val:lf==='unassigned'?'__':lf,label:'Status',items:[['','Semua',base.length],...['Baru','Prospect','Deal','Booked','Belum Tertarik'].map(k=>[k,k,base.filter(l=>l.status===k).length])]},top:`${pills(REP_PRESETS.map(x=>[x[0],x[1]]),(REP_PRESETS.find(x=>x[2][0]===r.from&&x[2][1]===r.to)||[''])[0],'ldPer')}${rangePicker({id:'ld',from:r.from,to:r.to,min:LD_START,max:LD_END,on:'ldDate',presets:REP_PRESETS})}`,
     selects:`${sel([['','Semua klien'],...clients.map(c=>[c.id,c.name])],q.cl||'',"setQ({cl:this.value})",{label:'Filter klien',cls:'sm'})}
       ${sel([['','Semua cabang'],...cabs],q.cb||'',"setQ({cb:this.value,u:''})",{label:'Filter cabang',cls:'sm'})}
       ${sel([['','Semua produk'],...prods],q.pk||'',"setQ({pk:this.value})",{label:'Filter produk',cls:'sm'})}
@@ -2936,7 +2936,7 @@ const leadCab=l=>l.cab||'Fatmawati';
 const leadSrc=l=>l.src||'Sistem';
 const leadSrcTag=l=>tag(leadSrc(l),leadSrc(l)==='Mobile'?'info':'neutral',{icon:leadSrc(l)==='Mobile'?'phone':''});
 const userCab=x=>x.cabang.replace(/^BPR /,'');
-const leadClosed=l=>l.status==='Deal'||l.sub==='Rejected';
+const leadClosed=l=>leadIsDeal(l)||l.sub==='Rejected';
 const leadReceivers=cab=>LEADS_USERS.filter(x=>/^(REA|CBD)/.test(x.job)&&(!cab||userCab(x)===cab));
 function assignModal(u='',pre=[]){ ST.asg={u,sel:new Set(pre)}; assignRender(); }
 function assignPickUser(u){ const cab=userCab(byU(u)); ST.asg.u=u; ST.asg.sel=new Set([...ST.asg.sel].filter(id=>leadCab(D.leads.find(l=>l.id===id))===cab)); assignRender(); }
@@ -2960,6 +2960,11 @@ function assignSave(){
 const JAMINAN=['BPKB Motor','BPKB Mobil','Sertifikat Rumah (SHM)','Sertifikat HGB','SK Karyawan','Deposito','Tanpa jaminan'];
 /* Sales Listing yang dibuat CBD/REA di mobile masuk ke daftar dashboard dengan flag Mobile. */
 function syncLeadBaru(){ try{ shRead('leadBaru',[]).forEach(n=>{ if(D.leads.some(l=>l.id===n.id)) return; D.leads.unshift({id:n.id,name:n.name,prod:n.prod,jaminan:n.jaminan,phone:n.phone,job:n.job,addr:n.addr,cab:n.cab,amount:n.amount||0,tenor:12,status:'Baru',owner:n.u,date:'26 Okt',sync:'',src:n.src||'Mobile'}); }); }catch(e){} }
+/* Booked: Deal yang data aktual dan dokumennya sudah di-Submit di aplikasi. Dihitung sebagai Deal; laporan memakai nominal aktual,
+   data Prospect (amount, tenor) tetap tersimpan. */
+function leadIsDeal(l){ return l.status==='Deal'||l.status==='Booked'; }
+function leadNilai(l){ return l.act?l.act.amount:(l.goal||0); }
+function syncLeadAktual(){ try{ const m=shRead('leadAktual',{}); D.leads.forEach(l=>{ const a=m[l.id]; if(a&&a.act){ l.status='Booked'; l.act=a.act; l.orderId=a.orderId||''; } }); }catch(e){} }
 function leadForm(){ if(!can('leads.assign')) return noAccess();
   openModal(`<h2 class="pt">Buat leads<i>.</i></h2><p class="muted sm" style="margin:6px 0 16px">Leads baru belum di-assign. Pilih penerimanya lewat Assign leads.</p>
   <div class="grid" style="gap:12px"><label class="field"><span>Nama nasabah <b class="req" aria-hidden="true">*</b></span><span class="inp"><input id="ld_n"></span></label>
@@ -2976,8 +2981,8 @@ function leadSaveNew(){ const g=id=>(document.getElementById(id).value||'').repl
 function leadPanel(id){ const l=D.leads.find(x=>x.id===id); if(!l) return panelMissing('Leads');
   openPanel(l.name,`${panelHero({eyebrow:l.id+' · '+leadSrc(l),title:esc(l.name),sub:l.prod+' · '+l.cab,badge:spill(l.status,toneOf(l.status)),metrics:[['Pengajuan',rp(l.amount)],['Tenor',l.tenor+' bulan'],['Goal',l.goal?rp(l.goal):'Belum']]})}
   <div class="grid g2" style="gap:12px;margin-bottom:12px"><div class="tile"><div class="xs muted">Produk</div><b class="fg">${l.prod}</b></div><div class="tile"><div class="xs muted">Jaminan</div><b class="fg">${esc(l.jaminan||'–')}</b></div><div class="tile"><div class="xs muted">Sumber data</div><b class="fg">${leadSrc(l)==='Mobile'?'Aplikasi mobile':'Sistem'}</b></div><div class="tile"><div class="xs muted">Dana tunai / pengajuan</div><b class="fg tabular">${l.amount?rp(l.amount):'–'}</b></div></div>
-  ${l.status==='Deal'?(()=>{ const a=shRead('leadAktual',{})[l.id]; return a?`<div class="grid g2" style="gap:12px;margin-bottom:12px"><div class="tile"><div class="xs muted">Order ID</div><b class="fg">${esc(a.orderId||'–')}</b></div><div class="tile"><div class="xs muted">Nominal aktual</div><b class="fg tabular">${rp(a.act.amount)}</b></div><div class="tile"><div class="xs muted">Produk aktual</div><b class="fg">${esc(a.act.prod)}</b></div><div class="tile"><div class="xs muted">Tenor aktual</div><b class="fg">${a.act.tenor} bulan</b></div></div><p class="xs muted" style="margin:-4px 0 12px">Data aktual diisi sales di detail Deal. Data di atas adalah pengajuan.</p>`:''; })():''}
-  ${l.status==='Deal'?`<div class="tile" style="margin-bottom:12px"><div class="xs muted">Dokumen Deal</div><b class="fg">Bukti approve terunggah · Persetujuan pencairan ${l.owner==='nina'&&l.goal>10e6?'terunggah':'belum'} · Serah terima dana ${l.owner==='nina'&&l.goal>10e6?'terunggah':'belum'}</b></div>`:''}
+  ${leadIsDeal(l)?(()=>{ const a=l.act?{orderId:l.orderId,act:l.act}:shRead('leadAktual',{})[l.id]; return a?`<div class="grid g2" style="gap:12px;margin-bottom:12px"><div class="tile"><div class="xs muted">Order ID</div><b class="fg">${esc(a.orderId||'–')}</b></div><div class="tile"><div class="xs muted">Nominal aktual</div><b class="fg tabular">${rp(a.act.amount)}</b></div><div class="tile"><div class="xs muted">Produk aktual</div><b class="fg">${esc(a.act.prod)}</b></div><div class="tile"><div class="xs muted">Tenor aktual</div><b class="fg">${a.act.tenor} bulan</b></div><div class="tile"><div class="xs muted">No. HP aktual</div><b class="fg tabular">${esc(a.act.phone||'–')}</b></div><div class="tile"><div class="xs muted">Alamat aktual</div><b class="fg">${esc(a.act.addr||'–')}</b></div></div><p class="xs muted" style="margin:-4px 0 12px">Diisi sales di detail Deal dan dipakai untuk laporan. Data di atas tetap tersimpan sebagai pengajuan.</p>`:''; })():''}
+  ${leadIsDeal(l)?`<div class="tile" style="margin-bottom:12px"><div class="xs muted">Dokumen Deal</div><b class="fg">Bukti approve terunggah · Persetujuan pencairan ${l.owner==='nina'&&l.goal>10e6?'terunggah':'belum'} · Serah terima dana ${l.owner==='nina'&&l.goal>10e6?'terunggah':'belum'}</b></div>`:''}
   <div class="steps">${[leadSrc(l)==='Mobile'?['Dibuat di aplikasi mobile',l.date+' 2026 · '+(l.owner?byU(l.owner)?.name||'':''),'done']:['Upload backend',l.date+' 2026 · 06:00','done'],['Assign ke sales',l.owner?byU(l.owner).name:'Belum',l.owner?'done':'cur'],['Verifikasi (telepon / WA)',l.status==='Baru'?'Belum':'Selesai',l.status==='Baru'?(l.owner?'cur':'up'):'done'],['Hasil: '+(l.sub?l.status+' · '+l.sub:l.status),l.status==='Deal'?'Goal '+rp(l.goal):l.status==='Prospect'?'Follow up 29 Okt':l.sub==='Rejected'?'Tidak memenuhi syarat':'Belum',l.status==='Deal'||l.sub==='Rejected'?'done':l.status==='Prospect'?'cur':'up'],['Kirim ke SIM',l.sync?'Terkirim':'–',l.sync?'done':'up']].map(([t,s,k])=>`<div class="step"><span class="sd ${k}">${k==='done'?I('check',14,2.6):''}</span><div><b>${t}</b><small>${s}</small></div></div>`).join('')}</div>`,
   !l.owner?`${btn('Tutup',{v:'outline',on:'closeLayer()'})}${btn('Assign',{perm:'leads.assign',v:'accent',on:`closeLayer();assignModal('',['${id}'])`})}`:btn('Tutup',{v:'outline',on:'closeLayer()'}),{sub:l.id}); }
 
@@ -5583,7 +5588,7 @@ const LAP_OPS=[
 const LAP_PRG=[
   ['leads','Sales Listing',()=>D.leads.map(l=>rcRow({_id:l.id,nama:l.name,pr:l.prod,iso:labIso(l.date),tgl:l.date,nilai:+l.amount||0,st:l.status,cabLead:l.cab},{u:l.owner})),['cl','cb','u','rl','pr','st'],
     R=>[rcDonut('rld','Status leads',rcSum(R,r=>r.st),{caption:'leads'}),rcBar('Nilai pengajuan per produk',rcSum(R,r=>r.pr,r=>r.nilai),{fmt:jt}),rcBar('Leads per sales',rcSum(R,r=>r.sales||'Belum di-assign'))],
-    R=>[['Leads',num(R.length),''],['Nilai pengajuan',jt(rcTotal(R,'nilai')),''],['Deal',num(R.filter(r=>r.st==='Deal').length),rcPct(R.filter(r=>r.st==='Deal').length,R.length)],['Belum di-assign',num(R.filter(r=>!r.u).length),'']],
+    R=>[['Leads',num(R.length),''],['Nilai pengajuan',jt(rcTotal(R,'nilai')),''],['Deal',num(R.filter(r=>r.st==='Deal'||r.st==='Booked').length),rcPct(R.filter(r=>r.st==='Deal'||r.st==='Booked').length,R.length)],['Belum di-assign',num(R.filter(r=>!r.u).length),'']],
     [{label:'Nasabah',render:r=>`<span class="fg" style="font-weight:500">${esc(r.nama)}</span><span class="xs muted" style="display:block">${esc(r.tgl)} · ${esc(r.cabLead||'')}</span>`,prim:true},rcCol('Produk',r=>r.pr),rcCol('Sales',r=>r.sales||'Belum di-assign',{hide:true}),rcCol('Nilai',r=>rp(r.nilai),{align:'r'}),rcSt]],
   ['mitra','Monitoring Mitra',()=>(MD.mitra||[]).filter(m=>!m.del).map(m=>{ const log=mmLogAll().filter(x=>x.mid===m.id); return {...rcRow({_id:m.id,nama:m.name,log:log.length,st:log.length?'Dipantau':'Belum dipantau'},{u:m.cbd}),cl:[m.client],cb:m.cabang}; }),['cl','cb','u','st'],
     R=>[rcDonut('rmt','Status pemantauan',rcSum(R,r=>r.st),{caption:'mitra'}),rcBar('Mitra per CBD',rcSum(R,r=>r.sales)),rcBar('Catatan monitoring per mitra',R.map(r=>[r.nama,r.log]).sort((a,b)=>b[1]-a[1]),{max:Math.max(1,...R.map(r=>r.log))})],
