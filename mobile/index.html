@@ -3877,12 +3877,20 @@ SCR.aktivitas = (p={}) => {
 const MASTER_DEF={
   satuan:[{id:'sa2',name:'Dus',code:'DUS',dasar:false},{id:'sa3',name:'Pack',code:'PAK',dasar:false},{id:'sa4',name:'Unit',code:'UNT',dasar:false},{id:'sa1',name:'Pcs',code:'PCS',dasar:true}],
   konversi:[{produk:'rc18',satuan:'sa2',isi:4},{produk:'bl11',satuan:'sa2',isi:6},{produk:'bl11',satuan:'sa3',isi:3},{produk:'kp16',satuan:'sa2',isi:8},{produk:'ds72',satuan:'sa2',isi:2},{produk:'tv50',satuan:'sa4',isi:1},{produk:'tv43',satuan:'sa4',isi:1},{produk:'kl2p',satuan:'sa4',isi:1},{produk:'mc85',satuan:'sa4',isi:1},{produk:'ac1',satuan:'sa4',isi:1},{produk:'ap30',satuan:'sa4',isi:1},{produk:'f1',satuan:'sa2',isi:12},{produk:'f2',satuan:'sa2',isi:40},{produk:'f2',satuan:'sa3',isi:5},{produk:'f3',satuan:'sa2',isi:24},{produk:'f4',satuan:'sa2',isi:20},{produk:'f5',satuan:'sa2',isi:24}],
-  brand:[['ARUNIKA','Client'],['KIRANA','Client'],['Samsung','Kompetitor'],['LG','Kompetitor'],['Polytron','Kompetitor']].map(([name,jenis])=>({name,jenis})),
+  brand:[['ARUNIKA','Client','Elektronik'],['KIRANA','Client','Elektronik'],['Samsung','Kompetitor','Elektronik'],['LG','Kompetitor','Elektronik'],['Polytron','Kompetitor','Elektronik'],
+    ['SEGAR','Client','FMCG'],['GURIH NUSA','Client','FMCG'],['BERSIH','Client','FMCG'],['Tirta Murni','Kompetitor','FMCG'],['Santap Raya','Kompetitor','FMCG'],['Kilau Rumah','Kompetitor','FMCG']].map(([name,jenis,ind])=>({name,jenis,ind})),
   katprod:[['TV','ARUNIKA',''],['Smart TV','ARUNIKA','TV'],['Google TV','ARUNIKA','Smart TV'],['Android TV','ARUNIKA','Smart TV'],['LED TV','ARUNIKA','TV'],['Kulkas','ARUNIKA',''],['2 Pintu','ARUNIKA','Kulkas'],['Inverter','ARUNIKA','2 Pintu'],['Non inverter','ARUNIKA','2 Pintu'],['1 Pintu','ARUNIKA','Kulkas'],['Mesin Cuci','ARUNIKA',''],['Top Load','ARUNIKA','Mesin Cuci'],['Front Load','ARUNIKA','Mesin Cuci'],['AC','ARUNIKA',''],['AC Inverter','ARUNIKA','AC'],['AC Standar','ARUNIKA','AC'],['Air Purifier','ARUNIKA',''],['Small Appliances','ARUNIKA',''],
     ['Peralatan Dapur','KIRANA',''],['Rice Cooker','KIRANA','Peralatan Dapur'],['Blender','KIRANA','Peralatan Dapur'],['Dispenser','KIRANA','Peralatan Dapur'],['Perawatan Rumah','KIRANA',''],['Kipas Angin','KIRANA','Perawatan Rumah'],
+    // Kategori FMCG (klien Bumi Pangan Sejahtera): dipakai Display share dan SKU display Merchandising.
+    ['Minuman','SEGAR',''],['Teh','SEGAR','Minuman'],['Teh Siap Minum','SEGAR','Teh'],['Kopi','SEGAR','Minuman'],['Air Mineral','SEGAR','Minuman'],
+    ['Makanan','GURIH NUSA',''],['Mi Instan','GURIH NUSA','Makanan'],['Biskuit','GURIH NUSA','Makanan'],['Bumbu','GURIH NUSA','Makanan'],
+    ['Perawatan Rumah Tangga','BERSIH',''],['Sabun Cuci','BERSIH','Perawatan Rumah Tangga'],['Pembersih Lantai','BERSIH','Perawatan Rumah Tangga'],
     // Kategori demo untuk nota OCR di luar elektronik; tidak ikut display share.
     ...['Makanan','Minuman','Susu','Perawatan Tubuh','Komponen Elektronik'].map(n=>[n,'KIRANA','','Tidak'])].map(([name,brand,parent,share])=>({name,brand,parent,share:share||'Ya'})),
-  produk:[['tv50','ARUNIKA','Google TV'],['tv43','ARUNIKA','LED TV'],['kl2p','ARUNIKA','Inverter'],['mc85','ARUNIKA','Top Load'],['ac1','ARUNIKA','AC Inverter'],['ap30','ARUNIKA','Air Purifier'],['rc18','KIRANA','Rice Cooker'],['bl11','KIRANA','Blender'],['kp16','KIRANA','Kipas Angin'],['ds72','KIRANA','Dispenser']].map(([id,brand,kat])=>{ const p=prodById(id); return {id,name:p.name,sku:p.sku,price:p.price,brand,kat}; }),
+  produk:[['tv50','ARUNIKA','Google TV'],['tv43','ARUNIKA','LED TV'],['kl2p','ARUNIKA','Inverter'],['mc85','ARUNIKA','Top Load'],['ac1','ARUNIKA','AC Inverter'],['ap30','ARUNIKA','Air Purifier'],['rc18','KIRANA','Rice Cooker'],['bl11','KIRANA','Blender'],['kp16','KIRANA','Kipas Angin'],['ds72','KIRANA','Dispenser']].map(([id,brand,kat])=>{ const p=prodById(id); return {id,name:p.name,sku:p.sku,price:p.price,brand,kat}; })
+    .concat([['fm1','Teh Botol Segar 450 ml','SG-TB450',5500,'SEGAR','Teh Siap Minum'],['fm2','Kopi Susu Segar Kaleng 240 ml','SG-KS240',9500,'SEGAR','Kopi'],['fm3','Air Mineral Segar 600 ml','SG-AM600',3500,'SEGAR','Air Mineral'],
+      ['fm5','Mi Goreng Spesial Gurih 85 g','GN-MG85',3200,'GURIH NUSA','Mi Instan'],['fm6','Biskuit Krim Coklat 130 g','GN-BK130',9800,'GURIH NUSA','Biskuit'],['fm7','Bumbu Racik Ayam 20 g','GN-BR20',2500,'GURIH NUSA','Bumbu'],
+      ['fm8','Sabun Cuci Piring Bersih 800 ml','BR-SC800',16500,'BERSIH','Sabun Cuci'],['fm10','Pembersih Lantai Bersih Pinus 1 L','BR-PL1L',21900,'BERSIH','Pembersih Lantai']].map(([id,name,sku,price,brand,kat])=>({id,name,sku,price,brand,kat}))),
   aktcfg:{r3:{lokasi:'penempatan',checkin:'Ya',akt:['jual','sku','share','stok','posm','promo','support'],gated:[],skuFoto:2,skuMetode:['qr','manual'],skuMulti:'Ya',shareDraft:'Ya',metrik:['qty'],dasar:'qty'}},
   formjual:[['kategori','Kategori produk','select','katprod','','Produk','Ya','Ya','kategori'],['status','Status produk','select','statprod','','Produk','Ya','Ya',''],['nama','Nama produk','text','produk','','Produk','Ya','Ya','produk'],
     ['harga','Harga','money','','','Produk','Ya','Ya',''],['diskon','Diskon produk (per unit)','money','','','Produk','Tidak','Ya','diskon'],['setelah','Harga setelah diskon','calc','','{harga} - {diskon}','Produk','Tidak','Tidak','harga'],
@@ -3896,8 +3904,11 @@ const MASTER_DEF={
 const BULAN_AKTIF='Oktober 2026';
 const uid = () => S.user.split('.').pop();
 const mBrand = () => shRead('brand',MASTER_DEF.brand);
-const clientBrands = () => mBrand().filter(b=>b.jenis==='Client').map(b=>b.name);
-const compBrands = () => mBrand().filter(b=>b.jenis==='Kompetitor').map(b=>b.name);
+/* Brand dan kompetitor disaring per sektor pengguna: Merchandising dan Promotor FMCG hanya melihat brand FMCG, role lain brand elektronik. */
+const brandInd = () => /FMCG|Merchandising/.test(U()?.roleLabel||'')?'FMCG':'Elektronik';
+const brandsOf = j => mBrand().filter(b=>b.jenis===j&&(b.ind||'Elektronik')===brandInd()).map(b=>b.name);
+const clientBrands = () => brandsOf('Client');
+const compBrands = () => brandsOf('Kompetitor');
 const mKat = () => shRead('katprod',MASTER_DEF.katprod);
 const mProd = () => shRead('produk',MASTER_DEF.produk);
 const mSatuan = () => shRead('satuan',MASTER_DEF.satuan);
