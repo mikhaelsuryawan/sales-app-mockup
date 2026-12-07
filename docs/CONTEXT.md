@@ -286,7 +286,7 @@ Permintaan pemilik mockup. Hanya `mobile/index.html` yang berubah.
 
 ## 12. Menu Laporan di dashboard (30 Nov 2026, Usulan)
 
-- **Menu Laporan** di bawah Overview: Laporan penjualan, SKU display, display share, Aktivitas lapangan, Kepatuhan kunjungan, Laporan quiz, Laporan survey, Data operasional (tab Approval, Support task, Data penjualan, Pemesanan, Sell-in dealer, Canvassing, Target, Grading), dan Leads & program (tab Direct Sales, Monitoring Mitra, Activity, Promo, Event, Campaign & POSM). Lima halaman pertama dipindah dari seksi lama dengan path yang sama. Submission by role tetap di Operasional lapangan.
+- **Menu Laporan** di bawah Overview: Laporan penjualan, SKU display, display share, Aktivitas lapangan, Kepatuhan kunjungan, Laporan quiz, Laporan survey, Data operasional (tab Approval, Support task, Data penjualan, Pemesanan, Sell-in dealer, Canvassing, Target, Grading), dan Leads & program (tab Sales Listing, Monitoring Mitra, Activity, Promo, Event, Campaign & POSM). Lima halaman pertama dipindah dari seksi lama dengan path yang sama. Submission by role tetap di Operasional lapangan.
 - **Susunan:** filter dari master data, chart, kartu angka, lalu tabel. Filter hanya muncul bila datanya punya atribut itu.
 - **IAM:** form role punya tabel Hak akses laporan (Lihat dan Unduh, `rperm`). Tanpa Lihat, menu hilang dan halaman tertutup; tanpa Unduh, tombol unduh hilang. Super Admin selalu penuh. `DASH_VER` 33.
 - **Batas:** unduhan masih simulasi, angka berasal dari data contoh, Laporan penjualan dan Aktivitas Sales memakai filter periode serta pilihan miliknya sendiri.
