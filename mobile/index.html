@@ -1442,12 +1442,17 @@ function aktAksiBawah(){
 }
 /* Halaman aktivitas tujuan sesuai role, pengganti menu Kunjungan. */
 const aktGo = () => role()==='fmcg'?"tab('aktivitas')":hasAkt()?"tab('akt')":isMobilePromo()?"go('akt')":isSpg()?"go('spg-akt')":'';
+/* Lebih dari satu toko: yang berjalan paling atas, yang belum dikerjakan di tengah, yang selesai paling bawah. */
+function visitProgress(L){
+  const rank=v=>v.cin&&!v.cout?0:['Selesai','Toko tutup','Terlewat','Dijadwal ulang'].includes(v.status)?2:1;
+  return L.map((v,i)=>[v,i]).sort((a,b)=>rank(a[0])-rank(b[0])||a[1]-b[1]).map(x=>x[0]);
+}
 function aktHalaman(L,p,head,body){
   const seg=p.seg||'hari', multi=L.length>1, sorted=sortVisits(L);
   return `<main class="content">${segHari(seg)}
     ${seg==='rencana'?planList():`${kunjBanners()}${L.length?progresCard(L):''}${head}
     ${multi&&!noCheckin()?visitMap(sorted)+sortBar():''}
-    ${multi?visitList(sorted,true):body}`}
+    ${multi?visitList(visitProgress(sorted),true):body}`}
     ${aktAksiBawah()}
   </main>`;
 }
@@ -3791,9 +3796,9 @@ SCR['notif-absen'] = () => ({note:'Push notifikasi sebelum check-in dan check-ou
 const hasAkt = () => { const u=U(); return !!u&&(u.role==='canvas'||u.role==='order'); };
 const aktStores = () => S.visits[vk()]||[];
 const noCheckin = () => ['Multi Finance','REA / SPG Multi Finance','CBD / Mediator'].includes(U()?.roleLabel);
-/* Label tab bawah selalu Aktivitas Saya; judul halaman Aktivitas Toko bila lebih dari satu toko. */
+/* Label tab bawah dan judul halaman selalu Aktivitas Saya. */
 const aktLabel = () => 'Aktivitas Saya';
-const aktJudul = () => aktStores().length>1&&!noCheckin()?'Aktivitas Toko':'Aktivitas Saya';
+const aktJudul = () => 'Aktivitas Saya';
 function aktMark(k){ const v=visitOpen(); if(v){ v.done=v.done||{}; v.done[k]=true; } }
 function aktGate(fn){ act(()=>{ if(!visitOpen()){ sheet(`<h3 style="font-size:18px;font-weight:800">Check-in dulu</h3><p class="muted small" style="margin:6px 0 16px;line-height:1.5">Pilih toko yang kamu kunjungi, lalu check-in di lokasi. Setelah itu pekerjaan di toko tersebut bisa dilanjutkan.</p>
     <button class="btn" onclick="closeSheet();visitEntry()">Pilih toko</button><button class="btn ghost" style="margin-top:8px" onclick="closeSheet()">Nanti</button>`); return; } fn(); }); }
@@ -3851,7 +3856,7 @@ function mdTasks(o){
   return `<div class="sec-title">Pekerjaan</div><div class="list">${rows}</div><p class="hint" style="margin-top:10px">Semua task wajib selesai sebelum check-out. Support task tidak wajib.</p>`;
 }
 const fmAktLabel = () => 'Aktivitas Saya';
-const fmAktJudul = () => fmStores().length>1?'Aktivitas Toko':'Aktivitas Saya';
+const fmAktJudul = () => 'Aktivitas Saya';
 SCR.aktivitas = (p={}) => {
   const L=fmStores(), o=visitOpen(), multi=L.length>1;
   const storeRow=v=>{ const open=v.cin&&!v.cout, tt=v.status==='Toko tutup', fin=v.status==='Selesai', lab=open?'Check-out':tt?'Toko tutup':fin?'Check-in lagi':'Check-in';
@@ -4217,29 +4222,34 @@ SCR['spg-sku'] = () => {
     ${!L.length?`<div class="card" style="text-align:center;padding:24px 18px"><div class="ico-tile tan" style="margin:0 auto 12px;width:52px;height:52px">${I('grid',24)}</div><b>Belum ada display</b><p class="small muted" style="margin:6px 0 16px;line-height:1.5">Tambah display, pilih kategorinya, lalu masukkan produk yang dipajang.</p>
       <button class="btn" onclick="dispAddSheet()">${I('plus',20)} Tambah display</button></div>`
     :L.map((d,i)=>`<div class="card" style="margin-bottom:12px"><div class="row between"><b>${esc(d.name)}</b><button class="btn danger sm" style="width:auto" onclick="dispDelSheet(${i})" aria-label="Hapus display">${I('trash',18)}</button></div>
-      ${d.items.length?`<div class="list" style="margin-top:12px">${d.items.map((x,j)=>`<button class="li" onclick="go('spg-sku-item',{d:${i},i:${j},ph:${x.ph},qr:${x.qr?1:0}})"><div class="ico-tile ${x.qr?'':'tan'}">${I(x.qr?'barcode':'edit',18)}</div><div class="grow"><div class="t">${esc(x.name)}</div><div class="s">${x.cat?esc(katName(x.cat))+' · ':''}${x.ph} foto · ${x.qr?'dari scan QR':'ditambah manual'}</div></div>${I('right',18)}</button>`).join('')}</div>`:`<p class="hint" style="margin:10px 0 0">Belum ada produk. Scan QR atau Tambah produk.</p>`}
+      ${d.items.length?`<div class="list" style="margin-top:12px">${d.items.map((x,j)=>`<button class="li" onclick="go('spg-sku-item',{d:${i},i:${j},ph:${x.ph},qr:${x.qr?1:0},qty:${x.qty||0},comp:'${encodeURIComponent(x.comp||'')}'})"><div class="ico-tile ${x.qr?'':'tan'}">${I(x.qr?'barcode':'edit',18)}</div><div class="grow"><div class="t">${esc(x.name)}</div><div class="s">${x.cat?esc(katName(x.cat))+' · ':''}${x.qty||0} unit vs ${esc(x.comp||'–')} · ${x.qr?'dari scan QR':'ditambah manual'}</div></div>${I('right',18)}</button>`).join('')}</div>`:`<p class="hint" style="margin:10px 0 0">Belum ada produk. Scan QR atau Tambah produk.</p>`}
       <div class="row" style="gap:8px;margin-top:12px">${btns(i)}</div>
     </div>`).join('')+(canAdd?`<button class="btn ghost" onclick="dispAddSheet()">${I('plus',20)} Tambah display</button>`:'')}
   </main>${L.length?`<footer class="actions"><button class="btn ghost" style="width:auto" onclick="act(()=>{S.dispDraft=true;back();toast('Disimpan sementara, status Draft')})">Simpan sementara</button><button class="btn" onclick="act(()=>dispSave())">Simpan SKU display</button></footer>`:''}`};
 };
 SCR['spg-sku-item'] = p => {
-  const d=S.disp[p.d], edit=p.i!=null, ph=p.ph||0, min=skuCfg().foto;
+  const d=S.disp[p.d], edit=p.i!=null, ph=Math.min(p.ph||0,1), min=skuCfg().foto>0?1:0;
   if(p.name==null) p.name=edit?d.items[p.i].name:'';
   if(p.cat==null) p.cat=edit?(d.items[p.i].cat||''):'';
-  return {note:`Produk di display. Nama produk dan minimal ${min} foto produk (diatur di dashboard). Scan QR mengisi nama produk otomatis.`,
+  if(p.qty==null) p.qty=edit?(d.items[p.i].qty||0):0;
+  if(p.comp==null) p.comp=edit?(d.items[p.i].comp||''):'';
+  else p.comp=decodeURIComponent(p.comp);
+  return {note:`Produk di display. Dua isian dan satu foto: jumlah produk sistem, produk kompetitor, lalu satu foto yang memuat produk sistem dan kompetitor. Scan QR mengisi nama produk otomatis.`,
   html:`${appbar(edit?'Ubah produk':p.qr?'Hasil scan QR':'Tambah produk')}<main class="content">
     <p class="small muted" style="margin:0 2px 12px">${esc(d.name)}</p>
-    ${p.qr?`<div class="banner blue" style="margin-bottom:14px">${I('barcode',18)}<span>Nama produk terisi otomatis dari scan QR${p.sku?' ('+esc(p.sku)+')':''}.${min?' Ambil minimal '+min+' foto produk.':''}</span></div>`:''}
+    ${p.qr?`<div class="banner blue" style="margin-bottom:14px">${I('barcode',18)}<span>Nama produk terisi otomatis dari scan QR${p.sku?' ('+esc(p.sku)+')':''}.${min?' Isi jumlah, produk kompetitor, dan ambil satu foto.':''}</span></div>`:''}
     <label class="field"><span>Kategori *</span><select class="input" id="si_c" onchange="cur().p.cat=this.value;cur().p.name=val('si_n')"><option value="">Pilih kategori</option>${katOpts().map(([cv,cl])=>`<option value="${esc(cv)}" ${p.cat===cv?'selected':''}>${esc(cl)}</option>`).join('')}</select></label>
     <label class="field"><span>Nama produk *</span><input class="input" id="si_n" value="${esc(p.name||'')}" placeholder="Merek dan tipe produk"></label>
-    <div class="field"><span>Foto produk${min?' * (minimal '+min+')':' (opsional)'}</span><div class="thumbs">${Array.from({length:ph}).map(()=>`<div class="thumb">${I('image',22)}</div>`).join('')}<button class="thumb add" onclick="setP({name:val('si_n'),cat:val('si_c'),ph:${ph+1}});toast('Foto produk tersimpan','camera')" aria-label="Ambil foto produk">${I('camera',22)}</button></div>${min?`<div class="hint">${ph<min?'Masih perlu '+(min-ph)+' foto.':ph+' foto siap.'}</div>`:''}</div>
+    <label class="field"><span>Jumlah produk (sistem) *</span><input class="input" id="si_q" type="number" inputmode="numeric" min="1" value="${p.qty||''}" placeholder="Jumlah unit di display"></label>
+    <label class="field"><span>Produk kompetitor *</span><input class="input" id="si_k" maxlength="80" value="${esc(p.comp||'')}" placeholder="Merek dan tipe produk kompetitor"></label>
+    <div class="field"><span>Foto produk sistem dan kompetitor${min?' *':' (opsional)'}</span><div class="thumbs">${ph?`<div class="thumb">${I('image',22)}</div>`:`<button class="thumb add" onclick="setP({name:val('si_n'),cat:val('si_c'),qty:+val('si_q')||0,comp:encodeURIComponent(val('si_k')),ph:1});toast('Foto produk tersimpan','camera')" aria-label="Ambil foto produk sistem dan kompetitor">${I('camera',22)}</button>`}</div>${min?`<div class="hint">${ph<min?'Foto belum diambil.':'Foto siap.'}</div>`:''}</div>
     <div id="sierr"></div>
   </main><footer class="actions">${edit?`<button class="btn danger" style="width:auto" onclick="skuItemDelSheet()" aria-label="Hapus produk">${I('trash',18)}</button>`:''}<button class="btn" onclick="skuItemSave()">Simpan produk</button></footer>`};
 };
 function skuItemSave(){
-  const p=cur().p, n=val('si_n').trim(), cat=val('si_c'), min=skuCfg().foto;
-  if(!cat||!n||(p.ph||0)<min){ $('#sierr').innerHTML=`<div class="err">${!cat?'Pilih kategori.':!n?'Isi nama produk.':'Ambil minimal '+min+' foto produk.'}</div>`; return; }
-  const it={name:n,cat,ph:p.ph||0,qr:!!p.qr}, L=S.disp[p.d].items;
+  const p=cur().p, n=val('si_n').trim(), cat=val('si_c'), qty=parseInt(val('si_q'),10)||0, comp=val('si_k').trim(), min=skuCfg().foto>0?1:0;
+  if(!cat||!n||qty<=0||!comp||Math.min(p.ph||0,1)<min){ $('#sierr').innerHTML=`<div class="err">${!cat?'Pilih kategori.':!n?'Isi nama produk.':qty<=0?'Isi jumlah produk lebih dari 0.':!comp?'Isi produk kompetitor.':'Ambil foto yang memuat produk sistem dan kompetitor.'}</div>`; return; }
+  const it={name:n,cat,qty,comp,ph:Math.min(p.ph||0,1),qr:!!p.qr}, L=S.disp[p.d].items;
   if(p.i!=null) L[p.i]=it; else L.push(it);
   S.dispDone=false; back(); toast(n+' tersimpan di '+S.disp[p.d].name);
 }
