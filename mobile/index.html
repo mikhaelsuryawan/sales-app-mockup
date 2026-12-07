@@ -1027,7 +1027,7 @@ const MENUS = {
   rea:[['Quiz','quiz',"go('quiz')"],['Survey','survey',"go('survey')"]],
   arco:[['Assign leads','users',"go('assign')"],['Semua leads','file',"go('leads-all')"],['Tim saya','user',"tab('tim')"],['Riwayat absen','calendar',"go('absensi')"],['Notifikasi','bell',"go('notif')"]],
   spv:[['Task pending','alert',"go('task-pending')"],['Support task','check',"go('support-task')"],['Tim saya','user',"tab('tim')"],['Data overdue','alert',"go('overdue')"],['Quiz','quiz',"go('quiz')"],['Survey','survey',"go('survey')"]],
-  spvM:[['Task pending','alert',"go('task-pending')"],['Tim saya','user',"tab('tim')"],['Data overdue','alert',"go('overdue')"],['Quiz','quiz',"go('quiz')"],['Survey','survey',"go('survey')"]]
+  spvM:[['Task pending','alert',"go('task-pending')"],['Support task','check',"go('support-task')"],['Tim saya','user',"tab('tim')"],['Data overdue','alert',"go('overdue')"],['Quiz','quiz',"go('quiz')"],['Survey','survey',"go('survey')"]]
 };
 MENUS.spvF=MENUS.spv;
 /* Super Admin: semua menu mobile dari semua role, tanpa duplikat nama. */
@@ -3252,9 +3252,7 @@ const stkBoleh=(x,aksi)=>aksi==='ubah'?x.st==='Belum dikerjakan':(x.st==='Belum 
 const stkTone=st=>st==='Disetujui'?'green':st==='Ditolak'?'red':st==='Menunggu approval'?'amber':'';
 SCR['support-task'] = () => { const L=stkList();
   return {note:'<span class="tagx">Usulan</span><b>Support task Team Leader.</b> Team Leader menambah, mengubah, menghapus, dan meng-assign support task ke anggota tim. Ubah dan hapus hanya selagi belum dikerjakan; assign ulang boleh untuk task yang ditolak. Hasil pengerjaan diputuskan di Approval support task.',
-  html:`${appbar('Support task')}<main class="content">
-    <button class="btn sec" onclick="act(()=>go('support-task-form'))">${I('plus',20)} Tambah support task</button>
-    <div style="height:12px"></div>
+  html:`${appbar('Support task',{right:`<button class="ib" onclick="act(()=>go('support-task-form'))" aria-label="Tambah support task">${I('plus',24,2)}</button>`})}<main class="content">
     ${L.length?`<div class="list">${L.map(x=>{ const u=x.asg?USERS[x.asg]:null;
       return `<div class="li" style="align-items:flex-start;flex-wrap:wrap"><div class="ico-tile ${x.st==='Disetujui'?'green':'amber'}">${I('check',20)}</div><div class="grow"><div class="t">${esc(x.name)}</div><div class="s">${esc(x.client)}</div>${x.note?`<div class="s" style="margin-top:2px">${esc(x.note)}</div>`:''}
         <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap">${u?chip(x.st,stkTone(x.st)):chip('Belum di-assign','amber')}${x.foto?chip('Wajib foto',''):''}</div>${u?`<div class="s" style="margin-top:6px">Dikerjakan ${esc(u.name)}</div>`:''}
