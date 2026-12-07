@@ -4238,10 +4238,15 @@ SCR['spg-sku-item'] = p => {
   html:`${appbar(edit?'Ubah produk':p.qr?'Hasil scan QR':'Tambah produk')}<main class="content">
     <p class="small muted" style="margin:0 2px 12px">${esc(d.name)}</p>
     ${p.qr?`<div class="banner blue" style="margin-bottom:14px">${I('barcode',18)}<span>Nama produk terisi otomatis dari scan QR${p.sku?' ('+esc(p.sku)+')':''}.${min?' Isi jumlah, produk kompetitor, dan ambil satu foto.':''}</span></div>`:''}
-    <label class="field"><span>Kategori *</span><select class="input" id="si_c" onchange="cur().p.cat=this.value;cur().p.name=val('si_n')"><option value="">Pilih kategori</option>${katOpts().map(([cv,cl])=>`<option value="${esc(cv)}" ${p.cat===cv?'selected':''}>${esc(cl)}</option>`).join('')}</select></label>
+    <div class="sec-title" style="margin-top:0">Produk</div>
+    <div class="card">    <label class="field"><span>Kategori *</span><select class="input" id="si_c" onchange="cur().p.cat=this.value;cur().p.name=val('si_n')"><option value="">Pilih kategori</option>${katOpts().map(([cv,cl])=>`<option value="${esc(cv)}" ${p.cat===cv?'selected':''}>${esc(cl)}</option>`).join('')}</select></label>
     <label class="field"><span>Nama produk *</span><input class="input" id="si_n" value="${esc(p.name||'')}" placeholder="Merek dan tipe produk"></label>
-    <label class="field"><span>Jumlah produk (sistem) *</span><input class="input" id="si_q" type="number" inputmode="numeric" min="1" value="${p.qty||''}" placeholder="Jumlah unit di display"></label>
-    <label class="field"><span>Produk kompetitor *</span><input class="input" id="si_k" maxlength="80" value="${esc(p.comp||'')}" placeholder="Merek dan tipe produk kompetitor"></label>
+    <label class="field" style="margin-bottom:0"><span>Jumlah produk (sistem) *</span><input class="input" id="si_q" type="number" inputmode="numeric" min="1" value="${p.qty||''}" placeholder="Jumlah unit di display"></label>
+    </div>
+    <div class="sec-title">Produk kompetitor</div>
+    <div class="card">    <label class="field" style="margin-bottom:0"><span>Nama produk kompetitor *</span><input class="input" id="si_k" maxlength="80" value="${esc(p.comp||'')}" placeholder="Merek dan tipe produk kompetitor"></label>
+    </div>
+    <div class="sec-title">Foto</div>
     <div class="field"><span>Foto produk sistem dan kompetitor${min?' *':' (opsional)'}</span><div class="thumbs">${ph?`<div class="thumb">${I('image',22)}</div>`:`<button class="thumb add" onclick="setP({name:val('si_n'),cat:val('si_c'),qty:+val('si_q')||0,comp:encodeURIComponent(val('si_k')),ph:1});toast('Foto produk tersimpan','camera')" aria-label="Ambil foto produk sistem dan kompetitor">${I('camera',22)}</button>`}</div>${min?`<div class="hint">${ph<min?'Foto belum diambil.':'Foto siap.'}</div>`:''}</div>
     <div id="sierr"></div>
   </main><footer class="actions">${edit?`<button class="btn danger" style="width:auto" onclick="skuItemDelSheet()" aria-label="Hapus produk">${I('trash',18)}</button>`:''}<button class="btn" onclick="skuItemSave()">Simpan produk</button></footer>`};
