@@ -2731,7 +2731,7 @@ function tokoPutus(id,ok,alasan){ bagiTarik(); const t=S.newToko.find(a=>a.id===
   aprSelesai(ok?esc(t.name)+' diterima dan sudah aktif':'Usulan '+esc(t.name)+' ditolak',ok); }
 const tokoTolak=id=>rejectSheet('Tolak usulan toko ini?','Sales menerima alasan ini di daftar usulan tokonya.',al=>tokoPutus(id,false,al));
 
-/* Aktivitas Saya milik Team Leader: pintu tunggal semua menu approval. Team Leader Multi Finance hanya menyetujui kunjungan. */
+/* Aktivitas Saya milik Team Leader: pintu tunggal semua menu approval. Team Leader Multi Finance menyetujui kunjungan dan support task. */
 const TL_APPR=[
   ['approve-loading','Approve Loading Barang','box',()=>S.loads.filter(x=>x.status==='Menunggu approval').length],
   ['approve-unloading','Approve Unloading Barang','retur',()=>S.unloads.filter(x=>x.status==='Menunggu approval').length],
@@ -2740,7 +2740,7 @@ const TL_APPR=[
   ['approval-posm','Approval Campaign & POSM','image',()=>posmApprRows().filter(x=>x.status==='Menunggu approval').length],
   ['approval-toko','Approval usulan toko','pin',()=>tokoUsulan().filter(x=>x.status==='Menunggu approval').length]
 ];
-const tlAppr=()=>TL_APPR.filter(m=>U().menu!=='spvM'||m[0]==='approval-kunjungan');
+const tlAppr=()=>TL_APPR.filter(m=>U().menu!=='spvM'||['approval-kunjungan','approval-support'].includes(m[0]));
 const tlPending=()=>tlAppr().reduce((n,m)=>n+m[3](),0);
 /* Assign dan leads. Team Leader Multi Finance tidak punya canvasser. */
 const tlRow=(scr,label,ic,sub,perlu,aksi=`go('${scr}')`)=>`<button class="li" onclick="${aksi}"><div class="ico-tile ${perlu?'amber':''}">${I(ic,20)}</div><div class="grow"><div class="t">${label}</div><div class="s">${sub}</div></div>${I('right',20)}</button>`;
