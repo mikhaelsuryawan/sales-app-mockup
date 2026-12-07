@@ -2479,8 +2479,9 @@ const leadSrc = l => `<span class="chip ${l.self?'tan':'blue'}" style="font-size
 /* Data HO (dari dashboard) bernuansa biru, Data Saya (input di aplikasi) bernuansa tan. */
 const leadTint = l => l.self?'background:rgba(239,164,119,.16)':'background:rgba(52,102,255,.07)';
 const leadMine = () => S.leads.filter(l=>l.owner===S.user);
-function leadsList(f='Semua',src='Semua'){ const mine=leadMine(), bySrc=mine.filter(l=>src==='Semua'||(src==='Data HO'?!l.self:!!l.self)), list=bySrc.filter(l=>f==='Semua'||l.status===f);
-  return `<div class="segtabs">${[['Semua','Semua data',mine.length],['Data HO','Data HO',mine.filter(l=>!l.self).length],['Data Saya','Data Saya',mine.filter(l=>l.self).length]].map(([k,t,n])=>`<button class="${src===k?'on':''}" onclick="setP({src:'${k}'})">${t} ${n}</button>`).join('')}</div>
+function leadsList(f='Semua',src='Data HO'){ const mine=leadMine(), bySrc=mine.filter(l=>src==='Data HO'?!l.self:!!l.self), list=bySrc.filter(l=>f==='Semua'||l.status===f);
+  /* Tab sumber data: Data HO (dari dashboard) dan Data Saya (input di aplikasi). */
+  return `<div class="segtabs" role="tablist">${[['Data HO',mine.filter(l=>!l.self).length],['Data Saya',mine.filter(l=>l.self).length]].map(([k,n])=>`<button role="tab" aria-selected="${src===k}" class="${src===k?'on':''}" onclick="setP({src:'${k}'})">${k} ${n}</button>`).join('')}</div>
     <div class="segtabs">${['Semua','Baru','Prospect','Deal','Booked','Belum Tertarik'].map(x=>`<button class="${f===x?'on':''}" onclick="setP({f:'${x}'})">${x} ${x==='Semua'?bySrc.length:bySrc.filter(l=>l.status===x).length}</button>`).join('')}</div>
     <div class="list">${list.length?list.map(l=>leadRow(l)).join(''):`<div class="empty">Tidak ada leads dengan status ini.</div>`}</div>`; }
 const leadBaruBtn = () => `<button class="ib" onclick="act(()=>go('lead-baru'))" aria-label="${isMf()?'Buat Sales Listing':'Buat leads'}">${I('plus',24,2)}</button>`;
