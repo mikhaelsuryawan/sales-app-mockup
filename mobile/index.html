@@ -738,7 +738,9 @@ function freshState0(){
       {id:'L-2510-022',docOk:true,jaminan:'Sertifikat Rumah (SHM)',fu:'28 Okt',name:'Rudi Hartanto',prod:'Kredit Modal Kerja',amount:15000000,tenor:18,phone:'0857-2290-1134',job:'Bengkel motor',addr:'Jl. Pangeran Antasari No. 7',status:'Prospect',owner:'rea.nina',date:'25 Okt 2026',log:[{t:'Prospect',s:'25 Okt · Minta waktu diskusi dengan istri, follow up 28 Okt'}]},
       {id:'L-2410-017',docOk:true,self:true,fu:'hari ini',name:'Lina Kusuma',prod:'Kredit Multiguna',amount:8000000,tenor:12,phone:'0821-6634-0981',job:'Guru honorer',addr:'Gandaria Selatan',status:'Prospect',owner:'rea.nina',date:'24 Okt 2026',log:[{t:'Prospect',s:'24 Okt · Melengkapi slip gaji'}]},
       {id:'L-2310-011',docOk:true,jaminan:'BPKB Mobil',name:'Hendra Saputra',prod:'Kredit Modal Kerja',amount:10000000,tenor:12,phone:'0812-9903-4471',job:'Warung makan',addr:'Cipete Utara',status:'Deal',goal:5000000,owner:'rea.nina',date:'23 Okt 2026',log:[{t:'Deal',s:'23 Okt · Disetujui Rp5.000.000 · Terkirim ke SIM'}]},
-      {id:'L-2210-008',name:'Wawan Gunadi',prod:'Kredit Multiguna',amount:30000000,tenor:36,phone:'0896-1102-7745',job:'Ojek online',addr:'Lebak Bulus',status:'Belum Tertarik',sub:'Rejected',owner:'rea.nina',date:'22 Okt 2026',log:[{t:'Belum Tertarik · Rejected',s:'22 Okt · Penghasilan tidak memenuhi syarat'}]},
+      {id:'L-2210-008',name:'Wawan Gunadi',prod:'Kredit Multiguna',amount:30000000,tenor:36,phone:'0896-1102-7745',job:'Ojek online',addr:'Lebak Bulus',status:'Tidak tertarik',owner:'rea.nina',date:'22 Okt 2026',log:[{t:'Tidak tertarik',s:'22 Okt · Penghasilan tidak memenuhi syarat'}]},
+      /* Contoh status Booked: Deal yang data aktual, dokumen, dan Order ID-nya sudah di-Submit (poin 59 dan 69). */
+      {id:'L-2010-004',docOk:true,jaminan:'BPKB Mobil',name:'Bambang Irawan',prod:'Kredit Multiguna',amount:12000000,tenor:12,phone:'0812-9903-5512',job:'Toko bangunan',addr:'Pondok Pinang',status:'Booked',goal:12000000,orderId:'ORD-2610-0042',act:{prod:'Kredit Multiguna',jaminan:'BPKB Mobil',amount:12000000,tenor:12,phone:'0812-9903-5512',addr:'Pondok Pinang'},owner:'rea.nina',date:'20 Okt 2026',log:[{t:'Booked',s:'24 Okt · Data aktual Rp12.000.000 · Order ID ORD-2610-0042'},{t:'Deal',s:'20 Okt · Disetujui Rp12.000.000 · Terkirim ke SIM'}]},
       {id:'L-2610-033',name:'Maria Situmorang',prod:'Kredit Modal Kerja',amount:20000000,tenor:24,phone:'0811-2045-8890',job:'Toko kelontong',addr:'Kebayoran Lama',status:'Baru',owner:null,date:'26 Okt 2026',log:[]},
       {id:'L-2610-034',name:'Bayu Ramadhan',prod:'Kredit Multiguna',amount:12000000,tenor:12,phone:'0858-7731-2210',job:'Karyawan pabrik',addr:'Pesanggrahan',status:'Baru',owner:null,date:'26 Okt 2026',log:[]},
       {id:'L-2610-035',name:'Nurul Hidayah',prod:'Kredit Modal Kerja',amount:7500000,tenor:12,phone:'0822-4410-6623',job:'Penjahit',addr:'Pasar Minggu',status:'Baru',owner:null,date:'26 Okt 2026',log:[]},
@@ -1261,7 +1263,7 @@ function spvDash(){
   <div class="sec-title">Leads pinjaman <a onclick="go('leads-all')">Semua leads</a></div>
   <div class="card">
     <div class="row between"><div><div class="small muted">Total pengajuan Oktober</div><div class="big-num num">${L.length+38}</div></div><div style="text-align:right"><div class="small muted">Sudah dihubungi</div><b class="num">${L.filter(l=>l.status!=='Baru').length+27}</b></div></div>
-    <div class="stat3" style="margin-top:12px"><div><small>Deal</small><b style="color:var(--green)">${c('Deal')+8}</b></div><div><small>Prospect</small><b style="color:var(--blue-600)">${c('Prospect')+12}</b></div><div><small>Belum Tertarik</small><b style="color:var(--red)">${c('Belum Tertarik')+7}</b></div></div>
+    <div class="stat3" style="margin-top:12px"><div><small>Deal</small><b style="color:var(--green)">${c('Deal')+8}</b></div><div><small>Prospect</small><b style="color:var(--blue-600)">${c('Prospect')+12}</b></div><div><small>Tidak tertarik</small><b style="color:var(--red)">${c('Tidak tertarik')+7}</b></div></div>
     <div class="kv" style="margin-top:8px"><span>Total goal (nominal disetujui)</span><span class="num">${rpShort(goal+181e6)}</span></div>
     ${unassigned?`<div class="banner blue" style="margin-top:8px">${I('users',18)}<span><b>${unassigned} leads baru</b> dari upload backend belum di-assign. <a class="link" onclick="go('assign')">Assign sekarang</a></span></div>`:''}
   </div>
@@ -2458,7 +2460,9 @@ function fuSheet(id){
 }
 
 /* ---------- Leads (Sales Automation) ---------- */
-const LTONE={Baru:'blue',Prospect:'amber',Deal:'green',Booked:'green','Belum Tertarik':'red'};
+/* Poin 58: Tidak tertarik bukan penolakan, jadi tan (neutral), bukan red.
+   Booked ikut green seperti Deal: keduanya hasil yang berhasil (poin 59). */
+const LTONE={Baru:'blue',Prospect:'amber',Deal:'green',Booked:'green','Tidak tertarik':'tan'};
 /* Booked: Deal yang data aktual dan dokumennya sudah di-Submit. Dihitung sebagai Deal di ringkasan. */
 const leadIsDeal = l => l.status==='Deal'||l.status==='Booked';
 /* Laporan memakai nominal aktual; data Prospect (l.amount) tetap tersimpan. */
@@ -2482,7 +2486,7 @@ const leadMine = () => S.leads.filter(l=>l.owner===S.user);
 function leadsList(f='Semua',src='Data HO'){ const mine=leadMine(), bySrc=mine.filter(l=>src==='Data HO'?!l.self:!!l.self), list=bySrc.filter(l=>f==='Semua'||l.status===f);
   /* Tab sumber data: Data HO (dari dashboard) dan Data Saya (input di aplikasi). */
   return `<div class="segtabs" role="tablist" style="display:grid;grid-template-columns:1fr 1fr;gap:0;padding:4px;border-radius:999px;background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.9)">${[['Data HO',mine.filter(l=>!l.self).length],['Data Saya',mine.filter(l=>l.self).length]].map(([k,n])=>`<button role="tab" aria-selected="${src===k}" class="${src===k?'on':''}" style="width:100%;padding:10px 0;border:0;${src===k?'':'background:transparent;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none'}" onclick="setP({src:'${k}'})">${k} ${n}</button>`).join('')}</div>
-    <div class="segtabs">${['Semua','Baru','Prospect','Deal','Booked','Belum Tertarik'].map(x=>`<button class="${f===x?'on':''}" onclick="setP({f:'${x}'})">${x} ${x==='Semua'?bySrc.length:bySrc.filter(l=>l.status===x).length}</button>`).join('')}</div>
+    <div class="segtabs">${['Semua','Baru','Prospect','Deal','Booked','Tidak tertarik'].map(x=>`<button class="${f===x?'on':''}" onclick="setP({f:'${x}'})">${x} ${x==='Semua'?bySrc.length:bySrc.filter(l=>l.status===x).length}</button>`).join('')}</div>
     <div class="list">${list.length?list.map(l=>leadRow(l)).join(''):`<div class="empty">Tidak ada leads dengan status ini.</div>`}</div>`; }
 const leadBaruBtn = () => `<button class="ib" onclick="act(()=>go('lead-baru'))" aria-label="${isMf()?'Buat Sales Listing':'Buat leads'}">${I('plus',24,2)}</button>`;
 SCR.leads = p => {
@@ -2507,13 +2511,13 @@ SCR['leads-all'] = p => {
   const f=p.f||'Semua', list=S.leads.filter(l=>leadCab(l)===S.cabang).filter(l=>f==='Semua'||(f==='Belum di-assign'?!l.owner:l.status===f));
   return {note:'Team Leader melihat leads di cabang tempat ia bekerja. Saat pindah cabang, ia menerima leads cabang baru (MOM 12.5). Pindah cabang ada di menu Akun.',
   html:`${appbar('Semua leads',{right:`<button class="ib" onclick="go('assign')" aria-label="Assign">${I('users',22)}</button>`})}<main class="content">
-    <div class="segtabs">${['Semua','Belum di-assign','Baru','Prospect','Deal','Booked','Belum Tertarik'].map(x=>`<button class="${f===x?'on':''}" onclick="setP({f:'${x}'})">${x}</button>`).join('')}</div>
+    <div class="segtabs">${['Semua','Belum di-assign','Baru','Prospect','Deal','Booked','Tidak tertarik'].map(x=>`<button class="${f===x?'on':''}" onclick="setP({f:'${x}'})">${x}</button>`).join('')}</div>
     <div class="list">${list.map(l=>leadRow(l,true)).join('')}</div>
   </main>`};
 };
 SCR['lead-detail'] = p => {
   const l=S.leads.find(x=>x.id===p.id);
-  return {note:'Detail leads. Hubungi nasabah lewat telepon/WhatsApp (di luar sistem), lalu input hasil verifikasi: Deal, Prospect, atau Belum Tertarik. <span class="tagx">Usulan</span>Setelah menelepon, app menanyakan <b>hasil kontak</b>; kalau tidak diangkat, percobaan dicatat dan pengingat telepon ulang dibuat.',
+  return {note:'Detail leads. Hubungi nasabah lewat telepon/WhatsApp (di luar sistem), lalu input hasil verifikasi: Deal, Prospect, atau Tidak tertarik. <span class="tagx">Usulan</span>Setelah menelepon, app menanyakan <b>hasil kontak</b>; kalau tidak diangkat, percobaan dicatat dan pengingat telepon ulang dibuat.',
   html:`${appbar(l.id)}<main class="content">
     <div class="card"><div class="row"><div class="av blue" style="width:48px;height:48px;font-size:16px">${l.name.split(' ').map(s=>s[0]).join('').slice(0,2)}</div><div class="grow"><div style="font-weight:800;font-size:17px">${l.name}</div><div class="small muted">${l.job}</div></div>${chip(leadLabel(l),LTONE[l.status])}</div>
       <div class="row" style="gap:8px;margin-top:14px"><a class="btn sec sm grow" href="tel:${l.phone}" onclick="event.preventDefault();contactLead('${l.id}','phone')">${I('phone',18)} Telepon</a><a class="btn sec sm grow" href="#" onclick="event.preventDefault();contactLead('${l.id}','chat')">${I('chat',18)} WhatsApp</a></div></div>
@@ -2522,17 +2526,17 @@ SCR['lead-detail'] = p => {
     ${l.log.length?`<div class="sec-title">Riwayat status</div><div class="card"><div class="timeline">${l.log.map(x=>`<div class="ti"><b>${x.t}</b><small>${x.s}</small></div>`).join('')}</div></div>`:''}
   </main>${!leadClosed(l)?`<footer class="actions"><button class="btn ${isLocked()?'locked':''}" onclick="act(()=>go('lead-hasil',{id:'${l.id}'}))">${isLocked()?I('lock',18):''} Input hasil verifikasi</button></footer>`:(l.status==='Deal'&&l.docOk?`<footer class="actions"><button class="btn ${isLocked()?'locked':''}" id="dealSubmit" ${leadDealReady(l)?'':'disabled'} onclick="act(()=>leadDealSubmit('${l.id}'))">${isLocked()?I('lock',18):''} Submit</button></footer>`:'')}`};
 };
-/* Dua tahap. Belum Prospect: pilih Prospect (isi data pengajuan) atau Belum Tertarik. Sudah Prospect: Deal atau Reject. */
+/* Dua tahap. Belum Prospect: pilih Prospect (isi data pengajuan) atau Tidak tertarik. Sudah Prospect: Deal atau Reject. */
 SCR['lead-hasil'] = p => {
   const l=S.leads.find(x=>x.id===p.id), st=p.st, lanjut=l.status==='Prospect';
   if(leadClosed(l)) return {html:`${appbar('Hasil verifikasi')}<main class="content"><div class="empty">Leads ini sudah selesai dan tidak bisa diproses lagi.</div></main>`};
   const opts=lanjut?[['Deal','green','check','Nasabah setuju dan memenuhi kriteria'],['Reject','red','x','Pengajuan ditolak, leads selesai']]
-    :[['Prospect','amber','clock','Nasabah berminat, isi data pengajuan'],['Belum Tertarik','red','x','Nasabah belum tertarik, pilih status turunan']];
-  const isi=st==='Prospect'||(st==='Belum Tertarik'&&p.sub==='Masih prospect');
+    :[['Prospect','amber','clock','Nasabah berminat, isi data pengajuan'],['Tidak tertarik','red','x','Nasabah belum tertarik, pilih status turunan']];
+  const isi=st==='Prospect'||(st==='Tidak tertarik'&&p.sub==='Masih prospect');
   const form=`<label class="field"><span>Nominal pengajuan</span><input class="input num" id="lg" inputmode="numeric" placeholder="Rp" value="${esc(p.g??(l.amount?l.amount.toLocaleString('id-ID'):''))}" oninput="cur().p.g=this.value=this.value.replace(/\\D/g,'')?(+this.value.replace(/\\D/g,'')).toLocaleString('id-ID'):''"></label>
     <label class="field"><span>Tenor (bulan)</span><input class="input num" id="lt" inputmode="numeric" value="${esc(p.ten??l.tenor)}" oninput="cur().p.ten=this.value"></label>
     <div class="field"><span>Foto approval *</span><div class="thumbs">${photoSlot('Bukti approve',p.doc,'setP({doc:1})')}</div></div>`;
-  return {note:'Input status bertahap (URD FR-009–FR-014). Leads baru dipilih <b>Prospect</b> atau <b>Belum Tertarik</b>; data pengajuan dan foto approval diisi saat Prospect, lalu hanya ditampilkan saat Deal. Leads Prospect dilanjutkan ke <b>Deal</b> (dikirim ke sistem SIM) atau <b>Reject</b> (leads selesai).',
+  return {note:'Input status bertahap (URD FR-009–FR-014). Leads baru dipilih <b>Prospect</b> atau <b>Tidak tertarik</b>; data pengajuan dan foto approval diisi saat Prospect, lalu hanya ditampilkan saat Deal. Leads Prospect dilanjutkan ke <b>Deal</b> (dikirim ke sistem SIM) atau <b>Reject</b> (leads selesai).',
   html:`${appbar('Hasil verifikasi')}<main class="content">
     <div class="card" style="padding:12px 16px"><div class="row between"><div><b>${l.name}</b><div class="small muted">${l.prod}</div></div><b class="num">${l.amount?rp(l.amount):'–'}</b></div></div>
     <div class="sec-title">Status</div>
@@ -2542,9 +2546,9 @@ SCR['lead-hasil'] = p => {
     <label class="field"><span>Order ID (opsional)</span><input class="input" id="lo" value="${esc(p.oid||'')}" oninput="cur().p.oid=this.value"></label>`:''}
     ${st==='Prospect'?form:''}
     ${st==='Prospect'?`<label class="field"><span>Jadwal follow up</span><input class="input" type="date" id="lf" value="2026-10-29"></label>`:''}
-    ${st==='Belum Tertarik'?`<div class="field"><span>Status turunan</span><div class="opts">${['Tertarik','Masih prospect','Rejected'].map(x=>`<button class="opt ${p.sub===x?'on':''}" onclick="setP({sub:'${x}'})">${x}</button>`).join('')}</div><div class="hint">${p.sub==='Masih prospect'?'Leads kembali ke status Prospect.':p.sub==='Rejected'?'Leads ditutup.':p.sub==='Tertarik'?'Leads tetap terbuka untuk diproses lagi.':'Pilih salah satu.'}</div></div>`:''}
-    ${st==='Belum Tertarik'&&isi?form:''}
-    ${st==='Reject'||(st==='Belum Tertarik'&&p.sub==='Rejected')?`<label class="field"><span>Alasan</span><select class="input" id="lr2"><option>Penghasilan tidak memenuhi syarat</option><option>Nasabah tidak tertarik</option><option>Tidak bisa dihubungi</option><option>Dokumen tidak lengkap</option></select></label>`:''}
+    ${st==='Tidak tertarik'?`<div class="field"><span>Status turunan</span><div class="opts">${['Tertarik','Masih prospect','Rejected'].map(x=>`<button class="opt ${p.sub===x?'on':''}" onclick="setP({sub:'${x}'})">${x}</button>`).join('')}</div><div class="hint">${p.sub==='Masih prospect'?'Leads kembali ke status Prospect.':p.sub==='Rejected'?'Leads ditutup.':p.sub==='Tertarik'?'Leads tetap terbuka untuk diproses lagi.':'Pilih salah satu.'}</div></div>`:''}
+    ${st==='Tidak tertarik'&&isi?form:''}
+    ${st==='Reject'||(st==='Tidak tertarik'&&p.sub==='Rejected')?`<label class="field"><span>Alasan</span><select class="input" id="lr2"><option>Penghasilan tidak memenuhi syarat</option><option>Nasabah tidak tertarik</option><option>Tidak bisa dihubungi</option><option>Dokumen tidak lengkap</option></select></label>`:''}
     ${st==='Reject'?`<div class="banner red" style="margin-bottom:14px">${I('alert',18)}<span>Setelah di-reject, leads selesai dan tidak bisa dilanjutkan lagi.</span></div>`:''}
     ${st&&st!=='Deal'?`<label class="field"><span>Catatan</span><textarea class="input" id="ln" placeholder="Ringkasan hasil telepon / WA"></textarea></label>`:''}
   </main><footer class="actions"><button class="btn ${st==='Reject'?'red':''}" ${st?'':'disabled'} onclick="saveLead('${l.id}')">${st==='Deal'?'Simpan & kirim ke SIM':st==='Reject'?'Reject leads':'Simpan status'}</button></footer>`};
@@ -2567,7 +2571,7 @@ function saveLead(id){
   const l=S.leads.find(x=>x.id===id), st=cur().p.st, note=val('ln'), ket=note?' · '+note:'';
   if(!l||leadClosed(l)) return;
   /* Data pengajuan diisi saat leads menjadi Prospect; Deal memakai data itu apa adanya. */
-  if(st==='Prospect'||(st==='Belum Tertarik'&&cur().p.sub==='Masih prospect')){
+  if(st==='Prospect'||(st==='Tidak tertarik'&&cur().p.sub==='Masih prospect')){
     const g=parseInt(val('lg').replace(/\D/g,''))||0;
     if(!g){ toast('Isi nominal pengajuan','alert'); return; }
     if(!cur().p.doc){ toast('Lampirkan foto approval','alert'); return; }
@@ -2582,14 +2586,14 @@ function saveLead(id){
     return;
   }
   if(st==='Reject'){
-    l.status='Belum Tertarik'; l.sub='Rejected'; delete l.fu;
+    l.status='Tidak tertarik'; l.sub='Rejected'; delete l.fu;
     l.log.unshift({t:'Reject',s:'26 Okt · '+val('lr2')+ket});
     back(); toast('Leads di-reject dan selesai'); return;
   }
-  if(st==='Belum Tertarik'){
+  if(st==='Tidak tertarik'){
     const sub=cur().p.sub;
     if(!sub){ toast('Pilih status turunan','alert'); return; }
-    if(sub==='Masih prospect'){ l.status='Prospect'; l.note=note; delete l.sub; l.log.unshift({t:'Belum Tertarik · Masih prospect',s:'26 Okt · Kembali ke Prospect'+(note?' · '+note:'')}); }
+    if(sub==='Masih prospect'){ l.status='Prospect'; l.note=note; delete l.sub; l.log.unshift({t:'Tidak tertarik · Masih prospect',s:'26 Okt · Kembali ke Prospect'+(note?' · '+note:'')}); }
     else { l.status=st; l.sub=sub; l.log.unshift({t:leadLabel(l),s:'26 Okt'+(sub==='Rejected'?' · '+val('lr2'):'')+(note?' · '+note:'')}); }
     back(); toast('Status '+(sub==='Masih prospect'?'Prospect':leadLabel(l))+' tersimpan'); return;
   }
