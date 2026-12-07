@@ -4569,9 +4569,11 @@ function mitraQDel(id){
 function mitraQOff(id){ const L=JSON.parse(JSON.stringify(shRead('mitraQ',MITRAQ_DEFAULT))); L.find(x=>x.id===id).status='Nonaktif'; shSet('mitraQ',L); closeLayer(); render(false); toast('Pertanyaan dinonaktifkan'); }
 
 /* ---------- Laporan SKU display & display share ---------- */
-const SKU_REP=[['26 Okt','Electronic City Kemang','rina','tv50',2,'Rak utama','Baik'],['26 Okt','Electronic City Kemang','rina','tv43',3,'End gondola','Baik'],['26 Okt','Electronic City Kemang','rina','kl2p',1,'Rak utama','Rusak'],['26 Okt','Best Denki Senayan City','sinta','mc85',2,'Rak utama','Baik'],['26 Okt','Best Denki Senayan City','sinta','ac1',0,'Gudang','Kosong'],['25 Okt','Electronic Solution Puri','putri','tv50',4,'Rak utama','Baik'],['25 Okt','Best Denki Alam Sutera','fajar','ap30',2,'End gondola','Rusak']].map(([tgl,toko,u,id,q,place,cond],i)=>({_id:'s'+i,tgl,toko,u,id,q,place,cond}));
+const SKU_REP=[['26 Okt','Electronic City Kemang','rina','tv50',2,'Samsung Crystal 55"',3,2,3],['26 Okt','Electronic City Kemang','rina','tv43',3,'LG Smart TV 43"',2,3,2],['26 Okt','Electronic City Kemang','rina','kl2p',1,'Polytron Kulkas 2 Pintu',2,2,2],['26 Okt','Best Denki Senayan City','sinta','mc85',2,'Samsung Top Load 8 kg',1,2,2],['26 Okt','Best Denki Senayan City','sinta','ac1',3,'LG Dual Inverter 1 PK',4,3,3],['25 Okt','Electronic Solution Puri','putri','tv50',4,'Polytron Cinemax 50"',2,2,2],['25 Okt','Best Denki Alam Sutera','fajar','ap30',2,'Sharp Air Purifier FP-J30',1,2,3]].map(([tgl,toko,u,id,q,komp,kq,fp,fk],i)=>({_id:'s'+i,tgl,toko,u,id,q,komp,kq,fp,fk}));
 function skuPanel(id){ const r=SKU_REP.find(x=>x._id===id), p=PRODUCTS.find(x=>x.id===r.id);
-  openPanel(p.name,`<div class="kv" style="margin-bottom:14px"><div><dt>Toko</dt><dd>${r.toko}</dd></div><div><dt>Promotor</dt><dd>${byU(r.u).name}</dd></div><div><dt>Qty</dt><dd>${r.q}</dd></div><div><dt>Penempatan</dt><dd>${r.place}</dd></div></div>${r.cond==='Rusak'?callout('Task perbaikan otomatis terbuat. Menunggu assign Team Leader.'):''}`,btn('Tutup',{v:'outline',on:'closeLayer()'}),{sub:p.sku+' · '+r.tgl+' · '+r.cond}); }
+  openPanel(p.name,`<div class="kv" style="margin-bottom:14px"><div><dt>Toko</dt><dd>${r.toko}</dd></div><div><dt>Promotor</dt><dd>${byU(r.u).name}</dd></div></div>
+    <div class="xs muted" style="margin:0 0 6px;font-weight:600">Produk</div><div class="kv" style="margin-bottom:14px"><div><dt>Nama produk</dt><dd>${esc(p.name)}</dd></div><div><dt>Jumlah produk</dt><dd>${r.q}</dd></div><div><dt>Foto produk</dt><dd>${r.fp} foto</dd></div></div>
+    <div class="xs muted" style="margin:0 0 6px;font-weight:600">Produk kompetitor</div><div class="kv"><div><dt>Nama produk kompetitor</dt><dd>${esc(r.komp)}</dd></div><div><dt>Jumlah produk</dt><dd>${r.kq}</dd></div><div><dt>Foto produk kompetitor</dt><dd>${r.fk} foto</dd></div></div>`,btn('Tutup',{v:'outline',on:'closeLayer()'}),{sub:p.sku+' · '+r.tgl}); }
 const SHARE_REP=[['Electronic City Kemang','TV','ARUNIKA',[['rina',18,'Check-out'],['sinta',20,'Check-out']]],['Electronic City Kemang','TV','Samsung',[['rina',22,'Check-out'],['sinta',24,'Check-out']]],['Electronic City Kemang','TV','LG',[['rina',15,'Check-out'],['sinta',11,'Draft']]],['Best Denki Senayan City','TV','ARUNIKA',[['sinta',12,'Check-out']]],['Best Denki Senayan City','TV','Polytron',[['sinta',9,'Draft']]]].map(([toko,cat,brand,inp],i)=>{ const ok=inp.filter(x=>x[2]==='Check-out'); return {_id:'m'+i,toko,cat,brand,inp,ok:ok.length,avg:ok.length?ok.reduce((s,x)=>s+x[1],0)/ok.length:null}; });
 function sharePanel(id){ const r=SHARE_REP.find(x=>x._id===id);
   openPanel(r.brand,`<div class="rows">${r.inp.map(([u,q,st])=>`<div class="rowlink" style="cursor:default">${av(byU(u).name)}<span style="flex:1" class="sm fg">${byU(u).name}</span>${tag(st,st==='Draft'?'warning':'success')}<b class="tabular fg">${q}</b></div>`).join('')}</div>`,btn('Tutup',{v:'outline',on:'closeLayer()'}),{sub:r.toko+' · '+r.cat}); }
@@ -5000,7 +5002,7 @@ Object.assign(ENT,{
       {k:'checkin',label:'Wajib check-in sebelum aktivitas',type:'select',opts:['Ya','Tidak'],hint:'Check-in cukup sekali, berlaku untuk semua aktivitas dan transaksi'},
       {k:'akt',label:'Isi menu Aktivitas saya',type:'multi',req:true,opts:AKT_MOD,hint:'Urutan tampil mengikuti urutan di daftar ini'},
       {k:'gated',label:'Menu terpisah yang juga butuh check-in',type:'multi',opts:AKT_MOD,hint:'Tetap jadi menu sendiri di beranda, tapi terkunci sebelum check-in'},
-      {k:'skuFoto',label:'SKU display: minimal foto per produk',type:'number',req:true,validate:v=>v<0||v>10?'Isi 0 sampai 10':''},
+      {k:'skuFoto',label:'SKU display: minimal foto per section',type:'number',req:true,validate:v=>v<0||v>10?'Isi 0 sampai 10':''},
       {k:'skuMetode',label:'SKU display: cara menambah produk',type:'multi',req:true,opts:SKU_METODE},
       {k:'skuMulti',label:'SKU display: boleh lebih dari satu display',type:'select',opts:['Ya','Tidak']},
       {k:'shareDraft',label:'Display share: boleh simpan sementara',type:'select',opts:['Ya','Tidak']},
@@ -5200,7 +5202,7 @@ function hkPanel(u){
   let s=hkSec('Daftar pekerjaan',x.total,k==='leads'?['/leads','Leads pinjaman']:['/kunjungan','Kunjungan'],hkTbl([...hkDc(x,t=>fmtIso(t.date)),['Pekerjaan',t=>esc(t.name)],['Status',t=>spill(HK_ST[t.st][0],HK_ST[t.st][1])]],x.tasks));
   if(k==='spg'){
     s+=hkTrx(x,'Catat penjualan');
-    s+=hkSec('SKU display',x.sku.length,['/sku-display','Laporan SKU display'],hkTbl([...hkDc(x,a=>esc(a.tgl)),['Toko',a=>esc(a.toko)],['Produk',a=>esc(PRODUCTS.find(p=>p.id===a.id).name)],['Qty',a=>a.q,'r'],['Penempatan',a=>esc(a.place)],['Kondisi',a=>tag(a.cond,a.cond==='Baik'?'success':a.cond==='Rusak'?'danger':'warning')]],x.sku));
+    s+=hkSec('SKU display',x.sku.length,['/sku-display','Laporan SKU display'],hkTbl([...hkDc(x,a=>esc(a.tgl)),['Toko',a=>esc(a.toko)],['Produk',a=>esc(PRODUCTS.find(p=>p.id===a.id).name)],['Qty produk',a=>a.q,'r'],['Produk kompetitor',a=>esc(a.komp)],['Qty kompetitor',a=>a.kq,'r']],x.sku));
     s+=hkSec('Display share',x.share.length,['/market-share','Laporan display share'],hkTbl([['Toko',a=>esc(a.toko)],['Kategori',a=>esc(a.cat)],['Brand',a=>esc(a.brand)],['Qty',a=>a.qty,'r'],['Status',a=>spill(a.st==='Draft'?'Draft':'Selesai',a.st==='Draft'?'warning':'success')]],x.share));
   } else if(k==='canvas'){
     s+=hkTrx(x,'Jual dari toko');
@@ -5485,11 +5487,11 @@ const rcSt={label:'Status',render:rcStatus};
 const rcSales={label:'Sales',render:r=>`<span class="fg" style="font-weight:500">${esc(r.sales||'–')}</span><span class="xs muted" style="display:block">${esc([].concat(r.tk)[0]||r.cb||'')}</span>`,prim:true};
 
 function pageSkuDisplay(q){
-  const all=SKU_REP.map(s=>{ const p=PRODUCTS.find(x=>x.id===s.id)||{}; return rcRow({_id:s._id,iso:labIso(s.tgl),tgl:s.tgl,produk:p.name||s.id,br:p.brand||'',kp:p.kp||p.cat||'',q:s.q,tempat:s.place,st:s.cond},{u:s.u,toko:s.toko}); });
-  return {title:'Laporan SKU display',html:rcPage({key:'sku',nama:'SKU display harian',all,q,filters:['cl','cb','tk','u','kp','br','st'],
-    charts:R=>[rcDonut('rsku','Kondisi display',rcSum(R,r=>r.st),{caption:'entri'}),rcBar('Unit dipajang per toko',rcSum(R,r=>r.tk,r=>r.q)),rcBar('Unit dipajang per produk',rcSum(R,r=>r.produk,r=>r.q))],
-    stats:R=>[['Entri',num(R.length),'baris SKU'],['Unit dipajang',num(R.reduce((a,r)=>a+r.q,0)),'total qty'],['Rusak',num(R.filter(r=>r.st==='Rusak').length),'perlu perbaikan'],['Kosong',num(R.filter(r=>r.st==='Kosong').length),'perlu isi ulang']],
-    cols:[{label:'Toko',render:r=>`<span class="fg" style="font-weight:500">${esc(r.tk)}</span><span class="xs muted" style="display:block">${esc(r.tgl)} · ${esc(r.sales)}</span>`,prim:true},rcCol('Produk',r=>r.produk),rcCol('Qty',r=>r.q,{align:'r',hide:true}),rcCol('Penempatan',r=>r.tempat,{hide:true}),{label:'Kondisi',render:rcStatus}],
+  const all=SKU_REP.map(s=>{ const p=PRODUCTS.find(x=>x.id===s.id)||{}; return rcRow({_id:s._id,iso:labIso(s.tgl),tgl:s.tgl,produk:p.name||s.id,br:p.brand||'',kp:p.kp||p.cat||'',q:s.q,komp:s.komp,kq:s.kq},{u:s.u,toko:s.toko}); });
+  return {title:'Laporan SKU display',html:rcPage({key:'sku',nama:'SKU display harian',all,q,filters:['cl','cb','tk','u','kp','br'],
+    charts:R=>[rcDonut('rsku','Porsi unit produk dan kompetitor',[['Produk',R.reduce((a,r)=>a+r.q,0)],['Kompetitor',R.reduce((a,r)=>a+r.kq,0)]],{caption:'unit'}),rcBar('Unit produk per toko',rcSum(R,r=>r.tk,r=>r.q)),rcBar('Unit kompetitor per toko',rcSum(R,r=>r.tk,r=>r.kq))],
+    stats:R=>{ const u=R.reduce((a,r)=>a+r.q,0), k=R.reduce((a,r)=>a+r.kq,0); return [['Entri',num(R.length),'baris SKU'],['Unit produk',num(u),'total qty produk'],['Unit kompetitor',num(k),'total qty kompetitor'],['Porsi produk',(u+k?Math.round(u/(u+k)*100):0)+'%','dari unit dipajang']]; },
+    cols:[{label:'Toko',render:r=>`<span class="fg" style="font-weight:500">${esc(r.tk)}</span><span class="xs muted" style="display:block">${esc(r.tgl)} · ${esc(r.sales)}</span>`,prim:true},rcCol('Produk',r=>r.produk),rcCol('Qty produk',r=>r.q,{align:'r',hide:true}),rcCol('Produk kompetitor',r=>r.komp,{hide:true}),rcCol('Qty kompetitor',r=>r.kq,{align:'r'})],
     rowClick:r=>`skuPanel('${r._id}')`})};
 }
 function pageMarketShare(q){
