@@ -2967,19 +2967,23 @@ function syncLeadBaru(){ try{ shRead('leadBaru',[]).forEach(n=>{ if(D.leads.some
 function leadIsDeal(l){ return l.status==='Deal'||l.status==='Booked'; }
 function leadNilai(l){ return l.act?l.act.amount:(l.goal||0); }
 function syncLeadAktual(){ try{ const m=shRead('leadAktual',{}); D.leads.forEach(l=>{ const a=m[l.id]; if(a&&a.act){ l.status='Booked'; l.act=a.act; l.orderId=a.orderId||''; } }); }catch(e){} }
+function leadAsgSel(cab,val=''){ const l=leadReceivers(cab); return sel([['','Belum di-assign'],...l.map(x=>[x.u,`${x.name} · ${x.job}`])],val,'',{label:'Assign ke',id:'ld_o'}); }
+function leadAsgRefresh(){ const w=document.getElementById('ld_o_w'), c=document.getElementById('ld_c'); if(w&&c) w.innerHTML=leadAsgSel(c.value); }
 function leadForm(){ if(!can('leads.assign')) return noAccess();
-  openModal(`<h2 class="pt">Buat leads<i>.</i></h2><p class="muted sm" style="margin:6px 0 16px">Leads baru belum di-assign. Pilih penerimanya lewat Assign leads.</p>
+  openModal(`<h2 class="pt">Buat leads<i>.</i></h2><p class="muted sm" style="margin:6px 0 16px">Assign ke sales bersifat opsional. Bila dikosongkan, leads baru belum di-assign dan bisa di-assign nanti lewat Assign leads.</p>
   <div class="grid" style="gap:12px"><label class="field"><span>Nama nasabah <b class="req" aria-hidden="true">*</b></span><span class="inp"><input id="ld_n"></span></label>
   <label class="field"><span>Nomor HP <b class="req" aria-hidden="true">*</b></span><span class="inp"><input id="ld_p" inputmode="tel"></span></label>
   <label class="field"><span>Produk</span>${sel(['Kredit Modal Kerja','Kredit Multiguna','Dana Tunai'],'Kredit Modal Kerja','',{label:'Produk',id:'ld_d'})}</label>
   <label class="field"><span>Jaminan</span>${sel([['','Pilih jaminan'],...JAMINAN],'','',{label:'Jaminan',id:'ld_g'})}</label>
-  <label class="field"><span>Cabang</span>${sel(['Fatmawati','Cilandak'],'Fatmawati','',{label:'Cabang',id:'ld_c'})}</label>
+  <label class="field"><span>Cabang</span>${sel(['Fatmawati','Cilandak'],'Fatmawati','',{label:'Cabang',id:'ld_c'}).replace('onchange=""','onchange="leadAsgRefresh()"')}</label>
+  <label class="field"><span>Assign ke <small class="muted">(opsional)</small></span><span id="ld_o_w">${leadAsgSel('Fatmawati')}</span><small class="xs muted">Hanya user REA atau CBD di cabang yang dipilih.</small></label>
   <label class="field"><span>Pekerjaan</span>${sel([['','Pilih pekerjaan'],...live('pekerjaan').filter(x=>x.status==='Aktif').map(x=>x.name)],'','',{label:'Pekerjaan',id:'ld_j'})}</label>
   <label class="field"><span>Alamat</span><span class="inp"><input id="ld_a"></span></label></div>
   <div class="dlg-f">${btn('Batal',{v:'outline',on:'closeLayer()'})}${btn('Simpan leads',{v:'accent',on:'leadSaveNew()'})}</div>`); }
-function leadSaveNew(){ const g=id=>(document.getElementById(id).value||'').replace(/['"<>`\\]/g,'').trim(), name=g('ld_n'), phone=g('ld_p');
+function leadSaveNew(){ const g=id=>(document.getElementById(id).value||'').replace(/['"<>`\\]/g,'').trim(), name=g('ld_n'), phone=g('ld_p'), owner=document.getElementById('ld_o').value||null, who=owner?byU(owner)?.name:'';
   if(!name||!phone){ toast('Periksa isian','Isi nama nasabah dan nomor HP.','danger'); return; }
-  act('leads/create',{perm:'leads.assign',run:()=>{ D.leads.unshift({id:newId('L'),name,phone,prod:g('ld_d'),jaminan:document.getElementById('ld_g').value,cab:g('ld_c'),job:g('ld_j'),addr:g('ld_a'),amount:0,tenor:12,status:'Baru',owner:null,date:'26 Okt',sync:'',src:'Sistem'}); },audit:'Membuat leads '+name,toast:['Leads tersimpan',name]}); }
+  if(owner&&!leadReceivers(g('ld_c')).some(x=>x.u===owner)){ toast('Periksa isian','Penerima harus user REA atau CBD di cabang yang sama.','danger'); return; }
+  act('leads/create',{perm:'leads.assign',run:()=>{ D.leads.unshift({id:newId('L'),name,phone,prod:g('ld_d'),jaminan:document.getElementById('ld_g').value,cab:g('ld_c'),job:g('ld_j'),addr:g('ld_a'),amount:0,tenor:12,status:'Baru',owner,date:'26 Okt',sync:'',src:'Sistem'}); },audit:'Membuat leads '+name+(owner?' dan meng-assign ke '+who:''),toast:owner?['Leads tersimpan dan di-assign',`${name} → ${who}`]:['Leads tersimpan',name]}); }
 function leadPanel(id){ const l=D.leads.find(x=>x.id===id); if(!l) return panelMissing('Leads');
   openPanel(l.name,`${panelHero({eyebrow:l.id+' · '+leadSrc(l),title:esc(l.name),sub:l.prod+' · '+l.cab,badge:spill(l.status,toneOf(l.status)),metrics:[['Pengajuan',rp(l.amount)],['Tenor',l.tenor+' bulan'],['Goal',leadNilai(l)?rp(leadNilai(l)):'Belum']]})}
   <div class="grid g2" style="gap:12px;margin-bottom:12px"><div class="tile"><div class="xs muted">Produk</div><b class="fg">${l.prod}</b></div><div class="tile"><div class="xs muted">Jaminan</div><b class="fg">${esc(l.jaminan||'–')}</b></div><div class="tile"><div class="xs muted">Sumber data</div><b class="fg">${leadSrc(l)==='Mobile'?'Aplikasi mobile':'Sistem'}</b></div><div class="tile"><div class="xs muted">Dana tunai / pengajuan</div><b class="fg tabular">${l.amount?rp(l.amount):'–'}</b></div></div>
