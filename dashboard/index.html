@@ -2086,13 +2086,15 @@ function syncUserBawa(){ try{ const m={}; MD.user.forEach(u=>{ if(JP_ROLES.inclu
 /* Jadwal yang dibuat promotor FMCG dan MD sendiri di mobile masuk ke daftar kunjungan dan ditandai by:'sales'. */
 function syncOwnVisits(){ try{ shRead('fmOwnVisits',[]).forEach(o=>{ if(D.visits.some(v=>v.id===o.id)) return; D.visits.push({id:o.id,u:o.u,place:o.place,plan:o.time,period:'Sekali',days:[],tasks:FM_TASKS_LABEL,cin:'',cout:'',dur:'',photos:0,status:'Belum',by:'sales'}); }); }catch(e){} }
 /* Daftar toko yang ditugaskan per sales ditulis ke data bersama. Mobile memakainya untuk aturan menambah jadwal: lebih dari satu toko boleh, satu toko tidak. */
+/* Flag Check out mandiri per client dibagikan ke mobile (kunci clientCO) untuk menu Kunjungan Tim. */
+function syncClientCO(){ try{ const m=Object.fromEntries(MD.client.map(c=>[c.id,!!c.coMandiri])); if(JSON.stringify(shRead('clientCO',null))!==JSON.stringify(m)) shSet('clientCO',m); }catch(e){} }
 function syncPenugasanToko(){ try{ const m=Object.fromEntries(MD.user.map(u=>[u.id,tokoOfU(u.id).map(t=>t.name)])); if(JSON.stringify(shRead('penugasanToko',{}))!==JSON.stringify(m)) shSet('penugasanToko',m);
     const c=Object.fromEntries(TOKO.filter(t=>!t.del&&coordPair(t.lat,t.lng)).map(t=>[t.name,coordPair(t.lat,t.lng)])); if(JSON.stringify(shRead('tokoCoord',{}))!==JSON.stringify(c)) shSet('tokoCoord',c); }catch(e){} }
 function syncUserOff(){ try{ const m={}; MD.user.forEach(u=>{ if(u.off) m[u.id]=u.off; }); if(JSON.stringify(shRead('userOff',{}))!==JSON.stringify(m)) shSet('userOff',m); }catch(e){} }
 function syncTokoBaru(){ shRead('tokoBaruSales',[]).forEach(n=>{ if(TOKO.some(t=>t.id===n.id)) return; TOKO.push({id:n.id,name:n.name,cat:n.cat,cabang:'Jakarta Selatan',dealer:'–',sales:[n.u],addr:n.addr,...(n.wil||{}),client:'cl1',mapClients:['cl1'],sumber:'Input sales',status:'Takeout',radius:100,lat:-6.2900,lng:106.8000}); const us=MD.user.find(x=>x.id===n.u); if(us&&!(us.toko||[]).includes(n.id)) us.toko=[...(us.toko||[]),n.id]; }); }
 function render(scrollTop=true){
   navRebuild();
-  syncProducts(); refreshDerived(); syncApp(); syncTokoBaru(); syncUserOff(); syncUserBawa(); syncUserTambah(); syncPenugasanToko(); syncOwnVisits(); syncVisitReq(); syncLeadBaru(); syncLeadAktual(); syncTokoUsul();
+  syncProducts(); refreshDerived(); syncApp(); syncTokoBaru(); syncUserOff(); syncUserBawa(); syncUserTambah(); syncPenugasanToko(); syncClientCO(); syncOwnVisits(); syncVisitReq(); syncLeadBaru(); syncLeadAktual(); syncTokoUsul();
   const {path,q}=parse(); const app=$('#app');
   if(path==='/login'){ app.innerHTML=pageLogin(); lastPath=path; return; }
   if(!AUTHED){ ST.from=location.hash.slice(1)||'/'; location.replace('#/login'); return; }
@@ -3120,7 +3122,7 @@ function pageOverdue(q){
 const MODULES=['Absensi','Kunjungan','Approval','Penjualan','Pesanan','Target','Promo','Insentif','Grading','Leads','Overdue','Master data','IAM'];
 const ACTS=['Lihat','Buat','Ubah','Hapus','Approve'];
 /* Menu aplikasi mobile (sama dengan menu Beranda dan tab bawah di mockup mobile). Hak akses mobile cukup aktif atau tidak per menu. */
-const MOBILE_MENUS=['Absen','Aktivitas','Kunjungan','Penjualan','Pesanan','Stok bawaan','SKU display','Display share','Stock opname','Campaign & POSM','Leads','Sales Listing','Monitoring Mitra','Pendaftaran Mitra','Info Mitra','Visit mitra','Canvassing','Assign leads','Assign canvasser','Approval','Task pending','Support task','Tim saya','Data overdue','Target','Quiz','Survey','Ajukan izin','Notifikasi'];
+const MOBILE_MENUS=['Absen','Aktivitas','Kunjungan','Penjualan','Pesanan','Stok bawaan','SKU display','Display share','Stock opname','Campaign & POSM','Leads','Sales Listing','Monitoring Mitra','Pendaftaran Mitra','Info Mitra','Visit mitra','Canvassing','Kunjungan Tim','Assign leads','Assign canvasser','Approval','Task pending','Support task','Tim saya','Data overdue','Target','Quiz','Survey','Ajukan izin','Notifikasi'];
 const MOBILE_OWN={
   spg:['Absen','Aktivitas','Kunjungan','Penjualan','SKU display','Display share','Stock opname','Campaign & POSM','Target','Quiz','Survey','Ajukan izin','Notifikasi'],
   canvas:['Absen','Aktivitas','Kunjungan','Penjualan','Stok bawaan','Target','Quiz','Survey','Ajukan izin','Notifikasi'],
@@ -3130,7 +3132,7 @@ const MOBILE_OWN={
   fmcg:['Absen','Aktivitas','Kunjungan','Quiz','Survey','Ajukan izin','Notifikasi'],
   arco:['Absen','Assign leads','Leads','Tim saya','Ajukan izin','Notifikasi'],
   bantuan:['Absen','Kunjungan','Penjualan','Ajukan izin','Notifikasi'],
-  spv:['Absen','Approval','Assign canvasser','Task pending','Support task','Assign leads','Leads','Tim saya','Data overdue','Kunjungan','Notifikasi']
+  spv:['Absen','Approval','Assign canvasser','Task pending','Support task','Assign leads','Leads','Tim saya','Kunjungan Tim','Data overdue','Kunjungan','Notifikasi']
 };
 const genMPerm=kind=>Object.fromEntries(MOBILE_MENUS.map(m=>[m,(MOBILE_OWN[kind]||[]).includes(m)]));
 const hasWeb=r=>/Web/.test(r.platform||''), hasMobile=r=>/Mobile/.test(r.platform||'');

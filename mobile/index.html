@@ -1053,6 +1053,8 @@ SCR.home = () => {
   if(cfg&&r!=='fmcg'&&!hasAkt()&&!isMobilePromo()) menus=menus.filter(m=>!cfg.akt.includes(m[4])).map(m=>cfg.checkin==='Ya'&&(cfg.gated||[]).includes(m[4])?[m[0],m[1],`spgGate(()=>${m[2]})`,m[3],m[4]]:m);
   // Grid Super Admin memuat menu semua role, jadi menu yang sudah pindah ke Aktivitas Saya disaring.
   if(isTL()) menus=menus.filter(m=>!['Assign canvasser','Assign leads','Semua leads','Tugaskan tim'].includes(m[0]));
+  // Kunjungan Tim hanya untuk Team Leader (SPV 1).
+  if(/\(SPV 1\)/.test(u.roleLabel||'')){ const i=menus.findIndex(m=>m[0]==='Tim saya'); menus=[...menus.slice(0,i+1),['Kunjungan Tim','route',"go('kunj-tim')"],...menus.slice(i+1)]; }
   // MOM 12 Nov 2026: menu webview SIM SIAP untuk semua role
   menus=[...menus,['SIM SIAP','globe',"go('sim-siap')"]];
   let extra='', top='';
@@ -2617,6 +2619,68 @@ SCR['lead-kirim'] = p => {
   ${done?`<footer class="actions"><button class="btn" onclick="back()">Selesai</button></footer>`:''}`};
 };
 
+/* ---------- Kunjungan Tim (Team Leader SPV 1): pantau kunjungan bawahan dan check out atas nama sales ----------
+   Check out oleh Team Leader hanya bila client tidak memakai Check out mandiri (diatur di dashboard, kunci clientCO). Alasan wajib. */
+const TM_CLIENT={'Arunika Elektronik':'cl1','BPR Mitra Usaha':'cl2','PT Nusantara Home Appliances':'cl4'};
+const TM_DEFAULT=[
+  {id:'tv1',u:'spg.rina',place:'Electronic City Kemang',plan:'08:00',cin:'08:03',cout:'',photos:1,tasks:'Cek SKU display, Penjualan',status:'Berjalan'},
+  {id:'tv2',u:'spg.rina',place:'Best Denki Senayan City',plan:'14:00',cin:'',cout:'',photos:0,tasks:'Survey toko, Display share',status:'Belum'},
+  {id:'tv3',u:'sales.budi',place:'Toko Sinar Jaya Elektronik',plan:'09:00',cin:'09:02',cout:'09:31',photos:2,tasks:'Penjualan, Ambil retur',status:'Selesai'},
+  {id:'tv4',u:'sales.budi',place:'Toko Makmur Abadi',plan:'10:30',cin:'10:36',cout:'',photos:1,tasks:'Penjualan',status:'Berjalan',left:true},
+  {id:'tv5',u:'sales.budi',place:'Toko Berkah Elektronik',plan:'13:00',cin:'',cout:'',photos:0,tasks:'Penjualan, Cek display',status:'Belum'},
+  {id:'tv6',u:'sales.dimas',place:'Toko Mega Elektronik',plan:'10:00',cin:'10:04',cout:'10:30',photos:2,tasks:'Ambil pesanan',status:'Selesai'},
+  {id:'tv7',u:'sales.kevin',place:'Toko Jaya Abadi Kembangan',plan:'09:30',cin:'09:41',cout:'10:20',photos:2,tasks:'Penjualan',status:'Selesai'},
+  {id:'tv8',u:'sales.kevin',place:'Toko Puri Indah Elektronik',plan:'11:00',cin:'11:05',cout:'',photos:1,tasks:'Penjualan, Cek display',status:'Berjalan'}];
+const tmList = () => shRead('tmVisits',TM_DEFAULT);
+const tmUsers = () => [...new Set(tmList().map(v=>v.u))].filter(u=>USERS[u]);
+const tmVis = u => tmList().filter(v=>v.u===u).sort((a,b)=>a.plan.localeCompare(b.plan));
+const tmCan = v => v.status==='Berjalan'&&!!v.cin&&!v.cout;
+const tmCl = v => v.cl||TM_CLIENT[USERS[v.u].client]||'cl1';
+const tmClName = id => Object.keys(TM_CLIENT).find(k=>TM_CLIENT[k]===id)||id;
+const tmMandiri = v => { const m=shRead('clientCO',{}), c=tmCl(v); return c in m?!!m[c]:c!=='cl1'; };
+function tmStat(u){ const vs=tmVis(u), run=vs.find(tmCan), done=vs.filter(v=>v.status==='Selesai').length;
+  if(run) return {vs,run,done,label:run.left?'Belum check out':'Di toko',tone:run.left?'amber':'blue'};
+  if(done===vs.length) return {vs,run,done,label:'Selesai',tone:'green'};
+  return {vs,run,done,label:'Belum mulai',tone:''}; }
+SCR['kunj-tim'] = () => {
+  const T=tmUsers().map(u=>({u,...tmStat(u)})), nRun=T.filter(x=>x.run).length, nDone=T.reduce((a,x)=>a+x.done,0), nAll=T.reduce((a,x)=>a+x.vs.length,0);
+  return {note:'Kunjungan Tim: Team Leader (SPV 1) memantau kunjungan bawahan dan melihat log aktivitas tiap sales. Check out atas nama sales hanya bisa untuk client tanpa Check out mandiri (checkbox di form Client dashboard), dengan alasan wajib.',
+  html:`${appbar('Kunjungan Tim')}<main class="content">
+    <div class="card"><div class="stat3"><div><small>Anggota</small><b>${T.length}</b></div><div><small>Di toko</small><b style="color:var(--blue)">${nRun}</b></div><div><small>Selesai</small><b>${nDone}<span class="muted small">/${nAll}</span></b></div></div></div>
+    <div class="sec-title">Anggota tim</div>
+    <div class="list">${T.map(x=>{ const u=USERS[x.u], mand=x.run?tmMandiri(x.run):false; return `<button class="li" onclick="go('kunj-tim-detail',{u:'${x.u}'})"><div class="av blue">${u.init}</div><div class="grow"><div class="t">${esc(u.name)}</div><div class="s">${x.run?'Di '+esc(x.run.place)+' · check-in '+x.run.cin:x.done+' dari '+x.vs.length+' kunjungan selesai'}</div>${x.run?`<div class="s" style="margin-top:4px">${mand?chip('Check out mandiri','tan'):chip('Bisa di-check out','blue')}</div>`:''}</div>${chip(x.label,x.tone)}${I('right',18)}</button>`; }).join('')}</div>
+  </main>`};
+};
+function tmLogHTML(v){ const mand=tmMandiri(v), nm=USERS[v.u].name, first=nm.split(' ')[0];
+  const row=(k,t,ok)=>`<div class="kv"><span>${k}</span><span style="max-width:64%;overflow-wrap:anywhere">${ok===false?'<span class="muted">'+t+'</span>':t}</span></div>`;
+  const co=v.cout?`${v.cout} · ${v.coBy?'oleh Team Leader '+esc(v.coBy):'oleh sales'}${v.coAlasan?'<br><span class="small muted">Alasan: '+esc(v.coAlasan)+'</span>':''}`:v.cin?(v.left?'Keluar radius, belum check-out':'Belum check-out'):'–';
+  const aksi=tmCan(v)?(mand?`<div class="banner" style="margin:12px 0 8px"><span>${I('lock',18)}</span><div>${esc(tmClName(tmCl(v)))} memakai <b>Check out mandiri</b>. Sales harus check out sendiri di aplikasinya; Team Leader tidak bisa check out.</div></div><button class="btn sec" disabled>${I('lock',18)} Check out untuk ${esc(first)}</button>`
+    :`<button class="btn" style="margin-top:12px" onclick="tmCheckout('${v.id}')">${I('check',18)} Check out untuk ${esc(first)}</button><p class="hint" style="margin:6px 2px 0">Alasan wajib diisi dan tercatat di log.</p>`):'';
+  return `<div class="card" style="margin-bottom:12px"><div class="row" style="margin-bottom:4px"><div class="grow"><div style="font-weight:800">${esc(v.place)}</div><div class="small muted">${esc(tmClName(tmCl(v)))}</div></div>${chip(v.status==='Selesai'?'Selesai':v.status==='Berjalan'?'Berjalan':'Belum',v.status==='Selesai'?'green':v.status==='Berjalan'?'blue':'')}</div>
+    ${row('Jadwal','Pukul '+v.plan)}${row('Check-in',v.cin?v.cin+' · '+v.photos+' foto':'Belum check-in',!!v.cin)}${row('Tugas',esc(v.tasks))}${row('Check-out',co,!!v.cout||!!v.cin)}${aksi}</div>`; }
+SCR['kunj-tim-detail'] = p => {
+  const u=USERS[p.u], st=tmStat(p.u);
+  return {note:'Log aktivitas kunjungan satu sales. Tombol check out hanya aktif untuk kunjungan yang sedang berjalan di client tanpa Check out mandiri.',
+  html:`${appbar(u.name)}<main class="content">
+    <div class="card"><div class="row"><div class="av blue" style="width:48px;height:48px;font-size:16px">${u.init}</div><div class="grow"><div style="font-weight:800;font-size:17px">${esc(u.name)}</div><div class="small muted">${esc(u.roleLabel)}</div></div>${chip(st.label,st.tone)}</div>
+      <div class="kv" style="margin-top:8px"><span>Kunjungan selesai</span><span class="num">${st.done} dari ${st.vs.length}</span></div></div>
+    <div class="sec-title">Log aktivitas kunjungan</div>${st.vs.map(tmLogHTML).join('')}
+  </main>`};
+};
+const TM_ALASAN=['Sales lupa check out','Aplikasi sales bermasalah','Ponsel sales mati atau tanpa sinyal','Sales sudah meninggalkan toko'];
+function tmCheckout(id){ const v=tmList().find(x=>x.id===id); if(!v||!tmCan(v)) return; if(tmMandiri(v)){ toast('Check out mandiri: sales check out sendiri','alert'); return; }
+  sheet(`<h3 style="font-size:18px;font-weight:800">Check out kunjungan</h3><p class="muted small" style="margin:6px 0 12px">${esc(USERS[v.u].name)} · ${esc(v.place)}. Alasan wajib diisi dan tercatat di log.</p>
+  <div class="opts" style="margin-bottom:10px">${TM_ALASAN.map(a=>`<button class="opt" onclick="tmAlasan(this)">${esc(a)}</button>`).join('')}</div>
+  <label class="field"><span>Alasan check out *</span><textarea class="input" id="tm_r" maxlength="200" placeholder="Pilih alasan di atas atau tulis sendiri"></textarea></label>
+  <div id="tm_e"></div><button class="btn" style="margin-top:12px" onclick="tmCheckoutSave('${id}')">Check out sekarang</button>`); }
+function tmAlasan(b){ document.querySelectorAll('#sheetBody .opt').forEach(x=>x.classList.toggle('on',x===b)); $('#tm_r').value=b.textContent; $('#tm_e').innerHTML=''; }
+function tmCheckoutSave(id){ const r=($('#tm_r').value||'').trim(); if(r.length<5){ $('#tm_e').innerHTML='<div class="err">Alasan wajib diisi, minimal 5 karakter.</div>'; return; }
+  const L=tmList().map(x=>({...x})), v=L.find(x=>x.id===id); if(!v||!tmCan(v)||tmMandiri(v)) return;
+  const m=t=>+t.slice(0,2)*60+ +t.slice(3), a=m(v.cin); let o=m(clock()); if(o<=a) o=a+15; 
+  v.cout=String(Math.floor(o/60)).padStart(2,'0')+':'+String(o%60).padStart(2,'0'); v.status='Selesai'; v.left=false; v.coBy=U().name; v.coAlasan=r;
+  shSet('tmVisits',L); closeSheet(); render(false,true); toast('Kunjungan '+USERS[v.u].name.split(' ')[0]+' di-check out');
+}
+
 /* ---------- Supervisor ---------- */
 SCR.tim = () => ({tab:isTL()?undefined:'tim', note:'Supervisor memantau kehadiran, mode kerja, dan pencapaian tiap anggota tim hari ini.',
   html:`${appbar('Tim saya',{backBtn:isTL()})}<main class="content">
@@ -3725,14 +3789,10 @@ SCR['act-detail'] = p => {
 const aktCount = j => { const A=actNow(); return actLog().filter(x=>x.jenis===j&&x.bln===mfBln()&&A.some(a=>a.id===x.aid)).length; };
 SCR['akt-mitra'] = p => {
   const j=p.jenis, A=actNow(), L=actLog().filter(x=>x.jenis===j&&x.bln===mfBln()&&A.some(a=>a.id===x.aid));
-  return {note:j+': pilih pendaftaran mitra, lalu isi form. Pertanyaan di form diatur admin di dashboard (menu Form aktivitas mitra). Bisa dicatat berulang selama bulan berjalan.'+mfMonthNote(),
+  return {note:j+': ringkasan dan log bulan ini. Tombol Tambah Aktivitas membuka form; pendaftaran mitra dipilih lewat dropdown di form. Pertanyaan form diatur admin di dashboard (menu Form aktivitas mitra). Bisa dicatat berulang selama bulan berjalan.'+mfMonthNote(),
   html:`${appbar(j)}<main class="content">
     ${mfActivity(L,[j],'Belum ada '+j+' bulan ini.')}
-    <div class="sec-title">Pilih pendaftaran mitra</div>
-    <p class="small muted" style="margin:0 2px 12px">${MF_BLN[mfBln()].label} · ketuk untuk mencatat ${j}</p>
-    ${A.length?`<div class="list">${A.map(a=>{ const n=L.filter(x=>x.aid===a.id).length; return `<button class="li" onclick="act(()=>go('act-form',{id:'${a.id}',jenis:'${j}'}))"><div class="ico-tile">${I(ACT_JENIS[j],20)}</div><div class="grow"><div class="t">${esc(a.nama)}</div><div class="s">${esc(a.prod)} · ${esc(a.hp)}</div></div>${n?chip(n+'x '+j,'green'):chip('Belum','amber')}${I('right',18)}</button>`; }).join('')}</div>`
-      :`<div class="empty"><div class="ico-tile">${I('users',24)}</div>Belum ada pendaftaran mitra bulan ini. Tambah dulu di Pendaftaran Mitra.</div><button class="btn sec" style="margin-top:12px" onclick="go('mf-activity')">Buka Pendaftaran Mitra</button>`}
-  </main>`};
+  </main><footer class="actions"><button class="btn" onclick="act(()=>go('act-form',{jenis:'${j}'}))">${I('plus',18,2.2)} Tambah Aktivitas</button></footer>`};
 };
 /* Pertanyaan form dibaca dari konfigurasi dashboard (kunci aktForm). Data bawaan harus sama dengan dashboard. */
 const AKT_DEFAULT={
@@ -3762,16 +3822,16 @@ function aqField(q,p){ const k='a_'+q.id, v=p[k], req=q.req!==false, lab=esc(q.q
     case 'foto': return `<div class="field"><span>${lab}${req?' *':''}</span><div class="thumbs">${photoSlot(v?'Foto dari kamera':'Ambil foto',v,`aqShot('${q.id}')`)}</div><span class="hint">Hanya dari kamera, tidak bisa dari galeri</span></div>`;
     default: return mfIn(k,lab,p,{req}); } }
 SCR['act-form'] = p => {
-  const j=p.jenis, a=actList().find(x=>x.id===p.id), Q=aktQs(j);
-  if(!a) return {html:`${appbar(j)}<main class="content"><div class="empty">Pendaftaran mitra tidak ditemukan.</div></main>`};
+  const j=p.jenis, A=actNow(), Q=aktQs(j);
   const dt={'Info Mitra':'Tanggal','Visit':'Tanggal visit','Canvassing':'Tanggal event'}[j];
   return {note:j+'. Pertanyaan dibaca dari konfigurasi dashboard (menu Form aktivitas mitra), jadi bisa berbeda dari data bawaan. Foto hanya dari kamera HP.',
   html:`${appbar(j)}<main class="content">
-    <div class="card" style="padding:12px 16px;margin-bottom:14px"><b>${esc(a.nama)}</b><div class="small muted">${esc(a.prod)} · ${esc(a.hp)}</div></div>
+    <label class="field"><span>Nama mitra *</span><select class="input" id="f_pm" onchange="cur().p.id=this.value"><option value="">Pilih pendaftaran mitra</option>${A.map(a=>`<option value="${a.id}" ${p.id===a.id?'selected':''}>${esc(a.nama)} · ${esc(a.hp)}</option>`).join('')}</select>${A.length?'':'<span class="hint">Belum ada pendaftaran mitra bulan ini. Tambah dulu di Pendaftaran Mitra.</span>'}</label>
     ${mfDate(dt)}${Q.map(q=>aqField(q,p)).join('')}<div id="mferr"></div></main><footer class="actions"><button class="btn" onclick="actSave()">Submit</button></footer>`};
 };
 function actSave(){
   const p=cur().p, j=p.jenis, Q=aktQs(j);
+  if(!actNow().some(a=>a.id===p.id)) return mfErr('Pilih pendaftaran mitra.');
   if(Q.some(q=>q.req!==false&&!aqHas(p['a_'+q.id]))) return mfErr('Lengkapi isian bertanda *.');
   const ans=Q.map(q=>({qid:q.id,q:q.q,type:q.type,a:aqVal(q,p['a_'+q.id])})).filter(x=>x.a);
   const ket=ans.filter(x=>x.type!=='foto'&&x.type!=='essay').slice(0,2).map(x=>x.a).join(' · ');
