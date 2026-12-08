@@ -2694,13 +2694,12 @@ SCR.tim = () => ({tab:isTL()?undefined:'tim', note:'Supervisor memantau kehadira
   </main>`});
 SCR['tim-detail'] = p => {
   const t=TEAM.find(x=>x.u===p.u), u=USERS[p.u];
-  return {note:'Detail anggota tim: absen hari ini, lokasi terakhir (GPS), dan aktivitas. <span class="tagx">Usulan</span>Untuk anggota yang belum absen, supervisor bisa kirim pengingat sekali tap.',
+  return {note:'Detail anggota tim: absen hari ini, lokasi terakhir (GPS), dan aktivitas.',
   html:`${appbar(u.name)}<main class="content">
     <div class="card"><div class="row"><div class="av blue" style="width:48px;height:48px">${u.init}</div><div class="grow"><b style="font-size:16px">${u.name}</b><div class="small muted">${u.roleLabel} · ${u.nip}</div></div>${chip(t.status,t.tone)}</div>
     <div class="kv" style="margin-top:8px"><span>Absen masuk</span><span class="num">${t.time} ${t.mode!=='–'?'· '+t.mode:''}</span></div><div class="kv"><span>Penempatan</span><span>${u.place}</span></div><div class="kv"><span>Penjualan hari ini</span><span class="num">${t.sales}</span></div></div>
     <div class="sec-title">Lokasi terakhir</div>
     <div class="card" style="padding:0;overflow:hidden"><div class="map" style="height:170px">${mapSvg('WFO',true,true)}</div><div style="padding:12px 16px" class="small muted">Diperbarui 12:58 · Jl. Kemang Raya No. 10</div></div>
-    ${t.status==='Belum absen'?`<button class="btn" style="margin-top:14px" onclick="toast('Pengingat absen dikirim ke ${u.name.split(' ')[0]}','bell')">${I('bell',18)} Kirim pengingat absen</button>`:''}
   </main>`};
 };
 /* Foto simulasi ber-watermark untuk detail approval, sama di mobile dan dashboard. jenis: doc, toko, atau rak. */
