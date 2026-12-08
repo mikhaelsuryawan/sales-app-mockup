@@ -965,6 +965,37 @@ textarea.ta[aria-invalid=true]{border-color:var(--danger)}
   .toasts{left:16px;right:16px;bottom:96px;align-items:stretch}
   .login{grid-template-columns:1fr} .login-art{display:none}
 }
+/* Kunjungan Tim */
+.tmgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.tmc{background:var(--card);border-radius:var(--r-card);box-shadow:var(--shadow-card);padding:18px;display:flex;flex-direction:column;gap:14px;cursor:pointer;transition:transform .18s,box-shadow .18s;outline:none;min-width:0}
+.tmc:hover{transform:translateY(-2px)}
+.tmc:focus-visible{box-shadow:0 0 0 2px var(--accent)}
+.tmc-h{display:flex;gap:12px;align-items:center}
+.tmc-n{flex:1;min-width:0;display:flex;flex-direction:column}
+.tmc-n b,.tmc-n span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tmc-p{display:flex;flex-direction:column;gap:6px}
+.tmc-now{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:14px;background:var(--raised);font-size:13px}
+.tmc-now>svg{flex:none;margin-top:2px;color:var(--accent-text)}
+.tmc-now.none>svg{color:var(--muted)}
+.tmc-f{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;min-height:32px}
+.tmc-go{color:var(--muted);display:inline-flex;transition:transform .18s,color .18s}
+.tmc:hover .tmc-go{transform:translateX(3px);color:var(--accent-text)}
+.tmsec{font-weight:600;color:var(--fg);font-size:14px;margin:0 0 10px}
+.tmv{margin-bottom:12px}
+.tmv-h{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-bottom:12px}
+/* Form aktivitas mitra */
+.aqgrid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:1100px){.aqgrid{grid-template-columns:minmax(0,1fr)}}
+.aqrow{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.aqrow:last-child{border-bottom:0}
+.aqrow .no{width:26px;height:26px;border-radius:50%;background:var(--raised);display:grid;place-items:center;font-size:12px;font-weight:600;flex:none}
+.aqphone{background:var(--raised);border-radius:28px;padding:18px;max-width:360px;position:sticky;top:16px}
+.aqphone h4{margin:0 0 12px;font-size:15px;font-weight:700;color:var(--fg)}
+.aqf{margin-bottom:12px}
+.aqf>span{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}
+.aqc{min-height:36px;border-radius:12px;background:var(--card);border:1px solid var(--line);display:flex;align-items:center;gap:6px;padding:6px 10px;font-size:12px;color:var(--muted);flex-wrap:wrap}
+.aqc.tall{min-height:64px;align-items:flex-start}
+.aqc i{font-style:normal;padding:3px 10px;border-radius:99px;border:1px solid var(--line-strong);color:var(--fg)}
 </style>
 </head>
 <body>
@@ -1852,10 +1883,10 @@ const SEC_ICON={'Ringkasan':'dash','Laporan':'chart','Operasional lapangan':'fin
 const NAV_DEFAULT=[
   ['Ringkasan',[['/','Overview','dash']]],
   ['Laporan',[['/penjualan','Laporan penjualan','chart'],['/sku-display','Laporan SKU display','grid'],['/market-share','Laporan display share','chart'],['/aktivitas','Aktivitas lapangan','route'],['/kepatuhan-kunjungan','Kepatuhan kunjungan','checks'],['/laporan-quiz','Laporan quiz','bulb'],['/laporan-survey','Laporan survey','checks'],['/laporan-operasional','Data operasional','file'],['/laporan-program','Leads & program','users']]],
-  ['Operasional lapangan',[['/absensi','Absensi','finger'],['/kunjungan','Kunjungan','route'],['/approval','Approval','checks','approval'],['/submission','Submission by role','file'],['/support-task','Support task','checks']]],
+  ['Operasional lapangan',[['/absensi','Absensi','finger'],['/kunjungan','Kunjungan','route'],['/approval','Approval','checks','approval'],['/submission','Submission by role','file'],['/support-task','Support task','checks'],['/kunjungan-tim','Kunjungan Tim','users']]],
   ['Penjualan',[['/data-penjualan','Data penjualan','file'],['/pemesanan','Pemesanan','checks'],['/sell-in','Sell-in dealer','wallet'],['/canvassing','Canvassing','pkg']]],
   ['Kinerja & insentif',[['/target','Target & sell-in','target'],['/insentif','Insentif','wallet'],['/grading','Grading','award']]],
-  ['Leads pinjaman',[['/leads','Sales Listing','users','leads'],['/overdue','Overdue','alert','overdue'],['/mitra','Monitoring Mitra','users'],['/activity','Pendaftaran Mitra','route']]],
+  ['Leads pinjaman',[['/leads','Sales Listing','users','leads'],['/overdue','Overdue','alert','overdue'],['/mitra','Monitoring Mitra','users'],['/activity','Pendaftaran Mitra','route'],['/form-aktivitas-mitra','Form aktivitas mitra','checks']]],
   ['Program & konten',[['/promo','Promo','tag'],['/event','Event','tag'],['/posm','Campaign, POSM & planogram','grid'],['/quiz','Quiz','bulb'],['/survey','Survey','checks']]],
   ['Usulan SFA',[['/penagihan','Penagihan & piutang','wallet'],['/klaim-biaya','Klaim biaya','file'],['/pengumuman','Pengumuman','bell'],['/sinkron','Status sinkron','refresh']]],
   ['Client management',[['/client','Client','building'],['/region','Region','pin'],['/cabang-client','Cabang client','pin'],['/mapping-outlet','Mapping outlet','store'],['/penugasan','Penugasan & jadwal','cal']]],
@@ -1869,7 +1900,7 @@ const NAV_DEFAULT=[
 const NAV=[];
 /* Sesi demo dan izin. Penjaga di UI hanya kenyamanan: backend yang memutuskan izin sebenarnya. Role Supervisor berlabel Usulan. */
 const ACCOUNTS=[{id:'dewi',user:'dewi.kartika',name:'Dewi Kartika',role:'Admin SIM',key:'admin',roleId:'r1',email:'dewi.k@sim.co.id'},{id:'rudi',user:'rudi.hartono',name:'Rudi Hartono',role:'Supervisor',key:'spv',roleId:'r2',tl:'sari',email:'rudi.h@sim.co.id'},{id:'super',user:'super.admin',name:'Super Admin',role:'Super Admin',key:'super',roleId:'r90',email:'super.admin@sim.co.id'}];
-const PERMS={admin:['*'],super:['*'],spv:['approval.decide','leads.assign','visit.create','info.create','order.create','sales.input']};
+const PERMS={admin:['*'],super:['*'],spv:['visit.checkout','approval.decide','leads.assign','visit.create','info.create','order.create','sales.input']};
 const SESSION_KEY='salesapp.dashboard.session';
 let ME=ACCOUNTS[0], AUTHED=false;
 const can=perm=>{ const p=PERMS[ME.key]||[]; return p.includes('*')||p.includes(perm); };
@@ -1996,7 +2027,7 @@ function drawMore(){
 function moreGo(p,label){ const r=[{to:p,label},...recentNav().filter(x=>x.to!==p)].slice(0,4); store.set('salesapp.dashboard.recent',JSON.stringify(r)); closeLayer(); }
 
 /* Kepala halaman: satu kalimat tujuan layar. Papan langsung menampilkan waktu pembaruan. */
-const PAGE_DESC={'/laporan-quiz':'Ringkasan peserta dan nilai quiz.','/laporan-survey':'Ringkasan peserta dan jawaban survey.','/laporan-operasional':'Laporan approval, support task, penjualan, pesanan, sell-in, canvassing, target, dan grading.','/laporan-program':'Laporan leads, mitra, activity, promo, event, dan Campaign &amp; POSM.','/penjualan':'Pantau penjualan per klien, cabang, toko, dan sales, lalu telusuri sampai transaksi.','/absensi':'Lihat kehadiran sales hari ini, jam masuk, mode kerja, dan hasil pencocokan wajah.','/kunjungan':'Pantau kunjungan sales ke toko: jadwal, durasi, dan hasilnya.','/approval':'Putuskan pengajuan dari lapangan per modul. Tab yang tampil mengikuti hak akses role di IAM.','/target':'Atur target per sales, toko, dan bulan, lalu bandingkan dengan pencapaian.','/promo':'Kelola promo yang berjalan dan promo yang menunggu approval.','/insentif':'Hitung insentif sales per bulan dan cocokkan dengan data klien.','/grading':'Lihat skor grading sales dari penjualan, absensi, quiz, SKU, dan display share.','/leads':'Kelola Sales Listing: data dari sistem dan dari aplikasi mobile CBD/REA, assign, tindak lanjut, lalu kirim ke SIM.','/activity':'Pantau calon mitra hasil Rekrut Mitra CBD dan REA beserta Maintenance mitra, Visit, dan Canvassing.','/overdue':'Pantau leads yang melewati batas tindak lanjut.','/company-sim':'Kelola data company SIMGROUP yang menjadi induk klien.','/sektor':'Kelola sektor bisnis yang dipakai klien dan produk.','/client':'Kelola klien SaaS beserta sektor dan statusnya.','/kategori-toko':'Kelola kategori toko untuk pelaporan.','/toko':'Kelola toko yang dikunjungi sales, termasuk usulan toko baru dari lapangan.','/iam':'Atur hak akses tiap role: modul, aksi, dan menu di aplikasi mobile.','/produk':'Kelola produk dan harga, pemetaan produk ke toko, serta produk dari sales.','/penugasan':'Atur penugasan dan jadwal sales per toko.','/pemesanan':'Pantau pesanan dealer dari dibuat sampai lunas.','/sell-in':'Bandingkan sell-in dealer dengan target dan sell-out.','/user-sales':'Kelola sales lapangan yang tersinkron dari SIM.','/user-admin':'Kelola pengguna dashboard dan role-nya.','/parameter':'Atur parameter yang dipakai aplikasi dan perhitungan.','/aktivitas':'Lihat hasil kerja per sales dan log aktivitas toko.','/submission':'Lihat setiap kiriman aktivitas dari aplikasi per role, lalu buka isiannya.','/canvassing':'Pantau canvassing: barang dibawa, terjual, dan limit.','/posm':'Kelola campaign, POSM, dan planogram untuk toko.','/region':'Kelola master region. Cabang client memilih region di menu Cabang client.','/brand':'Kelola brand klien.','/kategori-produk':'Kelola kategori produk berjenjang.','/kompetitor':'Kelola kompetitor yang dipantau.','/cabang-client':'Kelola cabang tiap klien.','/mapping-outlet':'Petakan outlet ke klien dan cabang.','/data-penjualan':'Telusuri semua transaksi penjualan dari aplikasi dan dashboard.','/penagihan':'Pantau piutang dan penagihan menurut umur.','/klaim-biaya':'Putuskan klaim biaya sales berdasarkan bukti dan limit.','/kepatuhan-kunjungan':'Ukur kepatuhan kunjungan sales terhadap jadwal.','/pengumuman':'Kirim pengumuman ke sales menurut role dan klien.','/sinkron':'Cek status sinkron perangkat sales dan data dari SIM.','/satuan':'Kelola satuan produk.','/konversi':'Atur konversi satuan untuk semua produk (General) atau per produk.','/sidebar-menu':'Atur susunan menu sidebar: nama, urutan, level, halaman, dan role yang melihatnya.','/konfigurasi-aktivitas':'Atur aktivitas yang tampil di aplikasi tiap role.','/form-penjualan':'Susun field form catat penjualan di aplikasi.','/pekerjaan':'Kelola pilihan Pekerjaan nasabah untuk form Sales Listing di aplikasi dan dashboard.','/status-produk':'Kelola status produk.','/event':'Kelola event dan jadwalnya.','/mitra':'Kelola mitra, pantau log Visit, Telepon, dan WhatsApp dari CBD dan REA, serta pertanyaan Info Mitra.','/sku-display':'Lihat laporan SKU display per toko.','/market-share':'Lihat laporan display share per toko dan kategori.','/quiz':'Susun dan kelola quiz untuk sales.','/survey':'Susun dan kelola survey untuk sales.','/pengaturan':'Atur preferensi dashboard dan data demo.'};
+const PAGE_DESC={'/form-aktivitas-mitra':'Atur pertanyaan form Info Mitra, Visit, dan Canvassing di aplikasi CBD dan REA.','/kunjungan-tim':'Pantau kunjungan sales di tim kamu dan check out bila perlu.','/laporan-quiz':'Ringkasan peserta dan nilai quiz.','/laporan-survey':'Ringkasan peserta dan jawaban survey.','/laporan-operasional':'Laporan approval, support task, penjualan, pesanan, sell-in, canvassing, target, dan grading.','/laporan-program':'Laporan leads, mitra, activity, promo, event, dan Campaign &amp; POSM.','/penjualan':'Pantau penjualan per klien, cabang, toko, dan sales, lalu telusuri sampai transaksi.','/absensi':'Lihat kehadiran sales hari ini, jam masuk, mode kerja, dan hasil pencocokan wajah.','/kunjungan':'Pantau kunjungan sales ke toko: jadwal, durasi, dan hasilnya.','/approval':'Putuskan pengajuan dari lapangan per modul. Tab yang tampil mengikuti hak akses role di IAM.','/target':'Atur target per sales, toko, dan bulan, lalu bandingkan dengan pencapaian.','/promo':'Kelola promo yang berjalan dan promo yang menunggu approval.','/insentif':'Hitung insentif sales per bulan dan cocokkan dengan data klien.','/grading':'Lihat skor grading sales dari penjualan, absensi, quiz, SKU, dan display share.','/leads':'Kelola Sales Listing: data dari sistem dan dari aplikasi mobile CBD/REA, assign, tindak lanjut, lalu kirim ke SIM.','/activity':'Pantau calon mitra hasil Rekrut Mitra CBD dan REA beserta Maintenance mitra, Visit, dan Canvassing.','/overdue':'Pantau leads yang melewati batas tindak lanjut.','/company-sim':'Kelola data company SIMGROUP yang menjadi induk klien.','/sektor':'Kelola sektor bisnis yang dipakai klien dan produk.','/client':'Kelola klien SaaS beserta sektor dan statusnya.','/kategori-toko':'Kelola kategori toko untuk pelaporan.','/toko':'Kelola toko yang dikunjungi sales, termasuk usulan toko baru dari lapangan.','/iam':'Atur hak akses tiap role: modul, aksi, dan menu di aplikasi mobile.','/produk':'Kelola produk dan harga, pemetaan produk ke toko, serta produk dari sales.','/penugasan':'Atur penugasan dan jadwal sales per toko.','/pemesanan':'Pantau pesanan dealer dari dibuat sampai lunas.','/sell-in':'Bandingkan sell-in dealer dengan target dan sell-out.','/user-sales':'Kelola sales lapangan yang tersinkron dari SIM.','/user-admin':'Kelola pengguna dashboard dan role-nya.','/parameter':'Atur parameter yang dipakai aplikasi dan perhitungan.','/aktivitas':'Lihat hasil kerja per sales dan log aktivitas toko.','/submission':'Lihat setiap kiriman aktivitas dari aplikasi per role, lalu buka isiannya.','/canvassing':'Pantau canvassing: barang dibawa, terjual, dan limit.','/posm':'Kelola campaign, POSM, dan planogram untuk toko.','/region':'Kelola master region. Cabang client memilih region di menu Cabang client.','/brand':'Kelola brand klien.','/kategori-produk':'Kelola kategori produk berjenjang.','/kompetitor':'Kelola kompetitor yang dipantau.','/cabang-client':'Kelola cabang tiap klien.','/mapping-outlet':'Petakan outlet ke klien dan cabang.','/data-penjualan':'Telusuri semua transaksi penjualan dari aplikasi dan dashboard.','/penagihan':'Pantau piutang dan penagihan menurut umur.','/klaim-biaya':'Putuskan klaim biaya sales berdasarkan bukti dan limit.','/kepatuhan-kunjungan':'Ukur kepatuhan kunjungan sales terhadap jadwal.','/pengumuman':'Kirim pengumuman ke sales menurut role dan klien.','/sinkron':'Cek status sinkron perangkat sales dan data dari SIM.','/satuan':'Kelola satuan produk.','/konversi':'Atur konversi satuan untuk semua produk (General) atau per produk.','/sidebar-menu':'Atur susunan menu sidebar: nama, urutan, level, halaman, dan role yang melihatnya.','/konfigurasi-aktivitas':'Atur aktivitas yang tampil di aplikasi tiap role.','/form-penjualan':'Susun field form catat penjualan di aplikasi.','/pekerjaan':'Kelola pilihan Pekerjaan nasabah untuk form Sales Listing di aplikasi dan dashboard.','/status-produk':'Kelola status produk.','/event':'Kelola event dan jadwalnya.','/mitra':'Kelola mitra, pantau log Visit, Telepon, dan WhatsApp dari CBD dan REA, serta pertanyaan Info Mitra.','/sku-display':'Lihat laporan SKU display per toko.','/market-share':'Lihat laporan display share per toko dan kategori.','/quiz':'Susun dan kelola quiz untuk sales.','/survey':'Susun dan kelola survey untuk sales.','/pengaturan':'Atur preferensi dashboard dan data demo.'};
 const LIVE_PAGES=['/absensi','/sinkron','/kunjungan'];
 const timeLabel=()=>{ const d=new Date(nowMs()+7*36e5); return String(d.getUTCHours()).padStart(2,'0')+'.'+String(d.getUTCMinutes()).padStart(2,'0'); };
 const SCOPE_LABEL={q:'pencarian',f:'filter',u:'sales',st:'status',cat:'kategori',cl:'klien',cb:'cabang',tk:'toko',r:'peran'}, SCOPE_SKIP=['tab','per','p','preset','from','to','new'];
@@ -2557,7 +2588,7 @@ function reqApprove(id){ if(!aprCan('visit',1)) return noAccess(); confirmAsk({t
 function reqReject(id){ if(!aprCan('visit',1)) return noAccess(); confirmAsk({title:'Tolak kunjungan ini?',desc:'Sales menerima alasan penolakan di aplikasi.',confirmLabel:'Tolak',destructive:true,needs:'#rqj',on:`reqDecide('${id}','Ditolak',document.getElementById('rqj').value.trim())`,
   body:'<label class="field"><span><label for="rqj">Alasan penolakan</label><b class="req" aria-hidden="true">*</b></span><textarea class="ta short" id="rqj" placeholder="Tulis alasan penolakan" aria-required="true"></textarea></label>'}); }
 function pageKunjungan(q){
-  const tab=q.tab==='approval'&&aprCan('visit')?'approval':'semua', head=`<div class="row" style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:12px">${utabs([['semua','Semua',visList().length],...(aprCan('visit')?[['approval','Menunggu approval',reqPending().length]]:[])],tab,'kjTab')}${btn('Tambah kunjungan',{perm:'visit.create',v:'accent',icon:'plus',on:'visForm()'})}</div>`;
+  const tab=q.tab==='approval'&&aprCan('visit')?'approval':'semua', head=`<div class="row" style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:12px">${utabs([['semua','Semua',visList().length],...(aprCan('visit')?[['approval','Menunggu approval',reqPending().length]]:[])],tab,'kjTab')}<span style="display:flex;gap:8px;flex-wrap:wrap">${can('visit.create')?impBtn('Kunjungan'):''}${btn('Tambah kunjungan',{perm:'visit.create',v:'accent',icon:'plus',on:'visForm()'})}</span></div>`;
   if(tab==='approval') return {title:'Kunjungan',html:head+reqTab(q)};
   const f=q.f||'', fu=q.u||'', fc=q.cat||'', all=visList().map(visLive).filter(v=>(!fu||v.u===fu)&&(!fc||tokoCat(v.place)===fc)), qv=(q.q||'').toLowerCase(), rows=all.filter(v=>!f||v.status===f).filter(v=>!qv||(byU(v.u).name+' '+v.place).toLowerCase().includes(qv)).map(v=>({...v,_id:v.id}));
   const c=k=>all.filter(v=>v.status===k).length;
@@ -2580,7 +2611,7 @@ const visAdaFoto=(v,mode)=>mode==='in'?!!v.cin&&v.photos>=1:!!v.cout&&v.photos>=
 const visShot=(v,mode)=>posmShot(mode==='in'?'#3a7bd5':'#2f9e5b',byU(v.u).name,'26 Okt '+(mode==='in'?v.cin:v.cout)+' · '+v.place);
 function visFoto(id,mode){ const v0=D.visits.find(x=>x.id===id); if(v0) fotoPreview(visShot(visLive(v0),mode),'Foto '+(mode==='in'?'check-in':'check-out')+' · '+v0.place); }
 function visIO(id,v){ return `<div class="vsec vio">${[['in','Check-in','finger',v.cin],['out','Check-out','check',v.cout]].map(([m,l,ic,t])=>{
-  const note=m==='out'&&v.left&&!v.cout?'Sales keluar dari radius toko tanpa check-out. Notifikasi sudah dikirim. Check-out bisa dilakukan saat check-in di toko berikutnya, tanpa harus di radius toko ini.':m==='out'&&v.remote?'Check-out dilakukan dari luar radius toko, saat sales check-in di toko berikutnya.':'';
+  const note=m==='out'&&v.coBy?`Di-check out oleh Team Leader ${esc(v.coBy)}. Alasan: ${esc(v.coAlasan||'–')}.`:m==='out'&&v.left&&!v.cout?'Sales keluar dari radius toko tanpa check-out. Notifikasi sudah dikirim. Check-out bisa dilakukan saat check-in di toko berikutnya, tanpa harus di radius toko ini.':m==='out'&&v.remote?'Check-out dilakukan dari luar radius toko, saat sales check-in di toko berikutnya.':'';
   return `<section aria-label="${l}"><h3>${iconTile(ic,{tone:t?'success':'neutral',size:'sm'})}${l}</h3><div><div class="xs muted" style="margin-bottom:4px">Jam ${l.toLowerCase()}</div><div class="vio-t">${esc(t||'–')}</div></div>
   ${visAdaFoto(v,m)?`<button type="button" class="foto-lg" aria-label="Perbesar foto ${l.toLowerCase()}" onclick="visFoto('${id}','${m}')"><img src="${visShot(v,m)}" alt="Foto ${l.toLowerCase()}"></button>`:`<div class="vio-0">${I('image',22)}<span>${t?'Foto tidak tersedia':'Belum '+l.toLowerCase()}</span></div>`}
   ${note?`<p class="xs" style="color:var(--warning)">${note}</p>`:''}</section>`; }).join('')}</div>`; }
@@ -2600,6 +2631,65 @@ function visPanel(id){ const v0=D.visits.find(x=>x.id===id); if(!v0) return pane
   openPanel(v.place,`${v.tutup?banner({tone:'warning',title:'Toko tutup',body:`Ditandai ${esc(s.name)} pukul ${esc(v.tutup.jam||'–')}, ${esc(v.tutup.tgl||'')}. ${v.tutup.catatan?'Catatan: '+esc(v.tutup.catatan)+'. ':''}Ada ${v.tutup.foto||1} foto ber-watermark dan lokasi GPS. Tidak dihitung terlewat.`,cls:'mb'}):''}${v.status==='Perlu approval'?callout('<b>Unplanned.</b> Menunggu approval Team Leader. Aktivitas di toko ini belum bisa dimulai.')+'<div style="height:14px"></div>':v.by==='sales'&&!v.unplanned?callout('<b>Dibuat sendiri.</b> Jadwal ini dibuat oleh '+esc(s.name)+' ('+esc(s.job)+'), tanpa persetujuan Team Leader.')+'<div style="height:14px"></div>':''}${['Multi Finance','REA / SPG Multi Finance','CBD / Mediator'].includes(s.job)?`<div class="kv" style="margin-bottom:14px"><div><dt>Jadwal</dt><dd>${v.plan}</dd></div><div><dt>Status</dt><dd>${v.status}</dd></div></div>${callout('Multi Finance, REA, dan CBD tidak memakai check-in dan check-out ke nasabah.')}<div style="height:14px"></div>`:visDurasi(v)+visIO(id,v)}
   ${visTugas(v)}`,
   `${v.status==='Belum'?btn('Hapus',{perm:'visit.create',v:'outline',icon:'trash',on:`visDelAsk('${id}')`}):''}<span style="flex:1"></span>${btn('Tutup',{v:'outline',on:'closeLayer()'})}${v.status==='Belum'?btn('Ubah',{perm:'visit.create',v:'accent',on:`visForm('${id}')`}):''}${v.status==='Perlu approval'&&v0.reqId?btn('Lihat pengajuan',{v:'accent',on:`reqPanel('${v0.reqId}')`}):''}`,{sub:s.name+' · '+s.job}); }
+/* ---------- Kunjungan Tim (SPV 1): pantau kunjungan bawahan dan check out atas nama sales ----------
+   Check out oleh Team Leader hanya bila client tidak memakai Check out mandiri (menu Client). Alasan wajib dan tercatat di log. */
+const tmTL=()=>ME.tl||'sari';
+const tmTeam=()=>live('user').filter(u=>u.ap1===tmTL()&&u.status==='Aktif');
+const tmVisits=u=>visList().filter(v=>v.u===u).map(visLive).sort((a,b)=>(visMin(a.plan)??0)-(visMin(b.plan)??0));
+const tmMandiri=v=>visClients(v).some(c=>(MD.client.find(x=>x.id===c)||{}).coMandiri);
+const tmCanCO=v=>v.status==='Berjalan'&&!!v.cin&&!v.cout;
+function tmStat(u){ const vs=tmVisits(u.id), run=vs.find(tmCanCO), done=vs.filter(v=>v.status==='Selesai').length;
+  if(!vs.length) return {vs,run,done,key:'none',label:'Tidak ada jadwal',tone:'neutral'};
+  if(run) return {vs,run,done,key:'run',label:run.left?'Belum check out':'Sedang di toko',tone:run.left?'warning':'info'};
+  if(done===vs.length) return {vs,run,done,key:'done',label:'Selesai',tone:'success'};
+  return {vs,run,done,key:'wait',label:'Belum mulai',tone:'neutral'}; }
+function pageKunjunganTim(q){
+  const team=tmTeam().map(u=>({u,...tmStat(u)})), f=q.f||'', qq=(q.q||'').toLowerCase(), cnt=k=>team.filter(x=>x.key===k).length;
+  const rows=team.filter(x=>!f||x.key===f).filter(x=>!qq||x.u.name.toLowerCase().includes(qq));
+  const nAll=team.reduce((a,x)=>a+x.vs.length,0), nDone=team.reduce((a,x)=>a+x.done,0), nCo=team.filter(x=>x.run&&!tmMandiri(x.run)).length;
+  const kartu=x=>{ const {u,vs,run,done}=x, mand=run?tmMandiri(run):false, pct=vs.length?Math.round(done/vs.length*100):0;
+    return `<div class="tmc" role="button" tabindex="0" onclick="tmOpen('${u.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();tmOpen('${u.id}')}">
+      <div class="tmc-h">${av(u.name)}<span class="tmc-n"><b class="fg">${esc(u.name)}</b><span class="xs muted">${esc(u.jabatan||'')}</span></span>${spill(x.label,x.tone)}</div>
+      <div class="tmc-p"><div class="bar"><i style="width:${pct}%"></i></div><span class="xs muted tabular">${done} dari ${vs.length} kunjungan selesai</span></div>
+      ${run?`<div class="tmc-now">${I('clock',14)}<span><b class="fg">${esc(run.place)}</b><span class="xs muted" style="display:block">Check-in ${esc(run.cin)}${run.left?' · keluar radius tanpa check-out':''}</span></span></div>`:`<div class="tmc-now none">${I('route',14)}<span class="xs muted">${vs.length?(done===vs.length?'Semua kunjungan hari ini selesai.':'Belum ada kunjungan berjalan.'):'Tidak ada jadwal hari ini.'}</span></div>`}
+      <div class="tmc-f">${run?(mand?tag('Check out mandiri','neutral',{icon:'lock'}):tag('Bisa di-check out','accent')):`<span class="xs muted">Lihat log aktivitas</span>`}${run&&!mand?btn('Check out',{perm:'visit.checkout',v:'outline',size:'sm',on:`event.stopPropagation();tmCheckout('${run.id}')`}):`<span class="tmc-go">${I('right',16)}</span>`}</div></div>`; };
+  return {title:'Kunjungan Tim',html:`
+  <div style="margin-bottom:16px">${filterCard({search:searchBox(q.q,{ph:'Cari anggota tim',label:'Cari anggota tim'}),chips:{key:'f',val:f,label:'Status',items:[['','Semua',team.length],['run','Sedang di toko',cnt('run')],['wait','Belum mulai',cnt('wait')],['done','Selesai',cnt('done')],['none','Tanpa jadwal',cnt('none')]]},clear:(f||qq)?"setQ({q:'',f:''})":'',summary:(f||qq)?`Menampilkan <b class="fg">${rows.length}</b> dari ${team.length} anggota tim.`:''})}</div>
+  <div class="stats">${[['Anggota tim',team.length,'bawahan langsung'],['Sedang di toko',cnt('run'),'check-in, belum check-out'],['Kunjungan selesai',nDone+' / '+nAll,'hari ini'],['Bisa di-check out',nCo,'client tanpa check out mandiri']].map(([l,v,sb])=>`<div class="stat"><small>${l}</small><b class="tabular">${v}</b><span class="xs muted">${sb}</span></div>`).join('')}</div>
+  ${rows.length?`<div class="tmgrid">${rows.map(kartu).join('')}</div>`:emptyState({icon:'users',title:'Tidak ada anggota tim yang cocok',desc:'Ubah pencarian atau filter status.'})}
+  <div style="margin-top:12px">${callout('Buka satu anggota untuk melihat log aktivitas kunjungannya. Check out atas nama sales hanya bisa untuk client yang tidak memakai <b>Check out mandiri</b> (diatur di menu Client), dan alasannya wajib diisi.')}</div>`};
+}
+function tmLog(v){ const mand=tmMandiri(v), nm=(MD.user.find(x=>x.id===v.u)||{}).name||v.u, cls=visClients(v).map(cName).join(', ');
+  const steps=[['Terjadwal','Pukul '+(v.plan||'–'),'done'],
+    ['Check-in',v.cin?v.cin+' · '+(v.photos||0)+' foto':v.status==='Toko tutup'?'Toko ditandai tutup':'Belum check-in',v.cin?'done':v.status==='Toko tutup'?'up':'cur'],
+    ['Tugas',esc(v.tasks||'–'),v.status==='Selesai'?'done':v.cin?'cur':'up'],
+    ['Check-out',v.cout?`${v.cout} · ${v.coBy?'oleh Team Leader '+esc(v.coBy):'oleh sales'}${v.dur?' · '+v.dur:''}${v.coBy?'<br>Alasan: '+esc(v.coAlasan||'–'):''}`:v.cin?(v.left?'Sales keluar radius, belum check-out':'Belum check-out'):'–',v.cout?'done':v.cin?'cur':'up']];
+  const aksi=tmCanCO(v)?(mand?`<div style="margin-top:4px">${banner({tone:'info',title:'Check out mandiri',body:`${esc(cls)} mewajibkan sales check out sendiri dari aplikasi. Team Leader tidak bisa check out untuk sales ini.`,icon:'lock'})}<div style="margin-top:10px">${btn('Check out untuk '+esc(nm.split(' ')[0]),{v:'outline',icon:'lock',dis:true})}</div></div>`
+    :`<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:4px">${btn('Check out untuk '+esc(nm.split(' ')[0]),{perm:'visit.checkout',v:'accent',icon:'check',on:`tmCheckout('${v.id}')`})}<span class="xs muted">Alasan wajib diisi dan tercatat di log.</span></div>`):'';
+  return `<div class="tile tmv"><div class="tmv-h"><span style="min-width:0"><b class="fg" style="display:block">${esc(v.place)}</b><span class="xs muted">${esc(cls||'–')}</span></span>${spill(v.status,toneOf(v.status))}</div><div class="steps">${steps.map(([t,sb,k])=>`<div class="step"><span class="sd ${k}">${k==='done'?I('check',14,2.6):''}</span><div><b>${t}</b><small>${sb}</small></div></div>`).join('')}</div>${aksi}</div>`; }
+function tmOpen(uid){ const u=MD.user.find(x=>x.id===uid); if(!u) return; const st=tmStat(u);
+  openPanel(u.name,`${panelHero({eyebrow:'Kunjungan Tim',title:esc(u.name),sub:esc((u.jabatan||'')+' · '+(u.cabang||'')),badge:spill(st.label,st.tone),metrics:[['Kunjungan',st.vs.length],['Selesai',st.done],['Berjalan',st.vs.filter(tmCanCO).length]]})}
+  <div class="tmsec" style="margin-top:16px">Log aktivitas kunjungan</div>${st.vs.length?st.vs.map(tmLog).join(''):'<p class="muted sm">Tidak ada jadwal kunjungan hari ini.</p>'}`,btn('Tutup',{v:'outline',on:'closeLayer()'}),{sub:'Kunjungan Tim'}); }
+const TM_ALASAN=['Sales lupa check out','Aplikasi sales bermasalah','Ponsel sales mati atau tanpa sinyal','Sales sudah meninggalkan toko'];
+function tmCheckout(id){ const v0=D.visits.find(x=>x.id===id); if(!v0) return; const v=visLive(v0);
+  if(!can('visit.checkout')) return noAccess();
+  if(!tmCanCO(v)){ toast('Tidak bisa check out','Kunjungan ini tidak sedang berjalan.','danger'); return; }
+  if(tmMandiri(v)){ toast('Check out mandiri','Client ini mewajibkan sales check out sendiri.','danger'); return; }
+  const nm=(MD.user.find(x=>x.id===v.u)||{}).name||v.u;
+  openModal(`<h2 class="pt">Check out kunjungan<i>.</i></h2><p class="muted sm" style="margin:6px 0 14px">Kamu check out atas nama sales. Alasan wajib diisi dan tercatat di log aktivitas.</p>
+  <div class="tile" style="display:flex;gap:12px;align-items:center;margin-bottom:14px">${av(nm)}<span style="flex:1;min-width:0"><b class="fg sm" style="display:block">${esc(nm)}</b><span class="xs muted">${esc(v.place)} · check-in ${esc(v.cin)}</span></span></div>
+  <div class="field"><span>Alasan check out <b class="req" aria-hidden="true">*</b></span><div class="chips" style="margin:6px 0 8px">${TM_ALASAN.map(a=>`<button type="button" class="fchip" onclick="tmAlasan(this)">${esc(a)}</button>`).join('')}</div><textarea class="ta short" id="tm_r" maxlength="200" placeholder="Pilih alasan di atas atau tulis sendiri" oninput="document.getElementById('tm_e').textContent=''"></textarea><p class="ferr" id="tm_e"></p></div>
+  <div class="dlg-f">${btn('Batal',{v:'outline',on:'closeLayer()'})}${btn('Check out sekarang',{v:'accent',icon:'check',on:`tmCheckoutSave('${id}')`})}</div>`); }
+function tmAlasan(b){ document.querySelectorAll('.fchip[onclick^="tmAlasan"]').forEach(x=>x.classList.toggle('on',x===b)); const t=document.getElementById('tm_r'); t.value=b.textContent; document.getElementById('tm_e').textContent=''; t.focus(); }
+function tmCheckoutSave(id){ const v0=D.visits.find(x=>x.id===id), r=(document.getElementById('tm_r').value||'').trim();
+  if(r.length<5){ document.getElementById('tm_e').textContent='Alasan wajib diisi, minimal 5 karakter.'; toast('Periksa isian','Isi alasan check out.','danger'); return; }
+  const nm=(MD.user.find(x=>x.id===v0.u)||{}).name||v0.u;
+  act('visit/checkout',{perm:'visit.checkout',guard:()=>tmMandiri(visLive(v0))?'Client ini memakai check out mandiri.':'',run:()=>{
+      const d=new Date(nowMs()+7*36e5), i=visMin(v0.cin); let o=d.getUTCHours()*60+d.getUTCMinutes(); if(i!=null&&o<=i) o=i+15;
+      const hm=String(Math.floor(o/60)).padStart(2,'0')+':'+String(o%60).padStart(2,'0');
+      v0.cout=hm; v0.status='Selesai'; v0.left=false; v0.dur=i!=null?visLama(o-i):''; v0.coBy=ME.name; v0.coAlasan=r;
+      if(isFm(v0.u)){ const m=fmStates(), k=v0.u+':'+v0.id; if(m[k]) shSet('fmState',{...m,[k]:{...m[k],cout:hm,status:'Selesai'}}); } },
+    audit:`Check out kunjungan ${nm} di ${v0.place}. Alasan: ${r}`,toast:['Kunjungan di-check out',`${nm} · ${v0.place}`]}); }
 function modalPill(k){ document.querySelectorAll('.modal .pills button').forEach(b=>{ const on=b.getAttribute('onclick').includes(`'${k}'`); b.classList.toggle('on',on); b.setAttribute('aria-selected',on); }); }
 const DAYS7=['Sen','Sel','Rab','Kam','Jum','Sab','Min'];
 const needDays=p=>p==='Mingguan'||p==='2 mingguan';
@@ -2791,6 +2881,25 @@ function tgtSave(kind,m){
   let r=store.find(x=>x.m===m&&x[f]===k&&!x.del);
   if(r) r.amount=v; else store.push({id:newId('tg'),m,[f]:k,amount:v,status:'Aktif'});
   const nm=isU?userName(k):tokoName(k); audit(`${r?'Mengubah':'Menambahkan'} target ${isU?'sales':'toko'} ${nm} ${LD_FULL[m]}`); closeLayer(); render(false); toast('Target disimpan',nm+': '+rp(v)+'. Laporan ikut diperbarui.'); }
+/* Import Excel untuk input penugasan dan jadwal. Mockup: file tidak dibaca, jumlah baris disimulasikan dari ukuran file. */
+const IMP_COLS={'Penugasan toko':['NIP sales','Kode toko','Tanggal mulai','Tanggal selesai'],'Jadwal kunjungan':['NIP sales','Kode toko','Periode','Hari','Jam','Tanggal mulai','Tanggal selesai'],'Journey plan':['NIP sales','Minggu ke','Hari','Urutan','Kode toko'],'Kunjungan':['NIP sales','Kode toko','Tanggal','Jam','Tugas']};
+let IMP=null;
+const impBtn=what=>btn('Import Excel',{v:'outline',size:'sm',icon:'up',on:`importExcel('${what}')`});
+function importExcel(what){ IMP={what,n:0}; const cols=IMP_COLS[what]||[], file=what.toLowerCase().replace(/ /g,'_');
+  openModal(`<h2 class="pt">Import Excel<i>.</i></h2><p class="muted sm" style="margin:6px 0 16px">${esc(what)}. Isi data di template, lalu unggah file Excel.</p>
+  <div class="tile" style="display:flex;gap:12px;align-items:center;margin-bottom:12px"><span style="flex:1;min-width:0"><b class="fg sm" style="display:block">1. Unduh template</b><span class="xs muted">Kolom: ${cols.map(c=>`<b class="fg">${esc(c)}</b>`).join(', ')}</span></span>${btn('Template',{v:'outline',size:'sm',icon:'down',on:`toast('Template diunduh','template_${file}.xlsx')`})}</div>
+  <label id="imp_drop" class="tile" style="display:flex;flex-direction:column;gap:6px;align-items:center;justify-content:center;min-height:110px;border:1.5px dashed var(--line-strong);cursor:pointer;text-align:center;transition:border-color .15s,background .15s" ondragover="event.preventDefault();this.style.borderColor='var(--accent)'" ondragleave="this.style.borderColor=''" ondrop="event.preventDefault();impPick({files:event.dataTransfer.files})"><span style="color:var(--accent-text)">${I('up',22)}</span><b class="fg sm">2. Pilih atau tarik file ke sini</b><span class="xs muted">.xlsx, .xls, atau .csv</span><input type="file" id="imp_f" accept=".xlsx,.xls,.csv" style="position:absolute;opacity:0;width:1px;height:1px" onchange="impPick(this)"></label>
+  <div id="imp_res" aria-live="polite"></div>
+  <div class="dlg-f">${btn('Batal',{v:'outline',on:'closeLayer()'})}${btn('Impor',{v:'accent',dis:true,attrs:'id="imp_ok"',on:'impSave()'})}</div>`); }
+function impPick(inp){ const f=inp.files&&inp.files[0]; if(!f||!IMP) return;
+  if(!/\.(xlsx|xls|csv)$/i.test(f.name)){ toast('Format tidak didukung','Pakai file .xlsx, .xls, atau .csv.','danger'); return; }
+  const n=12+f.size%37, bad=n%5===0?2:n%3===0?1:0, ok=n-bad; IMP.n=ok; IMP.file=f.name;
+  document.getElementById('imp_res').innerHTML=`<div class="tile" style="margin-top:12px"><div style="display:flex;gap:10px;align-items:center;margin-bottom:10px">${iconTile('file',{tone:'success',size:'sm'})}<span style="flex:1;min-width:0"><b class="fg sm" style="display:block;overflow:hidden;text-overflow:ellipsis">${esc(f.name)}</b><span class="xs muted">${Math.max(1,Math.round(f.size/1024))} KB</span></span></div>
+    <div class="grid g2" style="gap:8px;grid-template-columns:repeat(3,1fr)"><div><div class="xs muted">Baris</div><b class="fg tabular">${n}</b></div><div><div class="xs muted">Valid</div><b class="tabular" style="color:var(--success)">${ok}</b></div><div><div class="xs muted">Perlu diperbaiki</div><b class="tabular" style="color:${bad?'var(--danger)':'var(--fg)'}">${bad}</b></div></div>
+    <div class="bar" style="margin-top:10px"><i style="width:${Math.round(ok/n*100)}%"></i></div>${bad?`<p class="xs muted" style="margin-top:8px">${bad} baris tidak valid (kode toko atau NIP tidak ditemukan) dilewati dan tidak disimpan.</p>`:''}</div>`;
+  const b=document.getElementById('imp_ok'); b.disabled=false; b.textContent='Impor '+ok+' baris'; }
+function impSave(){ if(!IMP||!IMP.n) return; const {what,n,file}=IMP;
+  act('import/'+what,{run:()=>{},audit:`Import Excel ${what.toLowerCase()} (${file}, ${n} baris)`,toast:['Import berhasil',`${n} baris ${what.toLowerCase()} tersimpan.`]}); IMP=null; }
 function uploadModal(what){ openModal(`<h2 class="pt">Upload ${what.toLowerCase()}<i>.</i></h2><p class="muted sm" style="margin:6px 0 16px">Gunakan template agar kolom sesuai. Baris yang tidak valid ditandai dan tidak disimpan.</p>
   <button class="tile" style="width:100%;border:1.5px dashed var(--line-strong);display:flex;gap:10px;align-items:center;justify-content:center;height:90px;font-weight:600;color:var(--accent-text)" onclick="this.outerHTML='<div class=&quot;tile&quot; style=&quot;display:flex;gap:10px;align-items:center&quot;><span style=&quot;flex:1&quot;><b class=&quot;fg&quot;>${what.toLowerCase().replace(/ /g,'_')}_okt.xlsx</b><span class=&quot;xs muted&quot; style=&quot;display:block&quot;>24 baris · 22 valid · 2 perlu diperbaiki</span></span></div>';document.getElementById('upok').disabled=false">${I('up',18)} Pilih file</button>
   <div class="dlg-f">${btn('Batal',{v:'outline',on:'closeLayer()'})}${btn('Simpan 22 baris',{v:'accent',dis:true,attrs:'id="upok"',on:`closeLayer();toast('${what} diupload','22 baris tersimpan, 2 baris dilewati.')`})}</div>`); }
@@ -3011,13 +3120,13 @@ function pageOverdue(q){
 const MODULES=['Absensi','Kunjungan','Approval','Penjualan','Pesanan','Target','Promo','Insentif','Grading','Leads','Overdue','Master data','IAM'];
 const ACTS=['Lihat','Buat','Ubah','Hapus','Approve'];
 /* Menu aplikasi mobile (sama dengan menu Beranda dan tab bawah di mockup mobile). Hak akses mobile cukup aktif atau tidak per menu. */
-const MOBILE_MENUS=['Absen','Aktivitas','Kunjungan','Penjualan','Pesanan','Stok bawaan','SKU display','Display share','Stock opname','Campaign & POSM','Leads','Sales Listing','Monitoring Mitra','Activity','Assign leads','Assign canvasser','Approval','Task pending','Support task','Tim saya','Data overdue','Target','Quiz','Survey','Ajukan izin','Notifikasi'];
+const MOBILE_MENUS=['Absen','Aktivitas','Kunjungan','Penjualan','Pesanan','Stok bawaan','SKU display','Display share','Stock opname','Campaign & POSM','Leads','Sales Listing','Monitoring Mitra','Pendaftaran Mitra','Info Mitra','Visit mitra','Canvassing','Assign leads','Assign canvasser','Approval','Task pending','Support task','Tim saya','Data overdue','Target','Quiz','Survey','Ajukan izin','Notifikasi'];
 const MOBILE_OWN={
   spg:['Absen','Aktivitas','Kunjungan','Penjualan','SKU display','Display share','Stock opname','Campaign & POSM','Target','Quiz','Survey','Ajukan izin','Notifikasi'],
   canvas:['Absen','Aktivitas','Kunjungan','Penjualan','Stok bawaan','Target','Quiz','Survey','Ajukan izin','Notifikasi'],
   order:['Absen','Aktivitas','Kunjungan','Pesanan','Target','Quiz','Survey','Ajukan izin','Notifikasi'],
-  leads:['Absen','Sales Listing','Monitoring Mitra','Activity','Target','Quiz','Survey','Ajukan izin','Notifikasi'],
-  cbd:['Absen','Sales Listing','Monitoring Mitra','Activity','Target','Quiz','Survey','Ajukan izin','Notifikasi'],
+  leads:['Absen','Sales Listing','Monitoring Mitra','Pendaftaran Mitra','Info Mitra','Visit mitra','Canvassing','Target','Quiz','Survey','Ajukan izin','Notifikasi'],
+  cbd:['Absen','Sales Listing','Monitoring Mitra','Pendaftaran Mitra','Info Mitra','Visit mitra','Canvassing','Target','Quiz','Survey','Ajukan izin','Notifikasi'],
   fmcg:['Absen','Aktivitas','Kunjungan','Quiz','Survey','Ajukan izin','Notifikasi'],
   arco:['Absen','Assign leads','Leads','Tim saya','Ajukan izin','Notifikasi'],
   bantuan:['Absen','Kunjungan','Penjualan','Ajukan izin','Notifikasi'],
@@ -3220,6 +3329,8 @@ Object.assign(MD,{
 MD.katprod.forEach(k=>{ k.share='Ya'; k.cakupan='Client'; });
 /* Konversi punya dua cakupan: General berlaku untuk semua produk, Produk khusus satu produk dan menimpa General. */
 MD.konversi.forEach(k=>{ k.cakupan='Produk'; });
+/* Check out mandiri: cl1 membolehkan Team Leader check out, cl2 (perbankan) mewajibkan sales check out sendiri. */
+MD.client.forEach(c=>{ if(c.coMandiri===undefined) c.coMandiri=c.id!=='cl1'; });
 MD.sidebar=sbSeed();
 MD.user.push({id:'superadmin',nip:'SIM-00-00001',name:'Super Admin',email:'super.admin@sim.co.id',jabatan:'Super Admin',role:'r90',clients:MD.client.map(c=>c.id),cabang:'Kantor Pusat',toko:[],ap1:'',ap2:'',akses:'Web & Mobile',face:'–',sumber:'Input manual',status:'Aktif'});
 MD.job.push({id:'jb-client',code:'JOB-'+String(MD.job.length+1).padStart(3,'0'),name:'Client',roles:['r22'],src:'Sales app',status:'Aktif'});
@@ -3382,12 +3493,13 @@ const ENT={
       {label:'Client',render:r=>simcoCount(r,'client'),align:'r'},{label:'Sales',render:r=>simcoCount(r,'sales'),align:'r'},{label:'User',render:r=>simcoCount(r,'admin'),align:'r'},{label:'Status',render:r=>stPill(r.status)}],
     inUse:r=>{ const n=live('user').filter(u=>userSimcos(u).includes(r.id)).length, c=live('client').filter(x=>x.simco===r.id).length; return n||c?`Company ini masih punya ${c} client dan ${n} user dan sales. Pindahkan ke company lain dulu, atau nonaktifkan company.`:''; }},
   client:{label:'Client',plural:'Daftar client',prefix:'cl',store:()=>MD.client,filter:(r,q)=>!q.sg||r.simco===q.sg,title:r=>r.name,code:r=>r.code,search:r=>r.name+r.code+r.pic,unique:'code',
-    blank:()=>({simco:'sg1',ind:'Elektronik',api:'Belum terhubung'}),
+    blank:()=>({simco:'sg1',ind:'Elektronik',api:'Belum terhubung',coMandiri:true}),
     afterCreate:rec=>{ MD.user.forEach(u=>{ if(u.allClients) u.clients=[...(u.clients||[]),rec.id]; }); },
     fields:[{k:'code',label:'Kode client',req:true,ph:'contoh: ARUNIKA',hint:'Huruf kapital, dipakai di nomor transaksi'},{k:'name',label:'Nama perusahaan',req:true},{k:'simco',label:'Company',type:'select',req:true,opts:simcoOpts,hint:'Perusahaan di SIM Group yang menaungi client ini'},{k:'ind',label:'Sektor',type:'select',opts:()=>sektorNames(),hint:'Dari master Sektor'},
-      {k:'pic',label:'PIC klien',req:true},{k:'email',label:'Email PIC',type:'email',req:true},{k:'phone',label:'Telepon',type:'tel'},{k:'api',label:'Integrasi API',type:'select',opts:['Terhubung','Belum terhubung'],hint:'Kirim penjualan & tarik produk/harga (BRD 2.18)'}],
+      {k:'pic',label:'PIC klien',req:true},{k:'email',label:'Email PIC',type:'email',req:true},{k:'phone',label:'Telepon',type:'tel'},{k:'api',label:'Integrasi API',type:'select',opts:['Terhubung','Belum terhubung'],hint:'Kirim penjualan & tarik produk/harga (BRD 2.18)'},
+      {k:'coMandiri',label:'Check out mandiri',type:'check',desc:'Sales wajib check out sendiri dari aplikasi',on:'Sales wajib check out sendiri di aplikasi. Team Leader tidak bisa check out kunjungan sales client ini dari menu Kunjungan Tim.',off:'Team Leader boleh check out kunjungan toko sales client ini dari menu Kunjungan Tim. Alasan wajib diisi dan tercatat di log.'}],
     cols:[{label:'Client',render:r=>`<span class="fg" style="font-weight:500">${esc(r.name)}</span><span class="mono muted" style="display:block">${esc(r.code)}</span>`,prim:true},{label:'Company',render:r=>esc(simcoName(r.simco))},{label:'Sektor',k:'ind',hide:true},{label:'Cabang',render:r=>live('cabang').filter(c=>c.client===r.id).length,align:'r',hide:true},
-      {label:'Toko',render:r=>live('toko').filter(t=>tokoClients(t).includes(r.id)).length,align:'r',hide:true},{label:'User',render:r=>live('user').filter(u=>u.clients.includes(r.id)).length,align:'r',hide:true},{label:'API',render:r=>tag(r.api,r.api==='Terhubung'?'success':'warning'),hide:true},{label:'Status',render:r=>stPill(r.status)}],
+      {label:'Toko',render:r=>live('toko').filter(t=>tokoClients(t).includes(r.id)).length,align:'r',hide:true},{label:'User',render:r=>live('user').filter(u=>u.clients.includes(r.id)).length,align:'r',hide:true},{label:'API',render:r=>tag(r.api,r.api==='Terhubung'?'success':'warning'),hide:true},{label:'Check out',render:r=>r.coMandiri?tag('Mandiri','info',{icon:'lock'}):tag('Boleh oleh TL','neutral'),hide:true},{label:'Status',render:r=>stPill(r.status)}],
     inUse:r=>{ const t=live('toko').filter(x=>x.client===r.id).length, u=live('user').filter(x=>x.clients.includes(r.id)).length, cb=live('cabang').filter(x=>x.client===r.id).length; return t||u||cb?`Client ini masih punya ${cb} cabang, ${t} toko, dan ${u} user. Pindahkan atau hapus dulu datanya, atau nonaktifkan client.`:''; }},
   cabang:{label:'Cabang client',lower:'cabang client',plural:'Daftar cabang client',prefix:'cb',store:()=>MD.cabang,title:r=>r.name,search:r=>r.name+r.kota+cName(r.client)+(regOf(r)?.name||''),blank:()=>({client:'cl1'}),
     fields:[{k:'client',label:'Client',type:'select',req:true,opts:()=>clientOpts()},{k:'name',label:'Nama cabang',req:true,validate:(v,vals)=>MD.cabang.some(x=>!x.del&&x.id!==(FORM&&FORM.id)&&x.client===vals.client&&x.name.toLowerCase()===v.toLowerCase())?'Client ini sudah punya cabang dengan nama tersebut':''},{k:'kota',label:'Kota',req:true},{k:'region',label:'Region',type:'select',opts:()=>{ const cur=FORM&&FORM.id?(MD.cabang.find(c=>c.id===FORM.id)||{}).region:''; return [['','Belum di-set'],...live('region').filter(r=>r.status==='Aktif'||r.id===cur).map(r=>[r.id,r.name])]; },hint:'Boleh kosong dulu. Region diatur di Client management > Region'}],
@@ -3600,6 +3712,7 @@ function fieldHTML(fd,r){
   if(t==='ro') h=`<div class="field">${lab}<div class="tile" id="ro_${fd.k}" style="padding:11px 16px;color:var(--fg)">${esc(fd.fmt?fd.fmt(v,r):Array.isArray(v)?(v.map(tokoNm).join(', ')||'–'):(v||'–'))}</div>${hint}</div>`;
   else if(t==='select') h=`<label class="field">${lab}<span class="sel" style="display:flex"><select id="${id}" style="width:100%" ${fd.onchange?`onchange="${fd.onchange}"`:''} ${fd.attrs||''}>${opts().map(([ov,ol])=>`<option value="${esc(ov)}" ${String(ov)===String(v??'')?'selected':''}>${esc(ol)}</option>`).join('')}</select>${I('chev',16)}</span>${hint}${err}</label>`;
   else if(t==='multi'){ const cur=fd.all&&r[fd.allKey]?[fd.all]:(v||[]); h=`<label class="field">${lab}${multiSel(id,opts(),cur,{ph:'Pilih '+esc(fd.label.toLowerCase()),attrs:fd.all?`data-all="${fd.all}"`:''})}${hint}${err}</label>`; }
+  else if(t==='check') h=`<label class="field" style="grid-column:1/-1"><span class="tile" style="display:flex;gap:12px;align-items:flex-start;cursor:pointer"><input type="checkbox" id="${id}" ${v?'checked':''} data-on="${esc(fd.on||'')}" data-off="${esc(fd.off||'')}" onchange="chkHint(this)" style="width:20px;height:20px;margin-top:1px;flex:none;accent-color:var(--accent)"><span style="min-width:0"><b class="fg sm" style="display:block">${fd.label}</b><span class="xs muted" style="display:block">${fd.desc||''}</span><span class="xs" id="${id}_h" style="display:block;margin-top:6px;color:var(--accent-text)">${esc(v?fd.on:fd.off)}</span></span></span></label>`;
   else if(t==='textarea') h=`<label class="field">${lab}<textarea class="ta short" id="${id}" aria-describedby="e_${fd.k}">${esc(v||'')}</textarea>${hint}${err}</label>`;
   else h=`<label class="field">${lab}<span class="inp"><input id="${id}" aria-describedby="e_${fd.k}" type="${t==='number'?'text':t}" ${t==='number'?'inputmode="decimal" data-num="dec"':''} value="${esc(t==='number'&&v!=null&&v!==''?numStr(v,true):(v??''))}" placeholder="${fd.ph||''}" ${fd.oninput?`oninput="${fd.oninput}"`:''}>${fd.end||''}</span>${hint}${err}${fd.after?fd.after(r):''}</label>`;
   return fd.only?`<div data-only="${fd.only}" ${r.type!==fd.only?'style="display:none"':''}>${h}</div>`:h;
@@ -3613,6 +3726,7 @@ function coordMapHTML(la,lo){ const c=coordPair(la,lo);
 const coordSrc=([la,lo],d=.004)=>`https://www.openstreetmap.org/export/embed.html?bbox=${(lo-d).toFixed(5)},${(la-d).toFixed(5)},${(lo+d).toFixed(5)},${(la+d).toFixed(5)}&layer=mapnik&marker=${la},${lo}`;
 let _cmT;
 function coordMapSync(){ clearTimeout(_cmT); _cmT=setTimeout(()=>{ const box=document.getElementById('coordmap'), la=document.getElementById('f_lat'), lo=document.getElementById('f_lng'); if(!box||!la||!lo) return; const c=coordPair(la.value,lo.value), f=box.querySelector('iframe'), ph=box.querySelector('span'); if(c){ const u=coordSrc(c); if(f.getAttribute('src')!==u) f.src=u; f.style.display=''; ph.style.display='none'; } else { f.style.display='none'; ph.style.display='flex'; } },400); }
+function chkHint(el){ const h=document.getElementById(el.id+'_h'); if(h) h.textContent=el.checked?el.dataset.on:el.dataset.off; }
 function copyPw(b){ const v=document.getElementById('f_password')?.value; if(!v){ toast('Password kosong','Klik Generate atau ketik password dulu.','danger'); return; }
   const done=()=>toast('Password disalin','Tempel ke pesan untuk user.'), fb=()=>{ const e=document.getElementById('f_password'); e.select(); try{ document.execCommand('copy'); done(); }catch(_){ toast('Gagal menyalin','Salin manual dari kolom password.','danger'); } };
   navigator.clipboard?.writeText?navigator.clipboard.writeText(v).then(done,fb):fb(); }
@@ -3633,6 +3747,7 @@ function saveForm(mode){
   const {ent,id,prefill}=FORM, E=ENT[ent]; const vals={}, errs={}; const cur0=id?E.store().find(x=>x.id===id):null, base=cur0||{...(E.blank?E.blank():{}),...(prefill||{})};
   E.fields.forEach(fd=>{ if(fd.hideIf&&fd.hideIf(base)) return; if(fd.type==='ro'||(fd.lock&&cur0&&fd.lock(cur0))||(fd.roIf&&fd.roIf(base))) return; const el=document.getElementById('f_'+fd.k); let v;
     if(fd.type==='multi') v=picked('f_'+fd.k);
+    else if(fd.type==='check') v=!!el.checked;
     else if(fd.type==='number'){ const raw=el.value.trim().replace(/\./g,'').replace(',','.'); v=raw===''?'':Number(raw); if(raw!==''&&isNaN(v)) errs[fd.k]=fd.label+' harus berupa angka.'; }
     else v=el.value.trim();
     if(fd.num&&v!=='') v=Number(v);
@@ -3752,8 +3867,7 @@ function pageMapOutlet(q){
   ${card('Outlet per client',`${dataTable('mapo',{rows,rowClick:r=>cl?`mapOutletToggle('${r.id}','${cl.id}')`:`toast('Pilih client dulu','Pilih satu client di filter untuk memetakan atau melepas toko.')`,empty:'Tidak ada toko yang cocok.',cols:[clientCol,
       {label:'Toko',render:r=>`<span class="fg" style="font-weight:500">${esc(r.name)}</span><span class="xs muted" style="display:block">${esc(r.addr)} · ${esc(r.cabang)}</span>`,prim:true},
       {label:'Pemilik data',render:r=>esc(cName(r.client)),hide:true},{label:'Sumber',render:r=>tag(r.sumber||'Dari client',(r.sumber||'Dari client')==='Dari client'?'neutral':'info'),hide:true},
-      ...(cl?[{label:'Client lain',render:r=>{ const o=tokoClients(r).filter(c=>c!==cl.id); return o.length?esc(o.map(cName).join(', ')):'<span class="muted">–</span>'; },hide:true},
-      {label:'Di client ini',render:r=>on(r)?tag('Dipetakan','success'):tag('Belum','neutral')}]:[])]})}`,
+      ...(cl?[{label:'Di client ini',render:r=>on(r)?tag('Dipetakan','success'):tag('Belum','neutral')}]:[])]})}`,
     {acts:btn('Upload mapping',{v:'outline',size:'sm',icon:'up',on:"uploadModal('Mapping outlet')"})})}
   <div style="margin-top:12px">${callout('Satu toko bisa melayani lebih dari satu client. Pilih client di filter untuk melihat toko miliknya, lalu klik baris untuk memetakan atau melepas toko. Penugasan sales hanya bisa ke toko yang dipetakan ke client sales tersebut. Client pemilik data tidak bisa dilepas.')}</div>`};
 }
@@ -4148,7 +4262,8 @@ function pagePenugasan(q){
       {label:'Pola kunjungan',render:r=>esc(penPola(r.j))},{label:'Masa penugasan',render:r=>`<span class="tabular xs">${fmtTgl(r.j.start)} – ${fmtTgl(r.j.end)}</span>`,hide:true},
       {label:'Kunjungan berikutnya',render:r=>nx(r.next)},{label:'Masa',render:r=>spill(r.masa,r.masa==='Berjalan'?'success':r.masa==='Akan datang'?'accent':'neutral'),hide:true}]}))+`</div><div style="margin-top:12px">${callout('<b>MOM 12 Nov.</b> Jadwal kunjungan dibuat otomatis dari penugasan: tiap sales–toko punya tanggal mulai, tanggal selesai, periode, hari, dan jam. Ubah pola di sini atau saat assign di tab Penugasan toko. Hasil check-in dipantau di menu <a href="#/kunjungan" style="color:var(--accent-text);font-weight:600">Kunjungan</a>.')}</div>`; }
   if(tab==='jp') body=jpBody();
-  return {title:'Penugasan & jadwal',html:`<div style="margin-bottom:4px">${utabs([['tempat','Penugasan toko'],['jadwal','Jadwal kunjungan',penJadwalRows().length],['jp','Journey plan']],tab,'penTab')}</div>${body}`};
+  const impWhat={tempat:'Penugasan toko',jadwal:'Jadwal kunjungan',jp:'Journey plan'}[tab];
+  return {title:'Penugasan & jadwal',html:`<div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:4px">${utabs([['tempat','Penugasan toko'],['jadwal','Jadwal kunjungan',penJadwalRows().length],['jp','Journey plan']],tab,'penTab')}${impBtn(impWhat)}</div>${body}`};
 }
 function penSalesModal(u){ cvAssignModal(u); }
 function penTokoModal(id){
@@ -4361,7 +4476,7 @@ const SB_BADGE=[['','Tanpa hitungan'],['approval','Approval menunggu'],['leads',
 /* Satu simpul: {id,parent,label,path,icon,badge,roles,bawaan,sistem,status}. Simpul tanpa path adalah grup; simpul dengan path juga boleh berisi submenu di level berapa pun. Urutan saudara mengikuti urutan array. */
 function sbSeed(){ const out=[];
   NAV_DEFAULT.forEach(([sec,items],si)=>{ const gid='sm_g'+si; out.push({id:gid,parent:'',label:sec,path:'',icon:SEC_ICON[sec]||'grid',badge:'',roles:[],bawaan:true,status:SEC_HIDE.includes(sec)?'Nonaktif':'Aktif'});
-    items.forEach(([pt,l,ic,bd],j)=>out.push({id:'sm_'+si+'_'+j,parent:gid,label:l,path:pt,icon:ic||'grid',badge:bd||'',roles:[],bawaan:true,status:SEC_HIDE.includes(sec)?'Nonaktif':'Aktif'})); });
+    items.forEach(([pt,l,ic,bd],j)=>out.push({id:'sm_'+si+'_'+j,parent:gid,label:l,path:pt,icon:ic||'grid',badge:bd||'',roles:pt==='/kunjungan-tim'?['spv']:[],bawaan:true,status:SEC_HIDE.includes(sec)?'Nonaktif':'Aktif'})); });
   const sis=out.find(n=>n.label==='Sistem');
   out.push({id:'sm_sidebar',parent:sis.id,label:'Sidebar Menu',path:'/sidebar-menu',icon:'sliders',badge:'',roles:['super'],bawaan:true,sistem:true,status:'Aktif'});
   return out; }
@@ -4502,10 +4617,10 @@ const mfStat=(l,v,sub)=>`<div class="stat"><small>${l}</small><b class="tabular"
 
 /* Mitra dari Activity bulan sebelumnya (dibuat lewat Rekrut Mitra di mobile). */
 function mitraFromActCard(){ const L=mfActAll().filter(a=>a.bln<MF_NOW).map(a=>({...a,_id:a.id}));
-  return card('Mitra dari Activity',dataTable('mtact',{rows:L,rowClick:r=>`actPanel('${r.id}')`,empty:'Belum ada Activity dari bulan sebelumnya.',cols:[
+  return card('Mitra dari Pendaftaran Mitra',dataTable('mtact',{rows:L,rowClick:r=>`actPanel('${r.id}')`,empty:'Belum ada Pendaftaran Mitra dari bulan sebelumnya.',cols:[
     {label:'Mitra',render:r=>`<span class="fg" style="font-weight:500">${esc(r.nama)}</span><span class="xs muted" style="display:block">${esc(r.hp)}</span>`,prim:true,sort:r=>r.nama},
-    {label:'Sumber',render:()=>tag('Activity','warning')},{label:'Sales',render:r=>personChip(mfUser(r.u)),sort:r=>mfUser(r.u)},{label:'Direkrut',k:'tgl'},{label:'Alamat',render:r=>esc(r.addr),hide:true}]}),
-    {desc:'Activity dari bulan sebelumnya otomatis pindah ke Monitoring Mitra di aplikasi CBD dan REA. Mitra di tabel atas diinput dari dashboard.'}); }
+    {label:'Sumber',render:()=>tag('Pendaftaran Mitra','warning')},{label:'Sales',render:r=>personChip(mfUser(r.u)),sort:r=>mfUser(r.u)},{label:'Direkrut',k:'tgl'},{label:'Alamat',render:r=>esc(r.addr),hide:true}]}),
+    {desc:'Pendaftaran Mitra dari bulan sebelumnya otomatis pindah ke Monitoring Mitra di aplikasi CBD dan REA. Mitra di tabel atas diinput dari dashboard.'}); }
 
 function mmLogBody(q){ const b=q.bln||MF_NOW, j=q.j||'', all=mmLogAll(), M=all.filter(x=>x.bln===b);
   const rows=M.filter(x=>!j||x.jenis===j).map(x=>({...x,_id:x.id})), bulan=[...new Set([MF_NOW,...all.map(x=>x.bln)])].sort().reverse();
@@ -4532,27 +4647,67 @@ function pageActivity(q){ const b=q.bln||MF_NOW, u=q.u||'', qq=(q.q||'').toLower
   const users=[...new Set(A.map(a=>a.u))];
   return {title:'Pendaftaran Mitra',html:`
   <div style="margin-bottom:16px">${filterCard({selects:`${sel(bulan.map(x=>[x,MF_BLN[x]||x]),b,"setQ({bln:this.value})",{label:'Bulan',cls:'sm'})}${sel([['','Semua sales'],...users.map(x=>[x,mfUser(x)])],u,"setQ({u:this.value})",{label:'Filter sales',cls:'sm'})}`,
-    clear:(u||qq||b!==MF_NOW)?"setQ({u:'',q:'',bln:''})":'',summary:`Menampilkan <b class="fg">${MF_BLN[b]||b}</b>: ${rows.length} activity. ${b<MF_NOW?'Activity bulan ini sudah pindah ke Monitoring Mitra.':'Bulan depan, activity ini pindah ke Monitoring Mitra.'}`})}</div>
+    clear:(u||qq||b!==MF_NOW)?"setQ({u:'',q:'',bln:''})":'',summary:`Menampilkan <b class="fg">${MF_BLN[b]||b}</b>: ${rows.length} pendaftaran. ${b<MF_NOW?'Pendaftaran bulan ini sudah pindah ke Monitoring Mitra.':'Bulan depan, pendaftaran ini pindah ke Monitoring Mitra.'}`})}</div>
   <div class="stats">${mfStat('Calon mitra',rows.length,'Dari Rekrut Mitra')}${mfStat('Info Mitra',c('Info Mitra'),'Kali dicatat')}${mfStat('Visit',c('Visit'),'Kunjungan konsumen')}${mfStat('Canvassing',c('Canvassing'),'Event')}</div>
-  ${card('Daftar activity',dataTable('mfa',{rows,rowClick:r=>`actPanel('${r.id}')`,empty:'Belum ada activity di bulan ini.',emptyDesc:'Calon mitra dari Rekrut Mitra di aplikasi CBD dan REA muncul di sini.',cols:[
+  ${card('Daftar pendaftaran mitra',dataTable('mfa',{rows,rowClick:r=>`actPanel('${r.id}')`,empty:'Belum ada pendaftaran di bulan ini.',emptyDesc:'Calon mitra dari Rekrut Mitra di aplikasi CBD dan REA muncul di sini. Info Mitra, Visit, dan Canvassing dicatat dari halaman Aktivitas saya.',cols:[
     {label:'Calon mitra',render:r=>`<span class="fg" style="font-weight:500">${esc(r.nama)}</span><span class="xs muted" style="display:block">${esc(r.hp)}</span>`,prim:true,sort:r=>r.nama},
     {label:'Sales',render:r=>personChip(mfUser(r.u)),sort:r=>mfUser(r.u)},
     {label:'Produk',render:r=>esc(r.prod),hide:true},{label:'Jaminan',render:r=>esc(r.jaminan),hide:true},
     {label:'Dana tunai',render:r=>rp(r.dana),align:'r',sort:r=>r.dana},
     {label:'Aktivitas',render:r=>r.log.length?`<b class="fg tabular">${r.log.length}</b><span class="xs muted" style="display:block;white-space:nowrap">IM ${r.log.filter(x=>x.jenis==='Info Mitra').length} · V ${r.log.filter(x=>x.jenis==='Visit').length} · C ${r.log.filter(x=>x.jenis==='Canvassing').length}</span>`:'<span class="muted">Belum ada</span>',sort:r=>r.log.length},
-    {label:'Status',render:r=>r.bln<MF_NOW?spill('Di Monitoring Mitra','success'):spill('Activity bulan ini','accent')},
+    {label:'Status',render:r=>r.bln<MF_NOW?spill('Di Monitoring Mitra','success'):spill('Pendaftaran bulan ini','accent')},
     {label:'Dibuat',k:'tgl',hide:true}]}),{acts:btn('Buka Monitoring Mitra',{v:'outline',size:'sm',icon:'users',on:"go('/mitra?tab=log')"})})}`}; }
-function actPanel(id){ const a=mfActAll().find(x=>x.id===id); if(!a) return panelMissing('Activity');
+function actPanel(id){ const a=mfActAll().find(x=>x.id===id); if(!a) return panelMissing('Pendaftaran Mitra');
   const L=actLogAll().filter(x=>x.aid===id), cnt=j=>L.filter(x=>x.jenis===j).length;
-  openPanel(a.nama,`${panelHero({eyebrow:a.tgl,title:esc(a.nama),sub:esc(a.job)+' · '+esc(mfUser(a.u)),badge:a.bln<MF_NOW?spill('Di Monitoring Mitra','success'):spill('Activity','accent'),metrics:[['Info Mitra',cnt('Info Mitra')],['Visit',cnt('Visit')],['Canvassing',cnt('Canvassing')]]})}
+  openPanel(a.nama,`${panelHero({eyebrow:a.tgl,title:esc(a.nama),sub:esc(a.job)+' · '+esc(mfUser(a.u)),badge:a.bln<MF_NOW?spill('Di Monitoring Mitra','success'):spill('Pendaftaran Mitra','accent'),metrics:[['Info Mitra',cnt('Info Mitra')],['Visit',cnt('Visit')],['Canvassing',cnt('Canvassing')]]})}
   <div class="grid g2" style="gap:12px;margin-bottom:12px">${[['No. HP',a.hp],['Produk',a.prod],['Jaminan',a.jaminan],['Dana tunai',rp(a.dana)],['Alamat',a.addr]].map(([k,v])=>`<div class="tile"><div class="xs muted">${k}</div><b class="fg">${esc(v)}</b></div>`).join('')}</div>
-  ${L.length?`<div class="steps">${L.map(x=>`<div class="step"><span class="sd done">${I('check',14,2.6)}</span><div><b>${x.jenis}</b><small>${[x.tgl+', '+x.jam,esc(x.ket||''),x.q?esc(x.q):'',x.otp?'OTP terisi':'',x.foto?'foto '+x.foto.toLowerCase():''].filter(Boolean).join(' · ')}</small></div></div>`).join('')}</div>`:emptyState({icon:'route',title:'Belum ada aktivitas',desc:'Info Mitra, Visit, dan Canvassing dari aplikasi muncul di sini.'})}`,btn('Tutup',{v:'outline',on:'closeLayer()'}),{sub:'Activity'}); }
+  ${L.length?`<div class="steps">${L.map(x=>`<div class="step"><span class="sd done">${I('check',14,2.6)}</span><div><b>${x.jenis}</b><small>${x.ans?[x.tgl+', '+x.jam,...x.ans.map(a=>a.type==='foto'?'foto kamera':esc(a.q)+': '+esc(a.a))].join(' · '):[x.tgl+', '+x.jam,esc(x.ket||''),x.q?esc(x.q):'',x.otp?'OTP terisi':'',x.foto?'foto '+x.foto.toLowerCase():''].filter(Boolean).join(' · ')}</small></div></div>`).join('')}</div>`:emptyState({icon:'route',title:'Belum ada aktivitas',desc:'Info Mitra, Visit, dan Canvassing dari halaman Aktivitas saya di aplikasi muncul di sini.'})}`,btn('Tutup',{v:'outline',on:'closeLayer()'}),{sub:'Pendaftaran Mitra'}); }
 
+/* ---------- Form aktivitas mitra: pertanyaan Info Mitra, Visit, dan Canvassing di aplikasi CBD dan REA ----------
+   Disimpan di data bersama (kunci aktForm). Data bawaan harus sama dengan mockup mobile. */
+const AKT_JENIS=['Info Mitra','Visit','Canvassing'];
+const AKT_DEFAULT={
+  'Info Mitra':[{id:'nm',q:'Nama mitra',type:'singkat',req:true},{id:'lok',q:'Lokasi mitra',type:'singkat',req:true},{id:'cat',q:'Catatan',type:'essay',req:false},{id:'q',q:'List pertanyaan',type:'mq',req:false},{id:'foto',q:'Bukti foto',type:'foto',req:true},{id:'otp',q:'OTP (opsional)',type:'angka',req:false}],
+  'Visit':[{id:'nk',q:'Nama konsumen',type:'singkat',req:true},{id:'al',q:'Alamat',type:'singkat',req:true},{id:'hp',q:'No. HP',type:'tel',req:true},{id:'foto',q:'Bukti foto',type:'foto',req:true}],
+  'Canvassing':[{id:'le',q:'Lokasi event',type:'singkat',req:true},{id:'foto',q:'Bukti foto',type:'foto',req:true}]};
+const aktSaved=()=>shRead('aktForm',null)||{};
+const aktCfg=()=>{ const c=aktSaved(); return Object.fromEntries(AKT_JENIS.map(j=>[j,Array.isArray(c[j])&&c[j].length?c[j]:AKT_DEFAULT[j]])); };
+function aktTab(t){ setQ({tab:t}); }
+function aqPrev(q){ const t=q.type, o=(q.opts||[]).filter(Boolean), lab=esc(q.q)+(q.req!==false?' <b style="color:var(--danger)">*</b>':'');
+  const chips=l=>l.map(x=>`<i>${esc(x)}</i>`).join('');
+  const ctl=t==='essay'?'<div class="aqc tall">Jawaban panjang</div>'
+    :t==='pg'||t==='cb'?`<div class="aqc">${chips(o.length?o:['Opsi 1','Opsi 2'])}</div>`:t==='bs'?`<div class="aqc">${chips(o.length===2?o:['Ya','Tidak'])}</div>`
+    :t==='skala'?`<div class="aqc">${chips(Array.from({length:(q.max??5)-(q.min??1)+1},(_,n)=>String((q.min??1)+n)))}</div>`
+    :t==='dd'||t==='mq'?`<div class="aqc" style="justify-content:space-between">${t==='mq'?'Pilih pertanyaan monitoring':'Pilih jawaban'}${I('chev',14)}</div>`
+    :t==='foto'?`<div class="aqc" style="color:var(--accent-text)">${I('camera',16)} Ambil foto dari kamera</div>`
+    :t==='tgl'?`<div class="aqc">${I('cal',14)} Pilih tanggal</div>`:t==='jam'?`<div class="aqc">${I('clock',14)} Pilih jam</div>`
+    :`<div class="aqc">${t==='tel'?'0812…':t==='angka'?'123456':'Jawaban singkat'}</div>`;
+  return `<div class="aqf"><span>${lab}</span>${ctl}</div>`; }
+function pageAktForm(q){ const j=AKT_JENIS.includes(q.tab)?q.tab:'Info Mitra', cfg=aktCfg(), Q=cfg[j], custom=!!aktSaved()[j];
+  const tabs=utabs(AKT_JENIS.map(x=>[x,x,cfg[x].length]),j,'aktTab');
+  const ic={'Info Mitra':'users','Visit':'pin','Canvassing':'route'}[j];
+  const list=card('Pertanyaan '+j,Q.map((x,i)=>`<div class="aqrow"><span class="no tabular">${i+1}</span><span style="flex:1;min-width:0"><b class="fg sm" style="display:block">${esc(x.q)}</b><span class="xs muted">${esc(QTN[x.type]||x.type)}${(x.opts||[]).filter(Boolean).length?' · '+(x.opts||[]).filter(Boolean).length+' opsi':''}</span></span>${x.req!==false?tag('Wajib','accent'):tag('Opsional','neutral')}</div>`).join(''),
+    {desc:custom?'Sudah diubah dari pertanyaan bawaan.':'Masih memakai pertanyaan bawaan.',acts:`${custom?btn('Kembalikan bawaan',{perm:'master.edit',v:'outline',size:'sm',on:`aktResetAsk('${j}')`}):''}${btn('Ubah pertanyaan',{perm:'master.edit',v:'accent',size:'sm',icon:'edit',on:`aktEdit('${j}')`})}`});
+  const prev=`<div class="aqphone"><h4>${I(ic,16)} ${j}</h4><div class="aqf"><span>Tanggal (otomatis)</span><div class="aqc">Hari ini</div></div>${Q.map(aqPrev).join('')}<div class="aqc" style="justify-content:center;background:var(--ink);color:var(--on-ink);border:0;font-weight:600">Submit</div></div>`;
+  return {title:'Form aktivitas mitra',html:`<div style="margin-bottom:12px">${tabs}</div>
+  <div style="margin-bottom:16px">${callout('Pertanyaan di sini tampil di form <b>Info Mitra</b>, <b>Visit</b>, dan <b>Canvassing</b> pada halaman Aktivitas saya di aplikasi CBD dan REA. Perubahan berlaku untuk pencatatan berikutnya; data yang sudah masuk tidak berubah.')}</div>
+  <div class="aqgrid"><div>${list}</div><div><div class="xs muted" style="margin:0 4px 8px">Pratinjau di aplikasi</div>${prev}</div></div>`}; }
+function aktEdit(j){ if(!can('master.edit')) return noAccess(); const Q=aktCfg()[j];
+  openPanel('Pertanyaan '+j,`<input type="hidden" id="aq_kind" value="Aktivitas"><input type="hidden" id="aq_j" value="${j}">${callout('Tanggal terisi otomatis dan tidak perlu dibuat sebagai pertanyaan. Jenis Foto kamera hanya bisa dari kamera HP.')}<div id="qb" style="margin-top:12px">${Q.map((x,i)=>qRow(x,i,'Aktivitas')).join('')}</div>${btn('Tambah pertanyaan',{v:'outline',size:'sm',icon:'plus',on:'qAdd()',attrs:'type="button"'})}<p class="ferr" id="aq_err"></p>`,
+  `${btn('Batal',{v:'outline',on:'closeLayer()'})}${btn('Simpan',{v:'accent',on:'aktSave()'})}`,{sub:'Form aktivitas mitra'}); }
+function aktSave(){ const j=document.getElementById('aq_j').value, rows=[...document.querySelectorAll('#qb .qrow')].map(qRead), er=document.getElementById('aq_err');
+  const bad=!rows.length?'Tambahkan minimal satu pertanyaan.':(()=>{ for(const [i,x] of rows.entries()){ if(!x.q) return `Pertanyaan ${i+1} belum diisi.`; if(Q_OPT.includes(x.type)&&x.opts.filter(Boolean).length<2) return `Pertanyaan ${i+1} butuh minimal 2 opsi jawaban.`; } return ''; })();
+  if(bad){ er.textContent=bad; toast('Periksa isian',bad,'danger'); return; }
+  const seen=new Set(), clean=rows.map((x,i)=>{ let id=x.id||('aq'+Date.now().toString(36)+i); while(seen.has(id)) id+='x'; seen.add(id);
+    const o={id,q:x.q,type:x.type,req:x.req!==false}; if(Q_OPT.includes(x.type)||x.type==='bs') o.opts=x.opts.filter(Boolean); if(x.type==='skala') Object.assign(o,{min:x.min,max:x.max,minLabel:x.minLabel,maxLabel:x.maxLabel}); return o; });
+  act('aktform/save',{perm:'master.edit',run:()=>{ shSet('aktForm',{...aktSaved(),[j]:clean}); },audit:`Mengubah pertanyaan form ${j} (${clean.length} pertanyaan)`,toast:['Pertanyaan disimpan',`${j} · ${clean.length} pertanyaan`]}); }
+function aktResetAsk(j){ openModal(`<h2 class="pt">Kembalikan pertanyaan bawaan?<i>.</i></h2><p class="dlg-d">Pertanyaan form ${esc(j)} kembali ke bawaan. Data yang sudah masuk tidak berubah.</p><div class="dlg-f">${btn('Batal',{v:'outline',on:'closeLayer()'})}${btn('Kembalikan',{v:'accent',on:`aktReset('${j}')`})}</div>`); }
+function aktReset(j){ act('aktform/reset',{perm:'master.edit',run:()=>{ const c={...aktSaved()}; delete c[j]; shSet('aktForm',c); },audit:`Mengembalikan pertanyaan form ${j} ke bawaan`,toast:['Pertanyaan dikembalikan',j]}); }
 function mtTab(t){ setQ({tab:t,q:'',st:''}); }
 const pageMitra=q=>{ const tab=q.tab||'mitra';
   const tabs=utabs([['mitra','Daftar mitra'],['log','Log monitoring',mmLogAll().filter(x=>x.bln===MF_NOW).length],['tanya','Pertanyaan monitoring',mitraQAll().length],['jawab','Jawaban',mitraAnsRows().length]],tab,'mtTab');
   const body=tab==='log'?mmLogBody(q):tab==='mitra'?`${crudList('mitra',q,{acts:btn('Upload',{v:'outline',size:'sm',icon:'up',on:"uploadModal('Mitra')"})})}<div style="margin-top:16px">${mitraFromActCard()}</div><div style="margin-top:12px">${callout('<b>Rekomendasi.</b> Kolom mitra menunggu format data resmi dari klien.')}</div>`
-  :tab==='tanya'?`<p class="xs muted" style="margin:12px 0">Pertanyaan ini muncul sebagai pilihan List pertanyaan di form Info Mitra (menu Activity) pada aplikasi CBD dan REA.</p>${card('Pertanyaan monitoring',dataTable('mtq',{rows:mitraQAll().map(x=>({...x,_id:x.id})),rowClick:r=>`mitraQModal('${r.id}')`,acts:r=>rowActs(`mitraQModal('${r.id}')`,`mitraQDelAsk('${r.id}')`),empty:'Belum ada pertanyaan.',cols:[{label:'Pertanyaan',render:r=>`<span class="fg" style="font-weight:500">${esc(r.q)}</span>`,prim:true},{label:'Status',render:r=>stPill(r.status||'Aktif')}]}),{acts:btn('Tambah pertanyaan',{v:'accent',size:'sm',icon:'plus',on:'mitraQModal()'})})}`
+  :tab==='tanya'?`<p class="xs muted" style="margin:12px 0">Pertanyaan ini muncul sebagai pilihan pada pertanyaan bertipe Daftar pertanyaan monitoring di form Info Mitra (diatur di menu Form aktivitas mitra) pada aplikasi CBD dan REA.</p>${card('Pertanyaan monitoring',dataTable('mtq',{rows:mitraQAll().map(x=>({...x,_id:x.id})),rowClick:r=>`mitraQModal('${r.id}')`,acts:r=>rowActs(`mitraQModal('${r.id}')`,`mitraQDelAsk('${r.id}')`),empty:'Belum ada pertanyaan.',cols:[{label:'Pertanyaan',render:r=>`<span class="fg" style="font-weight:500">${esc(r.q)}</span>`,prim:true},{label:'Status',render:r=>stPill(r.status||'Aktif')}]}),{acts:btn('Tambah pertanyaan',{v:'accent',size:'sm',icon:'plus',on:'mitraQModal()'})})}`
   :`<p class="xs muted" style="margin:12px 0">Isian Transfer knowledge, Problem solving, dan Bantu proses kredit terakhir per mitra dari Visit atau Telepon/WhatsApp yang tersambung.</p>${card('Jawaban monitoring',dataTable('mta',{rows:mitraAnsRows(),empty:'Belum ada jawaban dari CBD.',cols:[{label:'Mitra',render:r=>`<span class="fg" style="font-weight:500">${esc(r.mitra)}</span><span class="xs muted" style="display:block">${esc(r.by)} · ${r.tgl}</span>`,prim:true},{label:'Pertanyaan',render:r=>`<span class="xs">${esc(r.q)}</span>`,hide:true},{label:'Jawaban',render:r=>esc(r.a)}]}))}`;
   return {title:'Monitoring Mitra',html:`<div style="margin-bottom:4px">${tabs}</div>${body}`}; };
 function mitraQModal(id){ const x=id?mitraQAll().find(a=>a.id===id):{q:'',status:'Aktif'};
@@ -4835,7 +4990,8 @@ function pageParameter(){
 const QTYPES={Quiz:[['pg','Pilihan ganda'],['cb','Kotak centang'],['dd','Drop-down'],['bs','Benar / salah']],
   Survey:[['singkat','Jawaban singkat'],['essay','Paragraf'],['pg','Pilihan ganda'],['cb','Kotak centang'],['dd','Drop-down'],['skala','Skala linier'],['grid','Kisi pilihan ganda'],['tgl','Tanggal'],['jam','Waktu'],['file','Upload file'],['bs','Ya / tidak']]};
 const Q_OPT=['pg','cb','dd'];
-const QTN=Object.fromEntries([...QTYPES.Quiz,...QTYPES.Survey]);
+QTYPES.Aktivitas=[['singkat','Jawaban singkat'],['essay','Paragraf'],['tel','No. HP'],['angka','Angka'],['pg','Pilihan ganda'],['cb','Kotak centang'],['dd','Drop-down'],['bs','Ya / tidak'],['skala','Skala linier'],['tgl','Tanggal'],['jam','Waktu'],['foto','Foto kamera'],['mq','Daftar pertanyaan monitoring']];
+const QTN=Object.fromEntries([...QTYPES.Quiz,...QTYPES.Survey,...QTYPES.Aktivitas]);
 MD.konten=[
   {id:'Q-07',type:'Quiz',name:'Product knowledge VISTARA & Puraklin',desc:'Pengetahuan produk TV VISTARA dan air purifier untuk sales lapangan.',roles:['r3','r4','r5'],cabang:['Semua cabang'],start:'2026-10-20',end:'2026-10-31',limit:5,pass:70,urut:'Acak',feedback:'Ya',status:'Terbit',done:41,of:58,avg:82,
     questions:[{q:'Teknologi pemurni udara khas ARUNIKA disebut…',type:'pg',opts:['Puraklin','Udara Segar','Ionizer Pro','HEPA Max'],key:0,acc:93},{q:'VISTARA AR-TV50G menggunakan sistem operasi…',type:'pg',opts:['Tizen','Google TV','webOS','VIDAA'],key:1,acc:78},{q:'Promo cashback e-wallet wajib disertai data pelanggan.',type:'bs',opts:['Benar','Salah'],key:0,acc:74}]},
@@ -4851,7 +5007,7 @@ MD.konten=[
   {id:'S-04',type:'Survey',name:'Kepuasan aplikasi Sales App',desc:'Masukan pengguna untuk perbaikan aplikasi.',roles:['r3','r4','r5','r9','r10'],regions:['rg1'],clients:[],scab:['all'],cabang:['Semua cabang'],start:'2026-11-01',end:'2026-11-14',limit:'',pass:'',urut:'Urut',feedback:'Tidak',jadwal:'Sekali',status:'Draft',done:0,of:0,avg:null,
     questions:[{q:'Seberapa mudah mencatat penjualan di aplikasi?',type:'skala'},{q:'Fitur apa yang ingin ditambahkan?',type:'essay'}]}
 ];
-const kontenKind=()=>document.getElementById('f_type')?.value||'Quiz';
+const kontenKind=()=>document.getElementById('f_type')?.value||document.getElementById('aq_kind')?.value||'Quiz';
 const qKeys=q=>Array.isArray(q.key)?q.key:(q.key>=0?[q.key]:[]);
 function qOptRow(o,j,q,keyed){ const on=qKeys(q).includes(j), ro=q.type==='bs'&&keyed;
   return `<div class="qopt" style="display:flex;gap:8px;align-items:center;margin-top:6px">${keyed?`<button type="button" class="cb qk ${on?'on':''}" onclick="qKey(this)" aria-pressed="${on}" aria-label="Jadikan kunci jawaban">${on?I('check',12,3):''}</button>`:`<span class="xs muted" style="width:18px;text-align:center">${q.type==='cb'?'☐':q.type==='dd'?(j+1)+'.':'○'}</span>`}<span class="inp h40" style="flex:1;height:36px"><input class="qo" value="${esc(o)}" placeholder="Opsi ${j+1}" ${ro?'readonly':''}></span>${Q_OPT.includes(q.type)?ibtn('x','Hapus opsi','qOptDel(this)',{v:'ghost',size:'icon-sm'}):''}</div>`; }
@@ -4861,8 +5017,8 @@ function qRow(q,i,kind){
   const sk=t==='skala'?`<div class="grid g2" style="gap:8px;margin-top:6px"><label class="field"><span class="xs">Dari</span>${sel([['0','0'],['1','1']],String(q.min??1),'',{label:'Skala dari',cls:'sm qmin'})}</label><label class="field"><span class="xs">Sampai</span>${sel([2,3,4,5,6,7,8,9,10].map(n=>[String(n),String(n)]),String(q.max??5),'',{label:'Skala sampai',cls:'sm qmax'})}</label>
       <span class="inp h40" style="height:36px"><input class="qml" value="${esc(q.minLabel||'')}" placeholder="Label nilai terendah (opsional)"></span><span class="inp h40" style="height:36px"><input class="qxl" value="${esc(q.maxLabel||'')}" placeholder="Label nilai tertinggi (opsional)"></span></div>`:'';
   const gr=t==='grid'?`<div class="grid g2" style="gap:8px;margin-top:6px"><label class="field"><span class="xs">Baris (satu per baris)</span><textarea class="ta short qrows">${esc((q.rows||['Pelayanan','Kebersihan']).join('\n'))}</textarea></label><label class="field"><span class="xs">Kolom (satu per baris)</span><textarea class="ta short qcols">${esc((q.cols||['Kurang','Cukup','Baik']).join('\n'))}</textarea></label></div>`:'';
-  const hint={singkat:'Responden menjawab dengan teks singkat.',essay:'Responden menjawab dengan teks panjang.',tgl:'Responden memilih tanggal.',jam:'Responden memilih jam.',file:'Responden mengunggah foto atau file (maks. 10 MB).'}[t]||'';
-  return `<div class="qrow tile" style="margin-bottom:10px">
+  const hint={singkat:'Responden menjawab dengan teks singkat.',essay:'Responden menjawab dengan teks panjang.',tgl:'Responden memilih tanggal.',jam:'Responden memilih jam.',file:'Responden mengunggah foto atau file (maks. 10 MB).',tel:'Sales mengisi nomor HP.',angka:'Sales mengisi angka.',foto:'Sales mengambil foto lewat kamera HP (tidak bisa dari galeri).',mq:'Sales memilih dari daftar di Monitoring Mitra › Pertanyaan monitoring.'}[t]||'';
+  return `<div class="qrow tile" data-qid="${esc(q.id||'')}" style="margin-bottom:10px">
     <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap"><b class="fg sm qn" style="width:22px">${i+1}.</b>
       <span class="sel sm" style="display:flex;flex:1;min-width:160px"><select class="qt" onchange="qType(this)" style="width:100%" aria-label="Jenis pertanyaan ${i+1}">${QTYPES[kind].map(([k,l])=>`<option value="${k}" ${t===k?'selected':''}>${l}</option>`).join('')}</select>${I('chev',14)}</span>
       ${sel([['1','Wajib'],['0','Opsional']],q.req!==false?'1':'0','',{label:'Wajib diisi, pertanyaan '+(i+1),cls:'sm qr'})}
@@ -4875,12 +5031,12 @@ function qRow(q,i,kind){
 function qOptAdd(b){ const row=b.closest('.qrow'), box=row.querySelector('.qopts'), d=qRead(row), j=box.children.length; box.insertAdjacentHTML('beforeend',qOptRow('',j,{...d,key:[]},kontenKind()==='Quiz')); box.lastElementChild.querySelector('.qo').focus(); }
 function qOptDel(b){ const box=b.closest('.qopts'); if(box.children.length<=2){ toast('Minimal 2 opsi','Pertanyaan pilihan butuh paling sedikit dua opsi.','danger'); return; } b.closest('.qopt').remove(); }
 function qRead(row){ const g=c=>row.querySelector(c), t=row.querySelector('.qt').value, keys=[...row.querySelectorAll('.qk')].map((b,i)=>b.classList.contains('on')?i:-1).filter(i=>i>=0), lines=el=>el?el.value.split('\n').map(s=>s.trim()).filter(Boolean):[];
-  const d={q:g('.qq').value.trim(),type:t,req:g('.qr select').value==='1',opts:[...row.querySelectorAll('.qo')].map(i=>i.value.trim()),key:t==='cb'?keys:(keys[0]??-1)};
+  const d={id:row.dataset.qid||'',q:g('.qq').value.trim(),type:t,req:g('.qr select').value==='1',opts:[...row.querySelectorAll('.qo')].map(i=>i.value.trim()),key:t==='cb'?keys:(keys[0]??-1)};
   if(t==='skala'){ d.min=+(g('.qmin select')?.value||1); d.max=+(g('.qmax select')?.value||5); d.minLabel=g('.qml')?.value.trim()||''; d.maxLabel=g('.qxl')?.value.trim()||''; }
   if(t==='grid'){ d.rows=lines(g('.qrows')); d.cols=lines(g('.qcols')); }
   return d; }
 /* Konten yang terbit dikirim ke mobile lewat data bersama (kunci kontenQ). */
-function syncKontenQ(){ try{ const L=MD.konten.filter(k=>!k.del&&k.status==='Terbit').map(k=>({id:k.id,type:k.type,name:k.name,desc:k.desc||'',roles:k.roles,scope:k.type==='Survey'?{region:(k.regions||[]).map(id=>MD.region.find(x=>x.id===id)?.name).filter(Boolean),client:(k.clients||[]).map(cName),cabang:svSemuaCab(k)?[]:(k.scab||[]).map(id=>MD.cabang.find(x=>x.id===id)?.name).filter(Boolean)}:null,questions:(k.questions||[]).map(q=>({q:q.q,type:q.type,opts:q.opts||[],key:q.key,req:q.req!==false,min:q.min,max:q.max,minLabel:q.minLabel,maxLabel:q.maxLabel,rows:q.rows,cols:q.cols}))})); if(JSON.stringify(shRead('kontenQ',null))!==JSON.stringify(L)) shSet('kontenQ',L); }catch(e){} }
+function syncKontenQ(){ try{ const L=MD.konten.filter(k=>!k.del&&k.status==='Terbit').map(k=>({id:k.id,type:k.type,name:k.name,desc:k.desc||'',roles:k.roles,scope:k.type==='Survey'?{region:(k.regions||[]).map(id=>MD.region.find(x=>x.id===id)?.name).filter(Boolean),client:(k.clients||[]).map(cName),cabang:svSemuaCab(k)?[]:(k.scab||[]).map(id=>MD.cabang.find(x=>x.id===id)?.name).filter(Boolean),toko:(k.tokos||[]).map(id=>TOKO.find(t=>t.id===id)?.name).filter(Boolean)}:null,questions:(k.questions||[]).map(q=>({q:q.q,type:q.type,opts:q.opts||[],key:q.key,req:q.req!==false,min:q.min,max:q.max,minLabel:q.minLabel,maxLabel:q.maxLabel,rows:q.rows,cols:q.cols}))})); if(JSON.stringify(shRead('kontenQ',null))!==JSON.stringify(L)) shSet('kontenQ',L); }catch(e){} }
 function qRenum(){ document.querySelectorAll('#qb .qrow').forEach((r,i)=>r.querySelector('.qn').textContent=(i+1)+'.'); }
 function qAdd(){ const kind=kontenKind(), n=document.querySelectorAll('#qb .qrow').length; document.getElementById('qb').insertAdjacentHTML('beforeend',qRow({q:'',type:QTYPES[kind][0][0],key:-1},n,kind)); document.querySelectorAll('#qb .qq')[n].focus(); }
 function qType(sel){ const row=sel.closest('.qrow'), d=qRead(row), i=[...row.parentElement.children].indexOf(row); const was=d.type; d.type=sel.value; if(Q_OPT.includes(d.type)&&!Q_OPT.includes(was)) d.opts=['','']; d.key=d.type==='cb'?[]:-1; row.outerHTML=qRow(d,i,kontenKind()); }
@@ -4896,12 +5052,12 @@ function kontenType(sel){
 const svSemuaCab=r=>!(r.scab||[]).length||r.scab.includes('all');
 const svCabang=r=>live('cabang').filter(c=>c.status==='Aktif'&&(r.regions||[]).includes(c.region)&&(!(r.clients||[]).length||r.clients.includes(c.client))&&(svSemuaCab(r)||r.scab.includes(c.id)));
 const kontenBerlaku=r=>{ if(r.type!=='Survey') return r.cabang.join(', '); const nm=(L,ids)=>ids.map(id=>L.find(x=>x.id===id)?.name||id).join(', ');
-  return `${nm(MD.region,r.regions||[])} · ${(r.clients||[]).length?nm(MD.client,r.clients):'Semua klien'} · ${svSemuaCab(r)?'Semua cabang':nm(MD.cabang,r.scab)}`; };
+  return `${nm(MD.region,r.regions||[])} · ${(r.clients||[]).length?nm(MD.client,r.clients):'Semua klien'} · ${svSemuaCab(r)?'Semua cabang':nm(MD.cabang,r.scab)}${(r.tokos||[]).length?' · '+r.tokos.length+' toko':''}`; };
 const kontenTarget=r=>{ const byRole=live('user').filter(u=>r.roles.includes(u.role)); if(r.type!=='Survey') return byRole.length; const cb=svCabang(r);
   return byRole.filter(u=>(u.cabangs&&u.cabangs.length?u.cabangs:[u.cabang]).some(n=>cb.some(c=>c.name===n&&(u.clients||[]).includes(c.client)))).length; };
 const kontenSurvey=r=>(r&&r.type?r.type:kontenKind())==='Survey';
 ENT.konten={label:'Konten',lower:'konten',toastLabel:r=>r.type,onPublish:r=>{ if(!r.of) r.of=kontenTarget(r); setTimeout(syncKontenQ,0); },prefix:'K-',store:()=>MD.konten,title:r=>r.name,code:r=>r.type,search:r=>r.name+r.desc,
-  blank:()=>({type:'Quiz',status:'Draft',roles:['r3'],regions:[],clients:[],scab:['all'],cabang:['Semua cabang'],start:'2026-11-01',end:'2026-11-15',limit:5,pass:70,urut:'Acak',feedback:'Ya',done:0,of:0,avg:0,questions:[{q:'',type:'pg',opts:['','','',''],key:-1}]}),
+  blank:()=>({type:'Quiz',status:'Draft',roles:['r3'],regions:[],clients:[],scab:['all'],tokos:[],cabang:['Semua cabang'],start:'2026-11-01',end:'2026-11-15',limit:5,pass:70,urut:'Acak',feedback:'Ya',done:0,of:0,avg:0,questions:[{q:'',type:'pg',opts:['','','',''],key:-1}]}),
   fields:[
     {k:'type',label:'Jenis',type:'select',req:true,opts:['Quiz','Survey'],onchange:'kontenType(this)'},
     {k:'name',label:'Judul',req:true},{k:'desc',label:'Keterangan',type:'textarea'},
@@ -4912,6 +5068,8 @@ ENT.konten={label:'Konten',lower:'konten',toastLabel:r=>r.type,onPublish:r=>{ if
       validate:(v,vals)=>{ if(!kontenSurvey()||!v.length) return ''; const tanpa=v.filter(id=>!live('cabang').some(c=>c.client===id&&(vals.regions||[]).includes(c.region))); return tanpa.length?`${tanpa.map(cName).join(', ')} tidak punya cabang di region terpilih.`:''; }},
     {k:'scab',label:'Cabang',type:'multi',only:'Survey',opts:()=>[['all','Semua cabang'],...live('cabang').filter(c=>c.status==='Aktif').map(c=>[c.id,c.name+' · '+cName(c.client)])],hint:'Opsional. Kosong atau Semua cabang berarti semua cabang di region dan klien terpilih.',
       validate:(v,vals)=>{ if(!kontenSurvey()||!v.length) return ''; if(v.includes('all')) return v.length>1?'Pilih "Semua cabang" saja, atau cabang tertentu':''; const salah=v.map(id=>MD.cabang.find(c=>c.id===id)).filter(c=>c&&!((vals.regions||[]).includes(c.region)&&(!(vals.clients||[]).length||vals.clients.includes(c.client)))); return salah.length?`Cabang ${salah.map(c=>c.name).join(', ')} berada di luar region dan klien yang dipilih.`:''; }},
+    {k:'tokos',label:'Toko',type:'multi',only:'Survey',opts:()=>live('toko').filter(t=>t.status==='Aktif').sort((a,b)=>a.name.localeCompare(b.name)).map(t=>[t.id,t.name+(t.cabang?' · '+t.cabang:'')]),hint:'Opsional, boleh lebih dari satu. Kosong berarti survey berlaku di semua toko. Isi bila survey hanya untuk toko tertentu, jadi tiap survey bisa punya toko yang berbeda.',
+      validate:(v,vals)=>{ if(!kontenSurvey()||!v.length) return ''; const cl=vals.clients||[]; if(!cl.length) return ''; const salah=v.map(id=>TOKO.find(t=>t.id===id)).filter(t=>t&&!tokoClients(t).some(c=>cl.includes(c))); return salah.length?`${salah.map(t=>t.name).join(', ')} tidak dipetakan ke klien yang dipilih.`:''; }},
     {k:'start',label:'Mulai',type:'date',req:true},{k:'end',label:'Selesai',type:'date',req:true,validate:(v,vals)=>vals.start&&v<vals.start?'Tanggal selesai harus setelah tanggal mulai':''},
     {k:'limit',label:'Batas waktu (menit)',type:'number',only:'Quiz',validate:v=>v<1||v>120?'Isi 1 sampai 120 menit':''},
     {k:'pass',label:'Nilai lulus',type:'number',only:'Quiz',validate:v=>v<0||v>100?'Isi 0 sampai 100':''},
@@ -5621,9 +5779,9 @@ const LAP_PRG=[
     R=>[rcDonut('rmt','Status pemantauan',rcSum(R,r=>r.st),{caption:'mitra'}),rcBar('Mitra per CBD',rcSum(R,r=>r.sales)),rcBar('Catatan monitoring per mitra',R.map(r=>[r.nama,r.log]).sort((a,b)=>b[1]-a[1]),{max:Math.max(1,...R.map(r=>r.log))})],
     R=>[['Mitra',num(R.length),''],['Dipantau',num(R.filter(r=>r.log).length),rcPct(R.filter(r=>r.log).length,R.length)],['Catatan',num(rcTotal(R,'log')),''],['CBD',num(new Set(R.map(r=>r.u)).size),'']],
     [rcCol('Mitra',r=>r.nama,{prim:true}),rcCol('CBD',r=>r.sales),rcCol('Cabang',r=>r.cb,{hide:true}),rcCol('Catatan',r=>r.log,{align:'r'}),rcSt]],
-  ['activity','Activity',()=>mfActAll().map(a=>rcRow({_id:a.id,nama:a.nama,pr:a.prod,jm:a.jaminan,nilai:+a.dana||0,iso:labIso(a.tgl),tgl:a.tgl},{u:a.u})),['cl','cb','u','pr','jm'],
-    R=>[rcKolom('Activity per bulan',rcPerBulan(R,()=>1)),rcBar('Kebutuhan dana per produk',rcSum(R,r=>r.pr,r=>r.nilai),{fmt:jt}),rcDonut('rac','Jenis jaminan',rcSum(R,r=>r.jm),{caption:'activity'})],
-    R=>[['Activity',num(R.length),''],['Kebutuhan dana',jt(rcTotal(R,'nilai')),''],['Rata-rata',R.length?jt(rcTotal(R,'nilai')/R.length):'–','per activity'],['Sales',num(new Set(R.map(r=>r.u)).size),'']],
+  ['activity','Pendaftaran Mitra',()=>mfActAll().map(a=>rcRow({_id:a.id,nama:a.nama,pr:a.prod,jm:a.jaminan,nilai:+a.dana||0,iso:labIso(a.tgl),tgl:a.tgl},{u:a.u})),['cl','cb','u','pr','jm'],
+    R=>[rcKolom('Pendaftaran per bulan',rcPerBulan(R,()=>1)),rcBar('Kebutuhan dana per produk',rcSum(R,r=>r.pr,r=>r.nilai),{fmt:jt}),rcDonut('rac','Jenis jaminan',rcSum(R,r=>r.jm),{caption:'pendaftaran'})],
+    R=>[['Pendaftaran',num(R.length),''],['Kebutuhan dana',jt(rcTotal(R,'nilai')),''],['Rata-rata',R.length?jt(rcTotal(R,'nilai')/R.length):'–','per pendaftaran'],['Sales',num(new Set(R.map(r=>r.u)).size),'']],
     [rcCol('Calon mitra',r=>r.nama,{prim:true}),rcCol('Sales',r=>r.sales),rcCol('Produk',r=>r.pr,{hide:true}),rcCol('Tanggal',r=>r.tgl,{hide:true}),rcCol('Dana',r=>rp(r.nilai),{align:'r'})]],
   ['promo','Promo',()=>D.promos.filter(p=>!p.del).map(p=>({_id:p.id,nama:p.name,jn:p.type,periode:p.period,pakai:+p.used||0,st:p.status})),['jn','st'],
     R=>[rcBar('Pemakaian per promo',R.map(r=>[r.nama,r.pakai]).sort((a,b)=>b[1]-a[1])),rcDonut('rpr','Status promo',rcSum(R,r=>r.st),{caption:'promo'}),rcBar('Pemakaian per jenis',rcSum(R,r=>r.jn,r=>r.pakai))],
@@ -5646,7 +5804,7 @@ function pageLapGrup(judul,prefix,LIST,q){
 const pageLapOps=q=>pageLapGrup('Data operasional','ops',LAP_OPS,q);
 const pageLapProgram=q=>pageLapGrup('Leads & program','prg',LAP_PRG,q);
 
-const ROUTES={'/laporan-quiz':pageLapQuiz,'/laporan-survey':pageLapSurvey,'/laporan-operasional':pageLapOps,'/laporan-program':pageLapProgram,'/':pageOverview,'/penjualan':pagePenjualan,'/absensi':pageAbsensi,'/kunjungan':pageKunjungan,'/approval':pageApproval,'/target':pageTarget,'/promo':pagePromo,'/insentif':pageInsentif,'/grading':pageGrading,'/leads':pageLeads,'/activity':pageActivity,'/overdue':pageOverdue,'/company-sim':pageSimco,'/sektor':pageSektor,'/client':pageClient,'/kategori-toko':pageKategori,'/toko':pageToko,'/iam':pageIAM,'/produk':pageProduk,'/penugasan':pagePenugasan,'/pemesanan':pagePemesanan,'/sell-in':pageSellin,'/user-sales':pagePengguna,'/job':pageJob,'/user-admin':pageAdmin,'/parameter':pageParameter,'/aktivitas':pageAktivitas,'/submission':pageSubmission,'/support-task':pageSupportTask,'/canvassing':pageCanvassing,'/posm':pagePosm,'/region':pageRegion,'/brand':pageBrand,'/kategori-produk':pageKatProd,'/kompetitor':pageKompetitor,'/cabang-client':pageCabang,'/mapping-outlet':pageMapOutlet,'/data-penjualan':pageDataJual,'/penagihan':pagePenagihan,'/klaim-biaya':pageKlaim,'/kepatuhan-kunjungan':pageKepatuhan,'/pengumuman':pagePengumuman,'/sinkron':pageSinkron,'/satuan':pageSatuan,'/konversi':pageKonversi,'/sidebar-menu':pageSidebarMenu,'/konfigurasi-aktivitas':pageAktCfg,'/form-penjualan':pageFormJual,'/status-produk':pageStatProd,'/pekerjaan':pagePekerjaan,'/event':pageEvent,'/mitra':pageMitra,'/sku-display':pageSkuDisplay,'/market-share':pageMarketShare,'/quiz':q=>pageKonten(q,'Quiz'),'/survey':q=>pageKonten(q,'Survey'),'/pengaturan':pagePengaturan};
+const ROUTES={'/form-aktivitas-mitra':pageAktForm,'/kunjungan-tim':pageKunjunganTim,'/laporan-quiz':pageLapQuiz,'/laporan-survey':pageLapSurvey,'/laporan-operasional':pageLapOps,'/laporan-program':pageLapProgram,'/':pageOverview,'/penjualan':pagePenjualan,'/absensi':pageAbsensi,'/kunjungan':pageKunjungan,'/approval':pageApproval,'/target':pageTarget,'/promo':pagePromo,'/insentif':pageInsentif,'/grading':pageGrading,'/leads':pageLeads,'/activity':pageActivity,'/overdue':pageOverdue,'/company-sim':pageSimco,'/sektor':pageSektor,'/client':pageClient,'/kategori-toko':pageKategori,'/toko':pageToko,'/iam':pageIAM,'/produk':pageProduk,'/penugasan':pagePenugasan,'/pemesanan':pagePemesanan,'/sell-in':pageSellin,'/user-sales':pagePengguna,'/job':pageJob,'/user-admin':pageAdmin,'/parameter':pageParameter,'/aktivitas':pageAktivitas,'/submission':pageSubmission,'/support-task':pageSupportTask,'/canvassing':pageCanvassing,'/posm':pagePosm,'/region':pageRegion,'/brand':pageBrand,'/kategori-produk':pageKatProd,'/kompetitor':pageKompetitor,'/cabang-client':pageCabang,'/mapping-outlet':pageMapOutlet,'/data-penjualan':pageDataJual,'/penagihan':pagePenagihan,'/klaim-biaya':pageKlaim,'/kepatuhan-kunjungan':pageKepatuhan,'/pengumuman':pagePengumuman,'/sinkron':pageSinkron,'/satuan':pageSatuan,'/konversi':pageKonversi,'/sidebar-menu':pageSidebarMenu,'/konfigurasi-aktivitas':pageAktCfg,'/form-penjualan':pageFormJual,'/status-produk':pageStatProd,'/pekerjaan':pagePekerjaan,'/event':pageEvent,'/mitra':pageMitra,'/sku-display':pageSkuDisplay,'/market-share':pageMarketShare,'/quiz':q=>pageKonten(q,'Quiz'),'/survey':q=>pageKonten(q,'Survey'),'/pengaturan':pagePengaturan};
 /* Halaman laporan hanya terbuka untuk role yang punya izin Lihat. */
 RPT_LIST.forEach(([k,p,nama])=>{ const f=ROUTES[p]; ROUTES[p]=q=>rptCan(k)?f(q):{title:nama,html:card(nama,emptyState({icon:'shield',title:'Role kamu tidak punya akses laporan ini',desc:'Minta Admin SIM mengaktifkannya untuk role kamu di menu IAM.'}))}; });
 /* ---------- Dropdown dengan pencarian dan pagination ----------
