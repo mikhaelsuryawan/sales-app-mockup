@@ -3727,10 +3727,11 @@ SCR['akt-mitra'] = p => {
   const j=p.jenis, A=actNow(), L=actLog().filter(x=>x.jenis===j&&x.bln===mfBln()&&A.some(a=>a.id===x.aid));
   return {note:j+': pilih pendaftaran mitra, lalu isi form. Pertanyaan di form diatur admin di dashboard (menu Form aktivitas mitra). Bisa dicatat berulang selama bulan berjalan.'+mfMonthNote(),
   html:`${appbar(j)}<main class="content">
-    <p class="small muted" style="margin:0 2px 12px">${MF_BLN[mfBln()].label} · pilih pendaftaran mitra untuk dicatat</p>
+    ${mfActivity(L,[j],'Belum ada '+j+' bulan ini.')}
+    <div class="sec-title">Pilih pendaftaran mitra</div>
+    <p class="small muted" style="margin:0 2px 12px">${MF_BLN[mfBln()].label} · ketuk untuk mencatat ${j}</p>
     ${A.length?`<div class="list">${A.map(a=>{ const n=L.filter(x=>x.aid===a.id).length; return `<button class="li" onclick="act(()=>go('act-form',{id:'${a.id}',jenis:'${j}'}))"><div class="ico-tile">${I(ACT_JENIS[j],20)}</div><div class="grow"><div class="t">${esc(a.nama)}</div><div class="s">${esc(a.prod)} · ${esc(a.hp)}</div></div>${n?chip(n+'x '+j,'green'):chip('Belum','amber')}${I('right',18)}</button>`; }).join('')}</div>`
       :`<div class="empty"><div class="ico-tile">${I('users',24)}</div>Belum ada pendaftaran mitra bulan ini. Tambah dulu di Pendaftaran Mitra.</div><button class="btn sec" style="margin-top:12px" onclick="go('mf-activity')">Buka Pendaftaran Mitra</button>`}
-    ${mfActivity(L,[j],'Belum ada '+j+' bulan ini.')}
   </main>`};
 };
 /* Pertanyaan form dibaca dari konfigurasi dashboard (kunci aktForm). Data bawaan harus sama dengan dashboard. */
