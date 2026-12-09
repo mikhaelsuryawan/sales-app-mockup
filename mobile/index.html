@@ -4705,6 +4705,9 @@ function tutupSave(){ const p=cur().p, v=visitById(p.id); if(!v||v.cin||v.status
   shSet('tokoTutup',[...shRead('tokoTutup',[]).filter(t=>!(t.u===e.u&&t.toko===e.toko&&t.tgl===e.tgl)),e]);
   v.status='Toko tutup'; v.tutup=e; back(); toast(v.place+' tercatat tutup','check'); }
 
+/* Target bulanan contoh untuk Info Mitra, Visit, dan Canvassing (REA dan CBD). Dihitung dari log aktivitas bulan berjalan. */
+const AKT_TGT={'Info Mitra':4,'Visit':4,'Canvassing':2};
+const aktSumItems = () => Object.keys(ACT_JENIS).map(j=>{ const n=aktCount(j); return {c:'task',ic:ACT_JENIS[j],label:j,done:n,total:Math.max(AKT_TGT[j],n),unit:'aktivitas',sub:'tercatat bulan ini',go:`act(()=>go('akt-mitra',{jenis:'${j}'}))`}; });
 /* Grafik capaian di Beranda: pekerjaan dan task, dihitung dari state aplikasi. */
 function capItems(){
   const r=role(), v=S.visits[vk()]||[], out=[];
@@ -4715,7 +4718,8 @@ function capItems(){
     const M=mitraAll();
     out.push({c:'job',label:'Sales Listing dihubungi',done:mine.filter(l=>l.status!=='Baru').length,total:mine.length,unit:'data',sub:'data kamu',go:"act(()=>go('leads',{back:1}))"},
       {c:'visit',label:'Monitoring Mitra',done:M.filter(m=>mmNow(m.id).length).length,total:M.length,unit:'mitra',sub:'mitra dipantau bulan ini',go:"act(()=>go('mitra'))"},
-      {c:'task',label:'Pendaftaran Mitra',done:actNow().length,total:Math.max(2,actNow().length),unit:'aktivitas',sub:'rekrut mitra bulan ini',go:"act(()=>go('mf-activity'))"});
+      {c:'task',label:'Pendaftaran Mitra',done:actNow().length,total:Math.max(2,actNow().length),unit:'aktivitas',sub:'rekrut mitra bulan ini',go:"act(()=>go('mf-activity'))"},
+      ...aktSumItems());
     return out;
   }
   const vGo=aktGo()||"tab('home')";
@@ -4745,7 +4749,7 @@ function sumItems(per){
       out=[mk('Tim hadir','users',hadir,tm.length,'orang',tm.filter(t=>t.status==='Cuti').length+' cuti',"tab('tim')",{sisa:'belum hadir',detail:kv(tm.map(t=>[USERS[t.u]?USERS[t.u].name:t.u,t.status+' · '+t.time]))}),
         mk('Approval menunggu','check',0,wait,'permintaan','perlu diproses',isTL()?"tab('tl-akt')":"go('approval-kunjungan')",{todo:true})];
     } else {
-      out=capItems().map(c=>mk(c.label,ICON[c.c]||'grid',c.done,c.total,c.unit||(c.c==='visit'?'toko':c.c==='task'?'tugas':'pekerjaan'),c.sub,c.go));
+      out=capItems().map(c=>mk(c.label,c.ic||ICON[c.c]||'grid',c.done,c.total,c.unit||(c.c==='visit'?'toko':c.c==='task'?'tugas':'pekerjaan'),c.sub,c.go));
       if(r==='spg'||r==='canvas'){ const h=salesHarian(), uang=v=>v>=1e6?rpShort(v):'Rp'+Math.round(v/1e3).toLocaleString('id-ID')+' rb';
         out.unshift(mk('Penjualan hari ini','bag',h.qd,h.q[0]+h.q[1],'unit','target harian + sisa kemarin',akt,{
           detail:kv([['Target harian (prorata)',h.q[0]+' unit · '+uang(h.a[0])],['Sisa kemarin (carry forward)',h.q[1]+' unit · '+uang(h.a[1])],['Amount terjual / target',uang(h.ad)+' / '+uang(h.a[0]+h.a[1])]]),detailTitle:'Komposisi target hari ini',
@@ -4763,7 +4767,8 @@ function sumItems(per){
     out=[mk('Goal pencairan','money',deal.reduce((s,l)=>s+leadNilai(l),0),150e6,'','target Rp150 jt',"act(()=>go('leads',{back:1}))",{money:true,info:'Goal dihitung dari nominal disetujui pada Sales Listing berstatus Deal, atau nominal aktual bila sudah Booked.'}),
       mk('Deal','check',deal.length,12,'deal','dari data kamu',"act(()=>go('leads',{back:1}))"),
       mk('Mitra dipantau','store',M.filter(m=>mmNow(m.id).length).length,M.length,'mitra','bulan ini',"act(()=>go('mitra'))"),
-      mk('Pendaftaran Mitra','target',A,4,'aktivitas','rekrut mitra bulan ini',"act(()=>go('mf-activity'))")];
+      mk('Pendaftaran Mitra','target',A,4,'aktivitas','rekrut mitra bulan ini',"act(()=>go('mf-activity'))"),
+      ...aktSumItems().map(c=>mk(c.label,c.ic,c.done,c.total,c.unit,c.sub,c.go))];
   } else if(r==='fmcg'){
     out=[mk('Kunjungan','pin',41,52,'toko','bulan ini',akt),mk('Tugas aktivitas','grid',168,208,'tugas','stok, promo, facing, share',akt)];
   } else if(r==='order'){
