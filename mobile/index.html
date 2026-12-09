@@ -3819,7 +3819,7 @@ SCR['akt-mitra'] = p => {
   const j=p.jenis, A=actNow(), f=aktFilter(j), n=aktFilterN(j);
   const L=actLog().filter(x=>x.jenis===j&&x.bln===mfBln()&&A.some(a=>a.id===x.aid)).filter(x=>!f.a||x.aid===f.a).filter(x=>{ const d=aktIso(x.tgl); return (!f.d1||d>=f.d1)&&(!f.d2||d<=f.d2); });
   const fbtn=`<button class="ib" style="position:relative" onclick="aktFilterSheet('${j}')" aria-label="Filter ${j}${n?', '+n+' aktif':''}" aria-haspopup="dialog">${I('adjust',22,2)}${n?'<span style="position:absolute;top:6px;right:6px;width:9px;height:9px;border-radius:50%;background:var(--amber);border:2px solid #fff"></span>':''}</button>`;
-  return {note:j+': ringkasan dan log bulan ini. Ikon filter di kanan atas membuka bottom sheet untuk menyaring per Pendaftaran Mitra dan rentang tanggal. Tombol Tambah Aktivitas membuka form; pendaftaran mitra dipilih lewat dropdown di form. Pertanyaan form diatur admin di dashboard (menu Form aktivitas mitra). Bisa dicatat berulang selama bulan berjalan.'+mfMonthNote(),
+  return {note:j+': ringkasan dan log bulan ini. Ikon filter di kanan atas membuka bottom sheet untuk menyaring per Pendaftaran Mitra dan rentang tanggal. Tombol Tambah Aktivitas membuka form; pendaftaran mitra dipilih lewat dropdown di form. Pertanyaan form diatur admin di dashboard (menu Form Info Mitra, Form Visit, atau Form Canvassing). Bisa dicatat berulang selama bulan berjalan.'+mfMonthNote(),
   html:`${appbar(j,{right:fbtn})}<main class="content">
     ${n?`<p class="small muted" style="margin:0 2px 8px">Filter aktif: ${[f.a?esc((A.find(a=>a.id===f.a)||{}).nama||''):'',f.d1?aktRangeLabel(f):''].filter(Boolean).join(' · ')}</p>`:''}
     ${mfActivity(L,[j],'Belum ada '+j+' bulan ini.')}
@@ -3855,7 +3855,7 @@ function aqField(q,p){ const k='a_'+q.id, v=p[k], req=q.req!==false, lab=esc(q.q
 SCR['act-form'] = p => {
   const j=p.jenis, A=actNow(), Q=aktQs(j);
   const dt={'Info Mitra':'Tanggal','Visit':'Tanggal visit','Canvassing':'Tanggal event'}[j];
-  return {note:j+'. Pertanyaan dibaca dari konfigurasi dashboard (menu Form aktivitas mitra), jadi bisa berbeda dari data bawaan. Foto hanya dari kamera HP.',
+  return {note:j+'. Pertanyaan dibaca dari konfigurasi dashboard (menu Form Info Mitra, Form Visit, atau Form Canvassing), jadi bisa berbeda dari data bawaan. Foto hanya dari kamera HP.',
   html:`${appbar(j)}<main class="content">
     <label class="field"><span>Nama mitra *</span><select class="input" id="f_pm" onchange="cur().p.id=this.value"><option value="">Pilih pendaftaran mitra</option>${A.map(a=>`<option value="${a.id}" ${p.id===a.id?'selected':''}>${esc(a.nama)} · ${esc(a.hp)}</option>`).join('')}</select>${A.length?'':'<span class="hint">Belum ada pendaftaran mitra bulan ini. Tambah dulu di Pendaftaran Mitra.</span>'}</label>
     ${mfDate(dt)}${Q.map(q=>aqField(q,p)).join('')}<div id="mferr"></div></main><footer class="actions"><button class="btn" onclick="actSave()">Submit</button></footer>`};
