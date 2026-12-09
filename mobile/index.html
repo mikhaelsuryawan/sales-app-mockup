@@ -3790,15 +3790,29 @@ const aktCount = j => { const A=actNow(); return actLog().filter(x=>x.jenis===j&
 const aktIso = t => { const m=String(t||'').match(/^(\d{1,2}) (\S+) (\d{4})$/), i=m?RS_BLN.indexOf(m[2]):-1; return i<0?'':m[3]+'-'+String(i+1).padStart(2,'0')+'-'+m[1].padStart(2,'0'); };
 const aktFilter = j => (S.aktf||{})[j]||{};
 const aktFilterN = j => { const f=aktFilter(j); return (f.a?1:0)+(f.d1||f.d2?1:0); };
+const aktFmt = iso => { const [y,m,d]=iso.split('-'); return +d+' '+RS_BLN[+m-1]+' '+y; };
+const aktRangeLabel = f => !f.d1?'Semua tanggal':!f.d2?aktFmt(f.d1)+' (pilih tanggal akhir)':f.d1===f.d2?aktFmt(f.d1):aktFmt(f.d1)+' – '+aktFmt(f.d2);
+/* Satu isian Tanggal: ketuk membuka kalender, ketuk dua tanggal untuk rentang, satu tanggal untuk satu hari. */
 function aktFilterSheet(j){ const f=aktFilter(j), A=actNow();
+  S.aktDraft={j,a:f.a||'',d1:f.d1||'',d2:f.d2||'',mon:(f.d1||mfBln()+'-01').slice(0,7)};
   sheet(`<h3 style="font-size:18px;font-weight:800;margin-bottom:12px">Filter ${esc(j)}</h3>
-  <label class="field"><span>Pendaftaran Mitra</span><select class="input" id="af_a"><option value="">Semua</option>${A.map(a=>`<option value="${a.id}" ${f.a===a.id?'selected':''}>${esc(a.nama)}</option>`).join('')}</select></label>
-  <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:16px"><label class="field" style="margin:0"><span>Dari tanggal</span><input class="input" type="date" id="af_d1" value="${esc(f.d1||'')}"></label><label class="field" style="margin:0"><span>Sampai tanggal</span><input class="input" type="date" id="af_d2" value="${esc(f.d2||'')}"></label></div>
-  <div id="af_e"></div><button class="btn" onclick="aktFilterApply('${j}')">Terapkan</button>
+  <label class="field"><span>Pendaftaran Mitra</span><select class="input" onchange="S.aktDraft.a=this.value"><option value="">Semua</option>${A.map(a=>`<option value="${a.id}" ${f.a===a.id?'selected':''}>${esc(a.nama)}</option>`).join('')}</select></label>
+  <div class="field"><span>Tanggal</span><button type="button" class="input" id="af_tgl" aria-expanded="false" aria-controls="af_cal" onclick="aktCalToggle()" style="display:flex;align-items:center;gap:8px;text-align:left;width:100%"><span style="flex:1" id="af_lbl">${esc(aktRangeLabel(S.aktDraft))}</span>${I('calendar',18)}</button><div id="af_cal" hidden style="margin-top:8px"></div></div>
+  <button class="btn" style="margin-top:6px" onclick="aktFilterApply('${j}')">Terapkan</button>
   <button class="btn ghost" style="margin-top:8px" onclick="aktFilterReset('${j}')">Hapus filter</button>`); }
-function aktFilterApply(j){ const d1=$('#af_d1').value, d2=$('#af_d2').value;
-  if(d1&&d2&&d2<d1){ $('#af_e').innerHTML='<div class="err">Tanggal sampai tidak boleh sebelum tanggal dari.</div>'; return; }
-  S.aktf={...(S.aktf||{}),[j]:{a:$('#af_a').value,d1,d2}}; closeSheet(); render(false,true); }
+function aktCalToggle(){ const c=$('#af_cal'), open=c.hidden; c.hidden=!open; $('#af_tgl').setAttribute('aria-expanded',open); if(open) aktCalRender(); }
+function aktCalMon(d){ const [y,m]=S.aktDraft.mon.split('-').map(Number), n=new Date(y,m-1+d,1); S.aktDraft.mon=n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0'); aktCalRender(); }
+function aktCalPick(iso){ const d=S.aktDraft;
+  if(!d.d1||d.d2){ d.d1=iso; d.d2=''; } else if(iso<d.d1){ d.d1=iso; } else { d.d2=iso; }
+  $('#af_lbl').textContent=aktRangeLabel(d); aktCalRender();
+  if(d.d1&&d.d2) setTimeout(()=>{ const c=$('#af_cal'); if(c){ c.hidden=true; $('#af_tgl').setAttribute('aria-expanded','false'); } },250); }
+function aktCalRender(){ const d=S.aktDraft, [y,m]=d.mon.split('-').map(Number), first=new Date(y,m-1,1), lead=(first.getDay()+6)%7, days=new Date(y,m,0).getDate(), hi=d.d2||d.d1;
+  const cell=n=>{ const iso=y+'-'+String(m).padStart(2,'0')+'-'+String(n).padStart(2,'0'), a=d.d1===iso, b=(d.d2||d.d1)===iso, inr=d.d1&&iso>=d.d1&&iso<=(hi||d.d1);
+    return `<button type="button" onclick="aktCalPick('${iso}')" aria-label="${aktFmt(iso)}" aria-pressed="${a||b}" style="height:38px;border:0;font:inherit;font-size:14px;font-weight:${a||b?800:500};cursor:pointer;color:${a||b?'#fff':'var(--navy)'};background:${a||b?'var(--blue)':inr?'var(--blue-50)':'transparent'};border-radius:${a||b?'12px':inr?'4px':'12px'}">${n}</button>`; };
+  $('#af_cal').innerHTML=`<div class="card" style="padding:10px 10px 12px;box-shadow:none"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px"><button type="button" class="ib" onclick="aktCalMon(-1)" aria-label="Bulan sebelumnya">${I('left',20,2)}</button><b>${['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'][m-1]} ${y}</b><button type="button" class="ib" onclick="aktCalMon(1)" aria-label="Bulan berikutnya">${I('right',20,2)}</button></div>
+    <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center"><small class="muted" style="grid-column:auto">Sen</small><small class="muted">Sel</small><small class="muted">Rab</small><small class="muted">Kam</small><small class="muted">Jum</small><small class="muted">Sab</small><small class="muted">Min</small>${'<span></span>'.repeat(lead)}${Array.from({length:days},(_,i)=>cell(i+1)).join('')}</div>
+    <p class="hint" style="margin:8px 2px 0">${!d.d1||d.d2?'Ketuk tanggal awal, lalu tanggal akhir. Ketuk satu tanggal dua kali untuk satu hari.':'Ketuk tanggal akhir.'}</p></div>`; }
+function aktFilterApply(j){ const d=S.aktDraft; S.aktf={...(S.aktf||{}),[j]:{a:d.a,d1:d.d1,d2:d.d2||d.d1}}; closeSheet(); render(false,true); }
 function aktFilterReset(j){ S.aktf={...(S.aktf||{}),[j]:{}}; closeSheet(); render(false,true); }
 SCR['akt-mitra'] = p => {
   const j=p.jenis, A=actNow(), f=aktFilter(j), n=aktFilterN(j);
@@ -3806,7 +3820,7 @@ SCR['akt-mitra'] = p => {
   const fbtn=`<button class="ib" style="position:relative" onclick="aktFilterSheet('${j}')" aria-label="Filter ${j}${n?', '+n+' aktif':''}" aria-haspopup="dialog">${I('adjust',22,2)}${n?'<span style="position:absolute;top:6px;right:6px;width:9px;height:9px;border-radius:50%;background:var(--amber);border:2px solid #fff"></span>':''}</button>`;
   return {note:j+': ringkasan dan log bulan ini. Ikon filter di kanan atas membuka bottom sheet untuk menyaring per Pendaftaran Mitra dan rentang tanggal. Tombol Tambah Aktivitas membuka form; pendaftaran mitra dipilih lewat dropdown di form. Pertanyaan form diatur admin di dashboard (menu Form aktivitas mitra). Bisa dicatat berulang selama bulan berjalan.'+mfMonthNote(),
   html:`${appbar(j,{right:fbtn})}<main class="content">
-    ${n?`<p class="small muted" style="margin:0 2px 8px">Filter aktif: ${[f.a?esc((A.find(a=>a.id===f.a)||{}).nama||''):'',f.d1||f.d2?(f.d1||'…')+' sampai '+(f.d2||'…'):''].filter(Boolean).join(' · ')}</p>`:''}
+    ${n?`<p class="small muted" style="margin:0 2px 8px">Filter aktif: ${[f.a?esc((A.find(a=>a.id===f.a)||{}).nama||''):'',f.d1?aktRangeLabel(f):''].filter(Boolean).join(' · ')}</p>`:''}
     ${mfActivity(L,[j],'Belum ada '+j+' bulan ini.')}
   </main><footer class="actions"><button class="btn" onclick="act(()=>go('act-form',{jenis:'${j}'}))">${I('plus',18,2.2)} Tambah Aktivitas</button></footer>`};
 };
