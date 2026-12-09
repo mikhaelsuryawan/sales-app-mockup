@@ -3786,10 +3786,27 @@ SCR['act-detail'] = p => {
 };
 /* Info Mitra, Visit, dan Canvassing: dibuka dari Aktivitas saya. Pilih pendaftaran mitra, lalu isi form. */
 const aktCount = j => { const A=actNow(); return actLog().filter(x=>x.jenis===j&&x.bln===mfBln()&&A.some(a=>a.id===x.aid)).length; };
+/* Filter halaman Info Mitra, Visit, Canvassing: pendaftaran mitra dan rentang tanggal. Disimpan per jenis di S.aktf. */
+const aktIso = t => { const m=String(t||'').match(/^(\d{1,2}) (\S+) (\d{4})$/), i=m?RS_BLN.indexOf(m[2]):-1; return i<0?'':m[3]+'-'+String(i+1).padStart(2,'0')+'-'+m[1].padStart(2,'0'); };
+const aktFilter = j => (S.aktf||{})[j]||{};
+const aktFilterN = j => { const f=aktFilter(j); return (f.a?1:0)+(f.d1||f.d2?1:0); };
+function aktFilterSheet(j){ const f=aktFilter(j), A=actNow();
+  sheet(`<h3 style="font-size:18px;font-weight:800;margin-bottom:12px">Filter ${esc(j)}</h3>
+  <label class="field"><span>Pendaftaran Mitra</span><select class="input" id="af_a"><option value="">Semua</option>${A.map(a=>`<option value="${a.id}" ${f.a===a.id?'selected':''}>${esc(a.nama)}</option>`).join('')}</select></label>
+  <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:16px"><label class="field" style="margin:0"><span>Dari tanggal</span><input class="input" type="date" id="af_d1" value="${esc(f.d1||'')}"></label><label class="field" style="margin:0"><span>Sampai tanggal</span><input class="input" type="date" id="af_d2" value="${esc(f.d2||'')}"></label></div>
+  <div id="af_e"></div><button class="btn" onclick="aktFilterApply('${j}')">Terapkan</button>
+  <button class="btn ghost" style="margin-top:8px" onclick="aktFilterReset('${j}')">Hapus filter</button>`); }
+function aktFilterApply(j){ const d1=$('#af_d1').value, d2=$('#af_d2').value;
+  if(d1&&d2&&d2<d1){ $('#af_e').innerHTML='<div class="err">Tanggal sampai tidak boleh sebelum tanggal dari.</div>'; return; }
+  S.aktf={...(S.aktf||{}),[j]:{a:$('#af_a').value,d1,d2}}; closeSheet(); render(false,true); }
+function aktFilterReset(j){ S.aktf={...(S.aktf||{}),[j]:{}}; closeSheet(); render(false,true); }
 SCR['akt-mitra'] = p => {
-  const j=p.jenis, A=actNow(), L=actLog().filter(x=>x.jenis===j&&x.bln===mfBln()&&A.some(a=>a.id===x.aid));
-  return {note:j+': ringkasan dan log bulan ini. Tombol Tambah Aktivitas membuka form; pendaftaran mitra dipilih lewat dropdown di form. Pertanyaan form diatur admin di dashboard (menu Form aktivitas mitra). Bisa dicatat berulang selama bulan berjalan.'+mfMonthNote(),
-  html:`${appbar(j)}<main class="content">
+  const j=p.jenis, A=actNow(), f=aktFilter(j), n=aktFilterN(j);
+  const L=actLog().filter(x=>x.jenis===j&&x.bln===mfBln()&&A.some(a=>a.id===x.aid)).filter(x=>!f.a||x.aid===f.a).filter(x=>{ const d=aktIso(x.tgl); return (!f.d1||d>=f.d1)&&(!f.d2||d<=f.d2); });
+  const fbtn=`<button class="ib" style="position:relative" onclick="aktFilterSheet('${j}')" aria-label="Filter ${j}${n?', '+n+' aktif':''}" aria-haspopup="dialog">${I('adjust',22,2)}${n?'<span style="position:absolute;top:6px;right:6px;width:9px;height:9px;border-radius:50%;background:var(--amber);border:2px solid #fff"></span>':''}</button>`;
+  return {note:j+': ringkasan dan log bulan ini. Ikon filter di kanan atas membuka bottom sheet untuk menyaring per Pendaftaran Mitra dan rentang tanggal. Tombol Tambah Aktivitas membuka form; pendaftaran mitra dipilih lewat dropdown di form. Pertanyaan form diatur admin di dashboard (menu Form aktivitas mitra). Bisa dicatat berulang selama bulan berjalan.'+mfMonthNote(),
+  html:`${appbar(j,{right:fbtn})}<main class="content">
+    ${n?`<p class="small muted" style="margin:0 2px 8px">Filter aktif: ${[f.a?esc((A.find(a=>a.id===f.a)||{}).nama||''):'',f.d1||f.d2?(f.d1||'…')+' sampai '+(f.d2||'…'):''].filter(Boolean).join(' · ')}</p>`:''}
     ${mfActivity(L,[j],'Belum ada '+j+' bulan ini.')}
   </main><footer class="actions"><button class="btn" onclick="act(()=>go('act-form',{jenis:'${j}'}))">${I('plus',18,2.2)} Tambah Aktivitas</button></footer>`};
 };
