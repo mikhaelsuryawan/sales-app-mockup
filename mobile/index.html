@@ -3655,11 +3655,12 @@ const MF_KIND={'Visit':['pin','tan'],'Telepon':['phone','blue'],'WhatsApp':['cha
 function mfFilter(j){ cur().p.fj=cur().p.fj===j?'':j; render(false,true); }
 /* Ringkasan bulan berjalan dan daftar log. Tile menyaring log, baris log membuka detail isian. */
 function mfActivity(L,kinds,empty){
-  const f=cur().p.fj||'', rows=f?L.filter(x=>x.jenis===f):L;
+  /* Satu jenis (Info Mitra, Visit, Canvassing): tanpa tile jenis, hanya total bulan ini. */
+  const one=kinds.length===1, f=one?'':(cur().p.fj||''), rows=f?L.filter(x=>x.jenis===f):L;
   const sum=`<div class="mfsum"><div class="top"><b class="num">${L.length}</b><span>aktivitas bulan ini</span></div>
     <div class="mix" aria-hidden="true">${kinds.filter(j=>cnt(L,j)).map(j=>`<i class="tn-${MF_KIND[j][1]}" style="flex:${cnt(L,j)} 1 0"></i>`).join('')}</div>
-    <div class="tiles">${kinds.map(j=>`<button class="tile" aria-pressed="${f===j}" onclick="mfFilter('${j}')"><span class="ic tn-${MF_KIND[j][1]}">${I(MF_KIND[j][0],17,2.2)}</span><b class="num">${cnt(L,j)}</b><small>${j}</small></button>`).join('')}</div>
-    <p class="hint">${f?'Menampilkan '+f+'. Ketuk lagi untuk semua.':'Ketuk salah satu untuk menyaring log.'}</p></div>`;
+    ${one?'':`<div class="tiles">${kinds.map(j=>`<button class="tile" aria-pressed="${f===j}" onclick="mfFilter('${j}')"><span class="ic tn-${MF_KIND[j][1]}">${I(MF_KIND[j][0],17,2.2)}</span><b class="num">${cnt(L,j)}</b><small>${j}</small></button>`).join('')}</div>`}
+    ${one?'':`<p class="hint">${f?'Menampilkan '+f+'. Ketuk lagi untuk semua.':'Ketuk salah satu untuk menyaring log.'}</p>`}</div>`;
   const list=rows.length?`<div class="card mflog">${rows.map(x=>`<button onclick="mfLogDetail('${x.id}')" aria-label="Detail ${x.jenis} ${x.tgl} ${x.jam}"><span class="ico-tile ${MF_KIND[x.jenis][1]==='blue'?'':MF_KIND[x.jenis][1]}">${I(MF_KIND[x.jenis][0],19)}</span><span class="grow"><b>${x.jenis}${x.hasil&&x.hasil!=='Tersambung'?' · '+x.hasil:''}</b><small>${[x.tgl+', '+x.jam,esc(x.ket||x.lokasi||x.alasan||'')].filter(Boolean).join(' · ')}</small></span><span class="chev">${I('right',18,2.2)}</span></button>`).join('')}</div>`
     :`<div class="empty">${f&&L.length?'Belum ada '+f+' bulan ini.':empty}</div>`;
   return `<div class="sec-title">Aktivitas ${MF_BLN[mfBln()].label}</div>${sum}<div class="sec-title">Log aktivitas${f?' · '+f:''}</div>${list}`;
