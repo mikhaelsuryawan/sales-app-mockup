@@ -4658,7 +4658,7 @@ function pageActivity(q){ const b=q.bln||MF_NOW, u=q.u||'', qq=(q.q||'').toLower
     {label:'Dana tunai',render:r=>rp(r.dana),align:'r',sort:r=>r.dana},
     {label:'Aktivitas',render:r=>r.log.length?`<b class="fg tabular">${r.log.length}</b><span class="xs muted" style="display:block;white-space:nowrap">IM ${r.log.filter(x=>x.jenis==='Info Mitra').length} · V ${r.log.filter(x=>x.jenis==='Visit').length} · C ${r.log.filter(x=>x.jenis==='Canvassing').length}</span>`:'<span class="muted">Belum ada</span>',sort:r=>r.log.length},
     {label:'Status',render:r=>r.bln<MF_NOW?spill('Di Monitoring Mitra','success'):spill('Pendaftaran bulan ini','accent')},
-    {label:'Dibuat',k:'tgl',hide:true}]}),{acts:btn('Buka Monitoring Mitra',{v:'outline',size:'sm',icon:'users',on:"go('/mitra?tab=log')"})})}`}; }
+    {label:'Dibuat',k:'tgl',hide:true}]}))}`}; }
 function actPanel(id){ const a=mfActAll().find(x=>x.id===id); if(!a) return panelMissing('Pendaftaran Mitra');
   const L=actLogAll().filter(x=>x.aid===id), cnt=j=>L.filter(x=>x.jenis===j).length;
   openPanel(a.nama,`${panelHero({eyebrow:a.tgl,title:esc(a.nama),sub:esc(a.job)+' · '+esc(mfUser(a.u)),badge:a.bln<MF_NOW?spill('Di Monitoring Mitra','success'):spill('Pendaftaran Mitra','accent'),metrics:[['Info Mitra',cnt('Info Mitra')],['Visit',cnt('Visit')],['Canvassing',cnt('Canvassing')]]})}
