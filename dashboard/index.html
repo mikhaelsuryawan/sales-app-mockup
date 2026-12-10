@@ -4704,7 +4704,9 @@ const aktSaved=()=>shRead('aktForm',null)||{};
 /* dispForm: {clientId:[format]}. Klien tanpa key memakai dua format bawaan. Bentuk lama (array, {qs}, {clientId:[pertanyaan]}, {clientId:{r23,r24}}) dianggap tidak ada. */
 const dspFmtDefaults=()=>Object.entries(DISP_BAWAAN).map(([id,b])=>({id,nama:b.nama,roles:[b.role],qs:b.qs.map(q=>({...q})),bawaan:true,del:false,diubah:''}));
 const dispAll=()=>{ const c=shRead('dispForm',null), o={}; if(c&&typeof c==='object'&&!Array.isArray(c)) Object.entries(c).forEach(([cl,v])=>{ if(Array.isArray(v)&&v.length&&v.every(f=>f&&typeof f==='object'&&!Array.isArray(f)&&f.id&&f.nama&&Array.isArray(f.qs))) o[cl]=v; }); return o; };
-const dispFmts=cl=>dispAll()[cl]||dspFmtDefaults();
+/* Data contoh: BPR Mitra Usaha (cl2) tidak punya form aktivitas dispatcher. */
+const DISP_TANPA_FORM=['cl2'];
+const dispFmts=cl=>dispAll()[cl]||(DISP_TANPA_FORM.includes(cl)?[]:dspFmtDefaults());
 const dispFmtLive=cl=>dispFmts(cl).filter(f=>!f.del);
 /* Format untuk satu role di satu klien: yang dipetakan, atau format bawaan role itu (fallback). */
 const dispFmtOf=(cl,rid)=>{ const r=rid==='r24'?'r24':'r23', L=dispFmts(cl); return L.find(f=>!f.del&&(f.roles||[]).includes(r))||L.find(f=>f.id===(r==='r24'?'fmt-spggrab':'fmt-dispatcher'))||dspFmtDefaults().find(f=>f.roles.includes(r)); };
@@ -4790,7 +4792,7 @@ function dspMap(cl,rid,fid){ const f=fid?dispFmts(cl).find(x=>x.id===fid):null;
 function pageDispForm(q){
   const cl=dspCl(q), dL=dspClients(), fm=dispFmtLive(cl);
   const klien=`<div style="margin-bottom:16px;display:flex;gap:10px;flex-wrap:wrap;align-items:center"><span class="sm fg" style="font-weight:600">Klien</span>${dL.length>1?sel(dL.map(c=>[c.id,c.name]),cl,"setQ({cl:this.value})",{label:'Pilih klien',cls:'sm'}):`<span class="fg sm">${esc(cName(cl))}</span>${tag('Klien sendiri','neutral')}`}</div>`;
-  const warn=DISP_ROLES.filter(r=>!fm.some(f=>(f.roles||[]).includes(r))).map(r=>`<div style="margin-bottom:12px">${banner({tone:'warning',body:`${dspRole(r)} belum dipetakan ke format. Aplikasi memakai Format ${dspRole(r)} bawaan.`})}</div>`).join('');
+  const warn=(fm.length?DISP_ROLES:[]).filter(r=>!fm.some(f=>(f.roles||[]).includes(r))).map(r=>`<div style="margin-bottom:12px">${banner({tone:'warning',body:`${dspRole(r)} belum dipetakan ke format. Aplikasi memakai Format ${dspRole(r)} bawaan.`})}</div>`).join('');
   const rows=fm.map(f=>({...f,_id:f.id}));
   const tabel=card('Format form',dataTable('dspfmt',{rows,rowClick:r=>`dspFmtOpen('${cl}','${r.id}')`,colFilters:false,empty:'Belum ada format.',cols:[
       {label:'Nama format',render:r=>`<span class="fg" style="font-weight:500">${esc(r.nama)}</span>`,prim:true,sort:r=>r.nama},
@@ -4801,7 +4803,7 @@ function pageDispForm(q){
   const peta=card('Pemetaan role',`<div class="rows">${DISP_ROLES.map(r=>{ const cur=fm.find(f=>(f.roles||[]).includes(r));
       return `<div class="rowlink" style="cursor:default;gap:12px;flex-wrap:wrap"><span style="min-width:110px">${dspPeranTag(dspRole(r))}</span><span class="xs muted">memakai</span><span style="flex:1;min-width:200px">${sel([['','Belum dipetakan (Format '+dspRole(r)+' bawaan)'],...fm.map(f=>[f.id,f.nama])],cur?cur.id:'',`dspMap('${cl}','${r}',this.value)`,{label:'Format untuk '+dspRole(r),cls:'sm'})}</span></div>`; }).join('')}</div>`,
     {desc:'Dalam satu klien, satu role hanya memakai satu format.'});
-  return {title:'Form Aktivitas Dispatcher',html:`${klien}${warn}${tabel}<div style="height:16px"></div>${peta}`};
+  return {title:'Form Aktivitas Dispatcher',html:`${klien}${warn}${tabel}${fm.length?`<div style="height:16px"></div>${peta}`:''}`};
 }
 function mtTab(t){ setQ({tab:t,q:'',st:''}); }
 const pageMitra=q=>{ const tab=q.tab||'mitra';
