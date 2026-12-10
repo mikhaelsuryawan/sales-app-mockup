@@ -4704,9 +4704,9 @@ const aktSaved=()=>shRead('aktForm',null)||{};
 /* dispForm: {clientId:[format]}. Klien tanpa key memakai dua format bawaan. Bentuk lama (array, {qs}, {clientId:[pertanyaan]}, {clientId:{r23,r24}}) dianggap tidak ada. */
 const dspFmtDefaults=()=>Object.entries(DISP_BAWAAN).map(([id,b])=>({id,nama:b.nama,roles:[b.role],qs:b.qs.map(q=>({...q})),bawaan:true,del:false,diubah:''}));
 const dispAll=()=>{ const c=shRead('dispForm',null), o={}; if(c&&typeof c==='object'&&!Array.isArray(c)) Object.entries(c).forEach(([cl,v])=>{ if(Array.isArray(v)&&v.length&&v.every(f=>f&&typeof f==='object'&&!Array.isArray(f)&&f.id&&f.nama&&Array.isArray(f.qs))) o[cl]=v; }); return o; };
-/* Data contoh: BPR Mitra Usaha (cl2) tidak punya form aktivitas dispatcher. */
-const DISP_TANPA_FORM=['cl2'];
-const dispFmts=cl=>dispAll()[cl]||(DISP_TANPA_FORM.includes(cl)?[]:dspFmtDefaults());
+/* Format bawaan hanya untuk klien yang punya user Dispatcher atau SPG Grab. */
+const dispPakai=cl=>DISP_USERS.some(u=>u.cl===cl);
+const dispFmts=cl=>dispAll()[cl]||(dispPakai(cl)?dspFmtDefaults():[]);
 const dispFmtLive=cl=>dispFmts(cl).filter(f=>!f.del);
 /* Format untuk satu role di satu klien: yang dipetakan, atau format bawaan role itu (fallback). */
 const dispFmtOf=(cl,rid)=>{ const r=rid==='r24'?'r24':'r23', L=dispFmts(cl); return L.find(f=>!f.del&&(f.roles||[]).includes(r))||L.find(f=>f.id===(r==='r24'?'fmt-spggrab':'fmt-dispatcher'))||dspFmtDefaults().find(f=>f.roles.includes(r)); };
