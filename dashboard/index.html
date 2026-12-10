@@ -4796,7 +4796,6 @@ function pageDispForm(q){
       {label:'Nama format',render:r=>`<span class="fg" style="font-weight:500">${esc(r.nama)}</span>`,prim:true,sort:r=>r.nama},
       {label:'Pertanyaan',render:r=>`<span class="tabular">${r.qs.length} pertanyaan</span>`,sort:r=>r.qs.length},
       {label:'Dipetakan ke',render:r=>(r.roles||[]).length?`<span style="display:flex;gap:6px;flex-wrap:wrap">${r.roles.map(x=>dspPeranTag(dspRole(x))).join('')}</span>`:'<span class="muted">–</span>'},
-      {label:'Bawaan',render:r=>r.bawaan?tag('Bawaan','neutral'):'<span class="muted">–</span>'},
       {label:'Diubah',render:r=>r.diubah?`<span class="tabular">${fmtTgl(r.diubah)}</span>`:'<span class="muted">–</span>',sort:r=>r.diubah||''}]}),
     {desc:'Tiap format berisi pertanyaan form Buat Aktivitas. Perubahan berlaku untuk pencatatan berikutnya; hasil input lama tidak berubah. Maksimal '+DISP_MAX_Q+' pertanyaan per format.',acts:btn('Tambah format',{perm:'master.edit',v:'accent',size:'sm',icon:'plus',on:`dspFmtOpen('${cl}','')`})});
   const peta=card('Pemetaan role',`<div class="rows">${DISP_ROLES.map(r=>{ const cur=fm.find(f=>(f.roles||[]).includes(r));
