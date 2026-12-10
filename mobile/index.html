@@ -629,7 +629,7 @@ const PRODUCTS = [
   {id:'mc85',name:'Mesin Cuci Top Load 8,5 kg',sku:'AR-MC85',cat:'Mesin Cuci',price:2199000},
   {id:'ac1', name:'AC Inverter 1 PK',sku:'AR-AC1PK',cat:'AC',price:4599000},
   {id:'ap30',name:'Air Purifier Puraklin',sku:'AR-AP30',cat:'Air Purifier',price:1799000},
-  {id:'pb2',name:'Paket TV + Air Purifier',sku:'AR-PKT-TVAP',cat:'Paket',price:5399000,is_bundle:true,bundle_items:[{product_id:'tv43',name:'VISTARA Full HD TV 43"',qty:1},{product_id:'ap30',name:'Air Purifier Puraklin',qty:1}]}
+  {id:'pb2',name:'Paket TV + Air Purifier',sku:'AR-PKT-TVAP',cat:'Paket',price:5399000,is_bundle:true,store_ids:[],bundle_items:[{product_id:'tv43',name:'VISTARA Full HD TV 43"',qty:1},{product_id:'ap30',name:'Air Purifier Puraklin',qty:1}]}
 ];
 const CANVAS_PRODUCTS = [
   {id:'rc18',name:'Rice Cooker 1,8 L',sku:'AR-RC18',price:459000},
@@ -637,7 +637,7 @@ const CANVAS_PRODUCTS = [
   {id:'st3', name:'Setrika Listrik',sku:'AR-ST03',price:179000},
   {id:'kp16',name:'Kipas Angin Dinding 16"',sku:'AR-KP16',price:299000},
   {id:'ds72',name:'Dispenser Galon Bawah',sku:'AR-DS72',price:1150000},
-  {id:'pb1',name:'Paket Dapur Hemat',sku:'KR-PKT-DPR',price:799000,is_bundle:true,bundle_items:[{product_id:'rc18',name:'Rice Cooker 1,8 L',qty:1},{product_id:'bl11',name:'Blender 1 L',qty:1}]}
+  {id:'pb1',name:'Paket Dapur Hemat',sku:'KR-PKT-DPR',price:799000,is_bundle:true,store_ids:['c1','c2'],bundle_items:[{product_id:'rc18',name:'Rice Cooker 1,8 L',qty:1},{product_id:'bl11',name:'Blender 1 L',qty:1}]}
 ];
 const PROMOS = [
   {id:'p1',name:'Cashback e-wallet Rp300.000',type:'cashback',products:['tv50'],value:300000,needCustomer:true},
@@ -806,6 +806,9 @@ const prodById = id => PRODUCTS.find(p=>p.id===id) || CANVAS_PRODUCTS.find(p=>p.
 const bdlChip = p => p?.is_bundle?' <span class="chip blue">Bundling</span>':'';
 const bdlIsi = p => p?.is_bundle?`<div class="s num">Isi: ${p.bundle_items.map(c=>`${esc(c.name)} ×${c.qty}`).join(', ')}</div>`:'';
 const bdlOpt = p => p.is_bundle?' · Bundling':'';
+/* Bundling bisa dibatasi ke toko tertentu; store_ids kosong berarti semua toko client. Dipakai hanya di layar yang punya konteks toko. */
+const bdlDiToko = (p,toko) => !p?.is_bundle||!p.store_ids?.length||allToko().some(t=>t.name===toko&&p.store_ids.includes(t.id));
+const bdlSaring = (items,toko) => { Object.keys(items).forEach(id=>{ if(!bdlDiToko(prodById(id),toko)) delete items[id]; }); };
 const esc = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const val = id => (document.getElementById(id)?.value||'').trim();
 const SHARE_KEY='salesapp.shared.v1';
@@ -1978,7 +1981,7 @@ function invEdit(i){ const l=S.cart.inv.lines[i];
   <div class="row" style="gap:10px;margin-top:14px"><button class="btn danger" style="width:auto" onclick="invDel(${i})">${I('trash',18)}</button><button class="btn" onclick="invSave(${i})">Simpan</button></div>`); }
 function invSave(i){ const l=S.cart.inv.lines[i]; const q=parseInt(val('ie_q'))||0, p=parseInt(val('ie_p').replace(/\D/g,''))||0; if(q<1||p<1){ toast('Isi qty dan harga','alert'); return; } l.q=q; l.price=p; l.conf=100; closeSheet(); render(false,true); }
 function invDel(i){ S.cart.inv.lines.splice(i,1); closeSheet(); render(false,true); toast('Baris dihapus'); }
-function invAddSheet(){ const list=(role()==='canvas'?CANVAS_PRODUCTS:PRODUCTS);
+function invAddSheet(){ const list=(role()==='canvas'?CANVAS_PRODUCTS:PRODUCTS).filter(x=>bdlDiToko(x,S.cart.toko));
   sheet(`<h3 style="font-size:18px;font-weight:800;margin-bottom:12px">Tambah baris</h3><label class="field"><span>Produk</span><select class="input" id="ia_p">${list.map(x=>`<option value="${x.id}">${x.name} (${x.sku})${bdlOpt(x)}</option>`).join('')}</select></label>
   <div class="row" style="gap:10px"><label class="field grow"><span>Qty</span><input class="input" id="ia_q" inputmode="numeric" value="1"></label><label class="field grow" style="flex:2"><span>Harga di invoice</span><input class="input" id="ia_h" inputmode="numeric" placeholder="Rp" oninput="const d=this.value.replace(/\\D/g,'');this.value=d?(+d).toLocaleString('id-ID'):''"></label></div>
   <button class="btn" onclick="invAdd()">Tambah</button>`); }
@@ -2097,7 +2100,7 @@ SCR['jual-produk'] = p => {
   html:`${appbar('Pilih produk')}<main class="content">
     <p class="small muted" style="margin:0 2px 10px">${r==='canvas'?'Toko dari check-in':'Langkah 2 dari 3'} · ${esc(S.cart.toko)} · harga dan diskon otomatis, hanya jumlah yang bisa diubah</p>
     <div class="row" style="gap:8px;margin-bottom:12px"><div style="position:relative;flex:1"><span style="position:absolute;left:14px;top:14px;z-index:1;pointer-events:none;display:flex;color:var(--muted)">${I('search',20)}</span><input class="input" style="padding-left:44px" placeholder="Cari produk atau SKU" value="${esc(p.q||'')}" oninput="cur().p.q=this.value;clearTimeout(window._qs);window._qs=setTimeout(()=>{render(false,true);const i=document.querySelector('.content input');i.focus();i.setSelectionRange(i.value.length,i.value.length)},250)"></div></div>
-    <div class="list">${list.filter(x=>!q||(x.name+x.sku).toLowerCase().includes(q)).map(x=>{const n=S.cart.items[x.id]||0; const pr=r==='spg'?PROMOS.filter(pp=>pp.products.includes(x.id)):[]; const st=r==='canvas'&&membawaBarang()?S.stock[x.id].good:null; const solo=pr.length>1&&pr.some(z=>z.solo); const pick=S.cart.pick?.[x.id]||pr[0]?.id;
+    <div class="list">${list.filter(x=>bdlDiToko(x,S.cart.toko)&&(!q||(x.name+x.sku).toLowerCase().includes(q))).map(x=>{const n=S.cart.items[x.id]||0; const pr=r==='spg'?PROMOS.filter(pp=>pp.products.includes(x.id)):[]; const st=r==='canvas'&&membawaBarang()?S.stock[x.id].good:null; const solo=pr.length>1&&pr.some(z=>z.solo); const pick=S.cart.pick?.[x.id]||pr[0]?.id;
       const promoHtml = solo&&n
         ? `<div class="small muted" style="margin-top:6px">Promo tidak bisa digabung, pilih sesuai pilihan pelanggan:</div><div class="opts" style="margin-top:6px">${pr.map(pp=>`<button class="opt ${pick===pp.id?'on':''}" style="padding:5px 10px;font-size:12px" onclick="pickPromo('${x.id}','${pp.id}')">${pp.name}</button>`).join('')}</div>`
         : pr.map(pp=>`<span class="chip tan" style="margin-top:6px">${I(pp.type==='gift'?'gift':'tag',13,2)} ${pp.name}</span>`).join(' ')+(solo?' <span class="small muted">pilih salah satu</span>':'');
@@ -2202,7 +2205,7 @@ function prodSheet(mode){
   prodFilter(mode);
 }
 function prodFilter(mode){
-  const q=val('ls_q').toLowerCase(), L=(mode==='rt'?rtCat():mode==='ul'?CANVAS_PRODUCTS.filter(x=>S.bawa[x.id]>0):CANVAS_PRODUCTS).filter(p=>!q||(p.name+' '+p.sku).toLowerCase().includes(q));
+  const q=val('ls_q').toLowerCase(), L=(mode==='rt'?rtCat().filter(x=>bdlDiToko(x,S.rt.toko)):mode==='ul'?CANVAS_PRODUCTS.filter(x=>S.bawa[x.id]>0):CANVAS_PRODUCTS).filter(p=>!q||(p.name+' '+p.sku).toLowerCase().includes(q));
   $('#ls_list').innerHTML=L.map(p=>`<button class="li" onclick="prodPick('${mode}','${p.id}')"><div class="grow"><div class="t">${esc(p.name)}${bdlChip(p)}</div><div class="s">${p.sku} · ${rp(p.price)}</div>${bdlIsi(p)}</div>${I('plus',20,2.2)}</button>`).join('')||'<div class="empty">Produk tidak ditemukan.</div>';
 }
 function prodPick(mode,id){
@@ -2409,7 +2412,7 @@ SCR.pesanan = p => {
     <div class="list">${list.map(o=>`<button class="li" onclick="go('order-detail',{id:'${o.id}'})"><div class="grow"><div class="t">${o.toko}</div><div class="s">${o.id} · kirim ${o.ship}</div></div><div class="r"><b class="num">${rpShort(o.total)}</b><div style="margin-top:4px">${chip(o.status,o.tone)}</div></div></button>`).join('')}</div>
   </main><footer class="actions"><button class="btn ${isLocked()?'locked':''}" onclick="act(()=>startOrder())">${I(isLocked()?'lock':'plus',20)} Buat pesanan</button></footer>`};
 };
-function pickOrderToko(id){ S.ord.toko=tokoById(id).name; go('order-produk'); }
+function pickOrderToko(id){ S.ord.toko=tokoById(id).name; bdlSaring(S.ord.items,S.ord.toko); go('order-produk'); }
 SCR['order-toko'] = () => ({note:'Buat pesanan, langkah 1: pilih toko dari master data (BRD 2.8). Kategori toko menentukan harga. <span class="tagx">Usulan</span>Toko yang belum terdaftar bisa diusulkan ke admin.',
   html:`${appbar('Pilih toko')}<main class="content"><p class="small muted" style="margin:0 2px 12px">Langkah 1 dari 3</p>
   ${tokoPicker('order','pickOrderToko')}</main>`});
@@ -2419,7 +2422,7 @@ SCR['order-produk'] = () => {
   return {note:'Langkah 2: pilih produk dan jumlah pesanan. Harga mengikuti region dan kategori toko. <span class="tagx">Usulan</span>Kalau toko pernah pesan, ada pintasan <b>Isi sama</b> dari pesanan terakhir.',
   html:`${appbar('Produk pesanan')}<main class="content"><p class="small muted" style="margin:0 2px 12px">Toko dari check-in · ${esc(S.ord.toko)} · harga ${tokoByName(S.ord.toko)?.cat||'standar'}, hanya jumlah yang bisa diubah</p>
   ${(()=>{const last=S.orders.find(o=>o.toko===S.ord.toko);return last&&!cnt?`<div class="banner blue" style="margin-bottom:12px">${I('refresh',18)}<span>Pesanan terakhir toko ini (${last.date}): ${last.items.map(i=>prodById(i.id).name+' ×'+i.q).join(', ')}. <a class="link" onclick="S.ord.items=Object.fromEntries(S.orders.find(o=>o.id==='${last.id}').items.map(i=>[i.id,i.q]));render(false,true)">Isi sama</a></span></div>`:''})()}
-  <div class="list">${PRODUCTS.map(x=>{const n=S.ord.items[x.id]||0;return `<div class="li"><div class="grow"><div class="t">${x.name}${bdlChip(x)}</div><div class="s">${x.sku} · <b class="num" style="color:var(--ink)">${rp(priceAt(x,S.ord.toko))}</b></div>${bdlIsi(x)}</div><div class="stepper"><button onclick="setOQ('${x.id}',-1)" ${n?'':'disabled'} aria-label="Kurangi">${I('minus',18,2.2)}</button><span class="num">${n}</span><button onclick="setOQ('${x.id}',1)" aria-label="Tambah">${I('plus',18,2.2)}</button></div></div>`}).join('')}</div>
+  <div class="list">${PRODUCTS.filter(x=>bdlDiToko(x,S.ord.toko)).map(x=>{const n=S.ord.items[x.id]||0;return `<div class="li"><div class="grow"><div class="t">${x.name}${bdlChip(x)}</div><div class="s">${x.sku} · <b class="num" style="color:var(--ink)">${rp(priceAt(x,S.ord.toko))}</b></div>${bdlIsi(x)}</div><div class="stepper"><button onclick="setOQ('${x.id}',-1)" ${n?'':'disabled'} aria-label="Kurangi">${I('minus',18,2.2)}</button><span class="num">${n}</span><button onclick="setOQ('${x.id}',1)" aria-label="Tambah">${I('plus',18,2.2)}</button></div></div>`}).join('')}</div>
   </main><footer class="actions"><div class="grow"><div class="small muted">${cnt} unit</div><b class="num" style="font-size:17px">${rp(tot)}</b></div><button class="btn" style="width:auto" ${cnt?'':'disabled'} onclick="go('order-konfirmasi')">Lanjut</button></footer>`};
 };
 SCR['order-konfirmasi'] = () => {
@@ -4189,7 +4192,7 @@ const MASTER_DEF={
     ['Perawatan Rumah Tangga','BERSIH',''],['Sabun Cuci','BERSIH','Perawatan Rumah Tangga'],['Pembersih Lantai','BERSIH','Perawatan Rumah Tangga'],
     // Kategori demo untuk nota OCR di luar elektronik; tidak ikut display share.
     ...['Makanan','Minuman','Susu','Perawatan Tubuh','Komponen Elektronik'].map(n=>[n,'KIRANA','','Tidak'])].map(([name,brand,parent,share])=>({name,brand,parent,share:share||'Ya'})),
-  produk:[['tv50','ARUNIKA','Google TV'],['tv43','ARUNIKA','LED TV'],['kl2p','ARUNIKA','Inverter'],['mc85','ARUNIKA','Top Load'],['ac1','ARUNIKA','AC Inverter'],['ap30','ARUNIKA','Air Purifier'],['rc18','KIRANA','Rice Cooker'],['bl11','KIRANA','Blender'],['kp16','KIRANA','Kipas Angin'],['ds72','KIRANA','Dispenser'],['pb2','ARUNIKA','LED TV'],['pb1','KIRANA','Rice Cooker']].map(([id,brand,kat])=>{ const p=prodById(id); return {id,name:p.name,sku:p.sku,price:p.price,brand,kat,is_bundle:p.is_bundle,bundle_items:p.bundle_items}; })
+  produk:[['tv50','ARUNIKA','Google TV'],['tv43','ARUNIKA','LED TV'],['kl2p','ARUNIKA','Inverter'],['mc85','ARUNIKA','Top Load'],['ac1','ARUNIKA','AC Inverter'],['ap30','ARUNIKA','Air Purifier'],['rc18','KIRANA','Rice Cooker'],['bl11','KIRANA','Blender'],['kp16','KIRANA','Kipas Angin'],['ds72','KIRANA','Dispenser'],['pb2','ARUNIKA','LED TV'],['pb1','KIRANA','Rice Cooker']].map(([id,brand,kat])=>{ const p=prodById(id); return {id,name:p.name,sku:p.sku,price:p.price,brand,kat,is_bundle:p.is_bundle,bundle_items:p.bundle_items,store_ids:p.store_ids}; })
     .concat([['fm1','Teh Botol Segar 450 ml','SG-TB450',5500,'SEGAR','Teh Siap Minum'],['fm2','Kopi Susu Segar Kaleng 240 ml','SG-KS240',9500,'SEGAR','Kopi'],['fm3','Air Mineral Segar 600 ml','SG-AM600',3500,'SEGAR','Air Mineral'],
       ['fm5','Mi Goreng Spesial Gurih 85 g','GN-MG85',3200,'GURIH NUSA','Mi Instan'],['fm6','Biskuit Krim Coklat 130 g','GN-BK130',9800,'GURIH NUSA','Biskuit'],['fm7','Bumbu Racik Ayam 20 g','GN-BR20',2500,'GURIH NUSA','Bumbu'],
       ['fm8','Sabun Cuci Piring Bersih 800 ml','BR-SC800',16500,'BERSIH','Sabun Cuci'],['fm10','Pembersih Lantai Bersih Pinus 1 L','BR-PL1L',21900,'BERSIH','Pembersih Lantai']].map(([id,name,sku,price,brand,kat])=>({id,name,sku,price,brand,kat}))),
@@ -4437,7 +4440,7 @@ function fDelItem(i){ if(S.sf.it.length<2) return; S.sf.it.splice(i,1); render(f
 const tokoProd = () => { const m=shRead('outlet',{})[U()?.place], all=mProd().filter(q=>isFmcgPromo()?q.brand==='KIRANA':q.brand==='ARUNIKA'); return m?all.filter(q=>m.includes(q.id)||true):all; };
 function fNameIn(k,i,txt){ const f=formFields().find(x=>x.key===k), st=fStore(f,i); st.v[k]=txt; st.new=false; const q=txt.trim().toLowerCase(), box=document.getElementById('sg_'+(isItem(f)?i:'s'));
   if(!box) return; if(!q){ box.hidden=true; box.innerHTML=''; return; }
-  const L=tokoProd().filter(x=>(x.name+' '+x.sku).toLowerCase().includes(q)).slice(0,5), exact=L.some(x=>x.name.toLowerCase()===q);
+  const L=tokoProd().filter(x=>bdlDiToko(x,spgToko().name)).filter(x=>(x.name+' '+x.sku).toLowerCase().includes(q)).slice(0,5), exact=L.some(x=>x.name.toLowerCase()===q);
   box.innerHTML=L.map(x=>`<button type="button" class="li" onclick="fPickProd('${k}',${isItem(f)?i:'null'},'${x.id}')"><div class="grow"><div class="t">${esc(x.name)}${bdlChip(x)}</div><div class="s">${esc(x.sku)} · ${esc(katName(x.brand+'/'+prodPath(x)))}</div>${bdlIsi(x)}</div>${I('plus',18,2.2)}</button>`).join('')+(exact?'':`<button type="button" class="li" onclick="fNewProd('${k}',${isItem(f)?i:'null'})"><div class="ico-tile tan">${I('plus',18,2.2)}</div><div class="grow"><div class="t">Tambah Baru</div><div class="s">Pakai “${esc(txt.trim())}” sebagai produk baru</div></div></button>`);
   box.hidden=false; }
 function fPickProd(k,i,id){ const f=formFields().find(x=>x.key===k), st=fStore(f,i), pr=mProd().find(x=>x.id===id), kf=formFields().find(x=>x.src==='katprod');

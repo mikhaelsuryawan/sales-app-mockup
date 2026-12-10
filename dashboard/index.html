@@ -2919,7 +2919,7 @@ function impPick(inp){ const f=inp.files&&inp.files[0]; if(!f||!IMP) return;
   const b=document.getElementById('imp_ok'); b.disabled=false; b.textContent='Impor '+ok+' baris'; }
 function impSave(){ if(!IMP||!IMP.n) return; const {what,n,file}=IMP;
   act('import/'+what,{run:()=>{},audit:`Import Excel ${what.toLowerCase()} (${file}, ${n} baris)`,toast:['Import berhasil',`${n} baris ${what.toLowerCase()} tersimpan.`]}); IMP=null; }
-function uploadModal(what){ openModal(`<h2 class="pt">Upload ${what.toLowerCase()}<i>.</i></h2><p class="muted sm" style="margin:6px 0 16px">Gunakan template agar kolom sesuai. Baris yang tidak valid ditandai dan tidak disimpan.</p>
+function uploadModal(what){ openModal(`<h2 class="pt">Upload ${what.toLowerCase()}<i>.</i></h2><p class="muted sm" style="margin:6px 0 16px">Gunakan template agar kolom sesuai. Baris yang tidak valid ditandai dan tidak disimpan.${what==='Mapping produk toko'?' Baris bundling ke toko di luar pilihannya ditolak.':''}</p>
   <button class="tile" style="width:100%;border:1.5px dashed var(--line-strong);display:flex;gap:10px;align-items:center;justify-content:center;height:90px;font-weight:600;color:var(--accent-text)" onclick="this.outerHTML='<div class=&quot;tile&quot; style=&quot;display:flex;gap:10px;align-items:center&quot;><span style=&quot;flex:1&quot;><b class=&quot;fg&quot;>${what.toLowerCase().replace(/ /g,'_')}_okt.xlsx</b><span class=&quot;xs muted&quot; style=&quot;display:block&quot;>24 baris · 22 valid · 2 perlu diperbaiki</span></span></div>';document.getElementById('upok').disabled=false">${I('up',18)} Pilih file</button>
   <div class="dlg-f">${btn('Batal',{v:'outline',on:'closeLayer()'})}${btn('Simpan 22 baris',{v:'accent',dis:true,attrs:'id="upok"',on:`closeLayer();toast('${what} diupload','22 baris tersimpan, 2 baris dilewati.')`})}</div>`); }
 
@@ -4887,7 +4887,7 @@ MD.sektor=[
 const codeNext=(pre,arr)=>pre+'-'+String(arr.reduce((m,r)=>Math.max(m,+String(r.code||'').split('-')[1]||0),0)+1).padStart(4,'0');
 MD.produk=[]; MD.mapping=[];
 MD.katprod.push({id:'kp143',name:'Small Appliances',brand:'KIRANA',parent:'',cakupan:'Client',client:'cl1',share:'Ya',status:'Aktif'},{id:'kp140',name:'Telepon Seluler',brand:'',parent:'',cakupan:'General',share:'Ya',status:'Aktif'},{id:'kp141',name:'Smartphone',brand:'',parent:'Telepon Seluler',cakupan:'General',share:'Ya',status:'Aktif'},{id:'kp142',name:'Produk FMCG Umum',brand:'',parent:'',cakupan:'General',share:'Ya',status:'Aktif'});
-const mkProd=(name,sku,sektor,ex={})=>{ const r={id:ex.id||'prd'+(MD.produk.length+1),name,sku,sektor,price:ex.price||0,lvl:ex.lvl||'C',inc:ex.inc||0,status:'Aktif',bundling:false,komponen:[]}; r.code=codeNext('MD',MD.produk); MD.produk.push(r); return r; };
+const mkProd=(name,sku,sektor,ex={})=>{ const r={id:ex.id||'prd'+(MD.produk.length+1),name,sku,sektor,price:ex.price||0,lvl:ex.lvl||'C',inc:ex.inc||0,status:'Aktif',bundling:false,komponen:[],tokoIds:[]}; r.code=codeNext('MD',MD.produk); MD.produk.push(r); return r; };
 const mkMap=(produk,client,toko,harga,kategori='')=>{ const r={id:'mpt'+(MD.mapping.length+1),produk,client,toko,harga,kategori,foto:'',status:'Aktif'}; r.code=codeNext('MPT',MD.mapping); MD.mapping.push(r); return r; };
 { const flag=mkProd('Ponsel Flagship X Pro Max','PX-PM-256','Elektronik',{price:24999000,lvl:'A',inc:100000});
   mkMap(flag.id,'cl8','dg_a','','kp141'); mkMap(flag.id,'cl8','dg_b',25499000,'kp141'); mkMap(flag.id,'cl9','dg_c',24799000,'kp141');
@@ -4899,10 +4899,10 @@ const mkMap=(produk,client,toko,harga,kategori='')=>{ const r={id:'mpt'+(MD.mapp
     outletMap(t.id).forEach(pid=>{ const p=all.find(x=>x.id===pid); if(p) { const hv=Math.round(p.price*fk/1000)*1000; mkMap(pmOf[pid],prodClient(p)||t.client,t.id,hv===p.price?'':hv,katOf[pid]); } }); }); }
 /* Produk bundling contoh: satu produk master berisi minimal dua produk milik client yang sama. */
 { const tk=TOKO.find(t=>tokoClients(t).includes('cl1')&&!['dg_a','dg_b','dg_c'].includes(t.id));
-  [['pb1','Paket Dapur Hemat','KR-PKT-DPR',799000,['rc18','bl11']],['pb2','Paket TV + Air Purifier','AR-PKT-TVAP',5399000,['tv43','ap30']]].forEach(([id,name,sku,price,isi])=>{
+  [['pb1','Paket Dapur Hemat','KR-PKT-DPR',799000,['rc18','bl11'],['c1','c2']],['pb2','Paket TV + Air Purifier','AR-PKT-TVAP',5399000,['tv43','ap30'],[]]].forEach(([id,name,sku,price,isi,tokoIds])=>{
     const m=mkProd(name,sku,'Elektronik',{id,price,lvl:'B',inc:40000});
-    Object.assign(m,{bundling:true,client:'cl1',komponen:isi.map(produkId=>({produkId,qty:1})),kategoriRef:MD.produk.find(x=>x.id===isi[0]).kategoriRef});
-    if(tk) mkMap(m.id,'cl1',tk.id,'',m.kategoriRef); }); }
+    Object.assign(m,{bundling:true,client:'cl1',tokoIds,komponen:isi.map(produkId=>({produkId,qty:1})),kategoriRef:MD.produk.find(x=>x.id===isi[0]).kategoriRef});
+    (tokoIds.length?tokoIds:tk?[tk.id]:[]).forEach(t=>mkMap(m.id,'cl1',t,'',m.kategoriRef)); }); }
 /* Kategori produk di master: jalur, level, dan jumlah level pohonnya. Laporan membaca PRODUCTS yang diturunkan dari master produk. */
 const katChain=k=>{ const c=[k]; let g=0; while(c[0].parent&&g++<30){ const up=katParentOf(c[0]); if(!up) break; c.unshift(up); } return c; };
 const katPathText=k=>katChain(k).map(x=>x.name).join(' › ');
@@ -4913,7 +4913,7 @@ function pmKatSync(){ const v=document.getElementById('f_kategori').value, el=do
 const katOptsFor=cl=>cl?[['','Pilih kategori'],...live('katprod').filter(k=>k.status==='Aktif'&&(k.cakupan==='General'||brandClient(k.brand)===cl)).map(k=>[k.id,katScope(k)+' › '+katPathText(k)+' (Level '+katLevel(k)+')']).sort((a,b)=>a[1].localeCompare(b[1]))]:[['','Pilih client dulu']];
 function syncProducts(){ const fm=new Set(FM_PROD.map(x=>x.id)), katBy={}; PRODUCTS.length=0;
   MD.mapping.forEach(x=>{ if(!x.del&&x.status==='Aktif'&&x.kategori&&!katBy[x.produk]) katBy[x.produk]=x.kategori; });
-  live('produk').filter(m=>!fm.has(m.id)).forEach(m=>{ const k=MD.katprod.find(x=>x.id===(katBy[m.id]||m.kategoriRef))||{}; PRODUCTS.push({...(m.bundling?{client:m.client,bundling:true,komponen:m.komponen}:{}),id:m.id,name:m.name,sku:m.sku||'–',cat:k.name?katChain(k)[0].name:'–',price:m.price||0,lvl:m.lvl||'C',inc:m.inc||0,brand:k.brand||'',kp:k.parent?k.name:'',sektor:m.sektor,status:m.status}); }); }
+  live('produk').filter(m=>!fm.has(m.id)).forEach(m=>{ const k=MD.katprod.find(x=>x.id===(katBy[m.id]||m.kategoriRef))||{}; PRODUCTS.push({...(m.bundling?{client:m.client,bundling:true,komponen:m.komponen,tokoIds:m.tokoIds||[]}:{}),id:m.id,name:m.name,sku:m.sku||'–',cat:k.name?katChain(k)[0].name:'–',price:m.price||0,lvl:m.lvl||'C',inc:m.inc||0,brand:k.brand||'',kp:k.parent?k.name:'',sektor:m.sektor,status:m.status}); }); }
 const effHarga=m=>m.harga>0?m.harga:(pmOne(m.produk).price||0);
 const priceAt=(pid,tokoId)=>{ const m=MD.mapping.find(x=>!x.del&&x.status==='Aktif'&&x.produk===pid&&x.toko===tokoId); return m?effHarga(m):((PRODUCTS.find(p=>p.id===pid)||{}).price||0); };
 /* Foto contoh: ilustrasi SVG sederhana (data fiktif, tanpa gambar asli). */
@@ -4950,7 +4950,7 @@ MD.produk.forEach(m=>{ if(m.foto) return; const rule=FOTO_RULES.find(([re])=>re.
 const pmOne=id=>MD.produk.find(p=>p.id===id)||{};
 const pmName=id=>pmOne(id).name||'–', pmCode=id=>pmOne(id).code||'–';
 /* ---------- Bundling di form master produk ---------- */
-let BDL={client:'',rows:[]};
+let BDL={client:'',rows:[],tokos:[]};
 const bdlBlank=()=>[{p:'',q:1},{p:'',q:1}];
 const bdlText=m=>(m.komponen||[]).map(c=>`${pmName(c.produkId)} ×${c.qty}`).join(', ');
 const bdlUsedBy=id=>live('produk').filter(m=>m.bundling&&m.komponen.some(c=>c.produkId===id));
@@ -4958,6 +4958,14 @@ const bdlUsedBy=id=>live('produk').filter(m=>m.bundling&&m.komponen.some(c=>c.pr
 const pmClients=m=>{ if(m.client) return [m.client]; const k=MD.katprod.find(x=>x.id===m.kategoriRef); return [...new Set([...live('mapping').filter(x=>x.produk===m.id).map(x=>x.client),k&&k.brand?brandClient(k.brand):''].filter(Boolean))]; };
 const bdlAllowed=()=>live('produk').filter(m=>m.status==='Aktif'&&!m.bundling&&m.id!==(FORM&&FORM.id)&&pmClients(m).includes(BDL.client));
 const bdlTotal=()=>BDL.rows.reduce((s,x)=>s+(pmOne(x.p).price||0)*(Number(x.q)||0),0);
+const bdlBerlaku=ids=>'Berlaku di: '+(ids&&ids.length?ids.map(tokoName).join(', '):'Semua toko');
+function bdlTokoHTML(){
+  const lab='<span>Toko (opsional)</span>', hint='<p class="xs muted" style="margin-top:6px">Kosongkan untuk berlaku di semua toko client.</p>';
+  if(!BDL.client) return `<div class="field">${lab}<p class="sm muted">Pilih client dulu.</p>${hint}</div>`;
+  const list=live('toko').filter(t=>BDL.tokos.includes(t.id)||(t.status==='Aktif'&&tokoClients(t).includes(BDL.client)));
+  return `<label class="field">${lab}${multiSel('bdl_toko',list.map(t=>[t.id,t.name]),BDL.tokos,{ph:'Semua toko',label:'Toko',attrs:'onchange="bdlToko()"'})}${hint}</label><p class="xs muted" id="bdl_berlaku" style="margin-top:6px">${esc(bdlBerlaku(BDL.tokos))}</p>`;
+}
+function bdlToko(){ BDL.tokos=picked('bdl_toko'); const el=document.getElementById('bdl_berlaku'); if(el) el.textContent=bdlBerlaku(BDL.tokos); }
 function bdlRowsHTML(){
   if(!BDL.client) return '<p class="sm muted">Pilih client dulu.</p>';
   const edit=can('master.edit'), ok=bdlAllowed();
@@ -4967,23 +4975,28 @@ function bdlRowsHTML(){
     +`<p class="xs muted" style="margin-top:8px">Pilihan berisi produk Aktif yang sudah dipetakan atau berkategori brand milik client ini.</p>`;
 }
 const bdlTotalSync=()=>{ const el=document.getElementById('bdl_total'); if(el) el.textContent='Total harga komponen: '+rp(bdlTotal()); };
-function bdlDraw(){ const el=document.getElementById('bdl_rows'); if(el) el.innerHTML=bdlRowsHTML(); bdlTotalSync(); if(FORM&&FORM.tried) saveForm('check'); }
+function bdlDraw(){ const tk=document.getElementById('bdl_tokos'); if(tk) tk.innerHTML=bdlTokoHTML(); const el=document.getElementById('bdl_rows'); if(el) el.innerHTML=bdlRowsHTML(); bdlTotalSync(); if(FORM&&FORM.tried) saveForm('check'); }
 function bdlSet(i,k,v){ BDL.rows[i][k]=v; bdlTotalSync(); }
 function bdlAdd(){ BDL.rows.push({p:'',q:1}); bdlDraw(); }
 function bdlDel(i){ BDL.rows.splice(i,1); bdlDraw(); }
-function bdlClient(v){ BDL={client:v,rows:bdlBlank()}; bdlDraw(); }
-function bdlToggle(on){ if(!on){ BDL={client:'',rows:bdlBlank()}; const c=document.getElementById('bdl_client'); if(c){ c.value=''; } } const w=document.getElementById('bdl_wrap'); if(w) w.hidden=!on; bdlDraw(); }
+function bdlClient(v){ BDL={client:v,rows:bdlBlank(),tokos:[]}; bdlDraw(); }
+function bdlToggle(on){ if(!on){ BDL={client:'',rows:bdlBlank(),tokos:[]}; const c=document.getElementById('bdl_client'); if(c){ c.value=''; } } const w=document.getElementById('bdl_wrap'); if(w) w.hidden=!on; bdlDraw(); }
 function bdlSection(r){
-  BDL={client:r.bundling?r.client||'':'',rows:r.bundling&&r.komponen?r.komponen.map(c=>({p:c.produkId,q:c.qty})):bdlBlank()};
+  BDL={client:r.bundling?r.client||'':'',tokos:r.bundling?[...(r.tokoIds||[])]:[],rows:r.bundling&&r.komponen?r.komponen.map(c=>({p:c.produkId,q:c.qty})):bdlBlank()};
   return `<div id="bdl_wrap" class="tile" style="grid-column:1/-1;margin-top:8px" ${r.bundling?'':'hidden'}><label class="field"><span>Client <b class="req" aria-hidden="true">*</b></span><span class="sel" style="display:flex"><select id="bdl_client" style="width:100%" onchange="bdlClient(this.value)">${[['','Pilih client'],...live('client').filter(c=>c.status==='Aktif'||c.id===BDL.client).map(c=>[c.id,c.name])].map(([v,l])=>`<option value="${esc(v)}" ${v===BDL.client?'selected':''}>${esc(l)}</option>`).join('')}</select>${I('chev',16)}</span></label>
+    <div id="bdl_tokos" style="margin-top:12px">${bdlTokoHTML()}</div>
     <b class="fg sm" style="display:block;margin:12px 0 8px">Isi bundling</b><div id="bdl_rows">${bdlRowsHTML()}</div><p class="xs muted tabular" id="bdl_total" style="margin-top:8px">Total harga komponen: ${rp(bdlTotal())}</p><p class="ferr" id="e___extra"></p></div>`;
 }
-function bdlRead(){ const on=!!document.getElementById('f_bundling')?.checked; return on?{client:BDL.client,komponen:BDL.rows.map(x=>({produkId:x.p,qty:Number(x.q)}))}:{client:'',komponen:[]}; }
+function bdlRead(){ const on=!!document.getElementById('f_bundling')?.checked; return on?{client:BDL.client,tokoIds:[...BDL.tokos],komponen:BDL.rows.map(x=>({produkId:x.p,qty:Number(x.q)}))}:{client:'',tokoIds:[],komponen:[]}; }
 function bdlValidate(v){
   if(!v.bundling) return '';
   const used=FORM&&FORM.id?bdlUsedBy(FORM.id)[0]:null, ids=v.komponen.map(c=>c.produkId);
   if(used) return `Produk ini dipakai di bundling ${used.name}, jadi tidak bisa dijadikan bundling.`;
   if(!v.client) return 'Pilih client dulu.';
+  const saved=(FORM&&FORM.id&&pmOne(FORM.id).tokoIds)||[], tokoIds=v.tokoIds||[];
+  if(tokoIds.some(id=>!saved.includes(id)&&!live('toko').some(t=>t.id===id&&t.status==='Aktif'&&tokoClients(t).includes(v.client)))) return 'Toko harus toko Aktif milik client yang dipilih.';
+  const luar=FORM&&FORM.id&&tokoIds.length?live('mapping').filter(m=>m.produk===FORM.id&&!tokoIds.includes(m.toko)):[];
+  if(luar.length) return `Bundling sudah dipetakan ke toko di luar pilihan: ${[...new Set(luar.map(m=>tokoName(m.toko)))].join(', ')}. Hapus mapping itu dulu.`;
   if(ids.length<2||!ids.some(Boolean)) return 'Pilih minimal 2 produk untuk bundling.';
   if(ids.some(x=>!x)) return 'Pilih produk di setiap baris.';
   if(new Set(ids).size!==ids.length) return 'Produk di dalam bundling tidak boleh sama.';
@@ -5024,7 +5037,7 @@ Object.assign(ENT,{
     lockStatus:r=>{ const c=live('client').filter(x=>x.ind===r.name).length, p=live('produk').filter(x=>x.sektor===r.name).length; return r.status==='Aktif'&&(c||p)?`Sektor ini dipakai ${c} client dan ${p} produk. Pindahkan dulu ke sektor lain.`:''; }},
   produkm:{src:'produk',label:'Produk',lower:'produk',plural:'Master produk',prefix:'prd',store:()=>MD.produk,title:r=>r.name,code:r=>r.code,search:r=>r.name+r.code+(r.sku||'')+r.sektor,unique:'name',filter:(r,q)=>!q.sk||r.sektor===q.sk,blank:()=>({sektor:'Elektronik',lvl:'C',inc:0,bundling:false,komponen:[]}),
     afterCreate:rec=>{ rec.code=codeNext('MD',MD.produk.filter(x=>x!==rec)); if(rec._tmp){ const x=D.prodTemp.find(a=>a.id===rec._tmp); if(x) x.master=rec.id; delete rec._tmp; } },
-    extraTop:r=>(fromSales()?callout('<b>Dari input sales.</b> Nama dan harga diambil dari aplikasi. SKU dan sektor tidak ada di data sales, jadi wajib diisi.')+'<div style="height:12px"></div>':'')+(r.id?fotoDetail(r.foto,'pm',r.id,''):'')+(r.id&&r.bundling?`<div class="tile" style="margin-bottom:4px"><b class="fg sm">Isi bundling</b>${r.komponen.map(c=>`<span class="sm" style="display:block">${esc(pmName(c.produkId))} <span class="tabular">×${c.qty}</span></span>`).join('')}</div>`:''),
+    extraTop:r=>(fromSales()?callout('<b>Dari input sales.</b> Nama dan harga diambil dari aplikasi. SKU dan sektor tidak ada di data sales, jadi wajib diisi.')+'<div style="height:12px"></div>':'')+(r.id?fotoDetail(r.foto,'pm',r.id,''):'')+(r.id&&r.bundling?`<div class="tile" style="margin-bottom:4px"><b class="fg sm">Isi bundling</b><span class="xs muted" style="display:block">${esc(bdlBerlaku(r.tokoIds))}</span>${r.komponen.map(c=>`<span class="sm" style="display:block">${esc(pmName(c.produkId))} <span class="tabular">×${c.qty}</span></span>`).join('')}</div>`:''),
     extra:r=>fotoField('pm',r.foto,'Foto utama produk. Dipakai di semua mapping yang tidak punya foto sendiri. Maksimal 2 MB.'),
     readExtra:()=>({foto:FOTO.pm,...bdlRead()}),
     validateExtra:bdlValidate,
@@ -5048,7 +5061,7 @@ Object.assign(ENT,{
     extraTop:r=>r.id?fotoDetail(r.foto||pmOne(r.produk).foto,'mpt',r.id,r.foto?'Foto khusus mapping ini.':pmOne(r.produk).foto?'Foto dari master produk.':''):'',
     extra:r=>fotoField('mp',r.foto,'Kosongkan untuk memakai foto dari master produk. Maksimal 2 MB.'),
     readExtra:()=>({foto:FOTO.mp}),
-    validateExtra:v=>{ const t=TOKO.find(x=>x.id===v.toko); if(t&&!tokoClients(t).includes(v.client)) return 'Toko ini bukan milik client yang dipilih.'; const pm=pmOne(v.produk); if(pm.bundling&&pm.client!==v.client) return 'Produk bundling ini bukan milik client yang dipilih.'; const kt=MD.katprod.find(k=>k.id===v.kategori); if(kt&&kt.cakupan!=='General'&&brandClient(kt.brand)!==v.client) return 'Kategori ini bukan milik client yang dipilih.'; return MD.mapping.some(m=>!m.del&&m.id!==(FORM&&FORM.id)&&m.produk===v.produk&&m.toko===v.toko)?'Produk ini sudah dipetakan di toko tersebut.':''; },
+    validateExtra:v=>{ const t=TOKO.find(x=>x.id===v.toko); if(t&&!tokoClients(t).includes(v.client)) return 'Toko ini bukan milik client yang dipilih.'; const pm=pmOne(v.produk); if(pm.bundling&&pm.client!==v.client) return 'Produk bundling ini bukan milik client yang dipilih.'; if(pm.bundling&&pm.tokoIds&&pm.tokoIds.length&&!pm.tokoIds.includes(v.toko)) return 'Bundling ini hanya berlaku di toko yang dipilih.'; const kt=MD.katprod.find(k=>k.id===v.kategori); if(kt&&kt.cakupan!=='General'&&brandClient(kt.brand)!==v.client) return 'Kategori ini bukan milik client yang dipilih.'; return MD.mapping.some(m=>!m.del&&m.id!==(FORM&&FORM.id)&&m.produk===v.produk&&m.toko===v.toko)?'Produk ini sudah dipetakan di toko tersebut.':''; },
     cols:[{label:'Produk',render:r=>`<span class="fg" style="font-weight:500">${esc(pmName(r.produk))}</span><span class="mono muted" style="display:block">${esc(pmCode(r.produk))}</span>`,prim:true},{label:'ID mapping',render:r=>`<span class="mono">${esc(r.code)}</span>`},{label:'Client',render:r=>esc(clientName(r.client))},{label:'Toko',render:r=>esc(tokoName(r.toko))},{label:'Bundling',render:r=>pmOne(r.produk).bundling?'Ya':'Tidak'},
       {label:'Kategori',render:r=>{ const k=MD.katprod.find(x=>x.id===r.kategori); return k?`<span class="fg">${esc(k.name)}</span><span class="xs muted" style="display:block">Level ${katLevel(k)} dari ${katTreeLevels(k)}</span>`:'<span class="muted">–</span>'; },hide:true},
       {label:'Harga',render:r=>`<span class="tabular">${rp(effHarga(r))}</span>${r.harga>0?'':'<span class="xs muted" style="display:block">Ikut master</span>'}`,align:'r'},{label:'Foto',render:r=>r.foto?fotoThumb(r.foto,36,'mpt',r.id):pmOne(r.produk).foto?`<span style="opacity:.6" title="Dari master produk">${fotoThumb(pmOne(r.produk).foto,36,'mpt',r.id)}</span>`:'<span class="muted">–</span>',hide:true},{label:'Status',render:r=>stPill(r.status)}]}
@@ -5413,7 +5426,7 @@ function syncApp(){
     const indOf=c=>(live('client').find(x=>x.id===c)||{}).ind||'';
     shSet('brand',[...live('brand').filter(b=>b.status==='Aktif').map(({name,client})=>({name,jenis:'Client',client,ind:indOf(client)})),...live('kompetitor').filter(b=>b.status==='Aktif').map(({name,client})=>({name,jenis:'Kompetitor',client,ind:indOf(client)}))]);
     shSet('katprod',live('katprod').filter(k=>k.status==='Aktif').map(({name,brand,parent,share})=>({name,brand,parent,share})));
-    shSet('produk',PRODUCTS.map(({id,name,sku,price,brand,kp,bundling,komponen})=>({id,name,sku,price,brand,kat:kp,...(bundling?{is_bundle:true,bundle_items:komponen.map(c=>({product_id:c.produkId,name:pmName(c.produkId),qty:c.qty}))}:{})})));
+    shSet('produk',PRODUCTS.map(({id,name,sku,price,brand,kp,bundling,komponen,tokoIds})=>({id,name,sku,price,brand,kat:kp,...(bundling?{is_bundle:true,store_ids:tokoIds||[],bundle_items:komponen.map(c=>({product_id:c.produkId,name:pmName(c.produkId),qty:c.qty}))}:{})})));
     shSet('satuan',live('satuan').filter(x=>x.status==='Aktif').map(({id,name,code,dasar})=>({id,name,code,dasar:!!dasar})));
     shSet('konversi',live('konversi').filter(x=>x.status==='Aktif').map(({produk,satuan,isi,cakupan})=>({produk:cakupan==='General'?'*':produk,satuan,isi})));
     shSet('statprod',live('statprod').filter(r=>r.status==='Aktif').map(r=>r.name));
@@ -6146,7 +6159,7 @@ RPT_LIST.forEach(([k,p,nama])=>{ const f=ROUTES[p]; ROUTES[p]=q=>rptCan(k)?f(q):
 /* ---------- Penyimpanan data dashboard (D6) ----------
    Perubahan di dashboard disimpan sebagai snapshot berversi. Data bersama dengan mobile tetap di salesapp.shared.v1.
    Naikkan DASH_VER bila bentuk data contoh berubah, supaya snapshot lama dibuang dan data contoh baru dipakai. */
-const DASH_VER=46;
+const DASH_VER=47;
 const PARAM={};
 const dashData=()=>({D,MD,TOKO,TRX,INFO,POSM,AR,KLAIM,ATT,REK_ADJ,PARAM});
 function restoreInto(t,src){
