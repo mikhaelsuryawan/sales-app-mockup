@@ -807,7 +807,7 @@ const bdlChip = p => p?.is_bundle?' <span class="chip blue">Bundling</span>':'';
 const bdlIsi = p => p?.is_bundle?`<div class="s num">Isi: ${p.bundle_items.map(c=>`${esc(c.name)} ×${c.qty}`).join(', ')}</div>`:'';
 const bdlOpt = p => p.is_bundle?' · Bundling':'';
 /* Bundling bisa dibatasi ke toko tertentu; store_ids kosong berarti semua toko client. Dipakai hanya di layar yang punya konteks toko. */
-const bdlDiToko = (p,toko) => !p?.is_bundle||!p.store_ids?.length||allToko().some(t=>t.name===toko&&p.store_ids.includes(t.id));
+const bdlDiToko = (p,toko) => !p?.is_bundle||!p.store_ids?.length||!!tokoByName(toko)?.event||allToko().some(t=>t.name===toko&&p.store_ids.includes(t.id));
 const bdlSaring = (items,toko) => { Object.keys(items).forEach(id=>{ if(!bdlDiToko(prodById(id),toko)) delete items[id]; }); };
 const esc = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const val = id => (document.getElementById(id)?.value||'').trim();
