@@ -4690,13 +4690,19 @@ const AKT_DEFAULT={
   'Info Mitra':[{id:'nm',q:'Nama mitra',type:'singkat',req:true},{id:'lok',q:'Lokasi mitra',type:'singkat',req:true},{id:'cat',q:'Catatan',type:'essay',req:false},{id:'q',q:'List pertanyaan',type:'mq',req:false},{id:'foto',q:'Bukti foto',type:'foto',req:true},{id:'otp',q:'OTP (opsional)',type:'angka',req:false}],
   'Visit':[{id:'nk',q:'Nama konsumen',type:'singkat',req:true},{id:'al',q:'Alamat',type:'singkat',req:true},{id:'hp',q:'No. HP',type:'tel',req:true},{id:'foto',q:'Bukti foto',type:'foto',req:true}],
   'Canvassing':[{id:'le',q:'Lokasi event',type:'singkat',req:true},{id:'foto',q:'Bukti foto',type:'foto',req:true}],
-  /* Form Buat Aktivitas untuk Dispatcher dan SPG Grab (DISP_DEFAULT). Disimpan di kunci bersama dispForm (dibaca mockup mobile); hasil input mobile masuk lewat kunci dispLog. */
+  /* Form Buat Aktivitas untuk Dispatcher dan SPG Grab (DISP_DEFAULT). Disimpan per klien di kunci bersama dispForm {clientId:[pertanyaan]} (dibaca mockup mobile); hasil input mobile masuk lewat kunci dispLog. */
   'Dispatcher':[{id:'od',q:'Jumlah order yang dibantu',type:'angka',req:true},{id:'dr',q:'Jumlah driver yang dilayani',type:'angka',req:true},{id:'kd',q:'Kendala di lokasi',type:'pg',req:true,opts:['Tidak ada kendala','Antrean panjang','Aplikasi error','Stok habis','Lainnya']},{id:'ct',q:'Catatan',type:'essay',req:false},{id:'foto',q:'Bukti foto',type:'foto',req:true}]};
 const DISP_DEFAULT=AKT_DEFAULT['Dispatcher'], DISP_MAX_Q=20;
 const aktSaved=()=>shRead('aktForm',null)||{};
-const dispSaved=()=>{ const c=shRead('dispForm',null), a=Array.isArray(c)?c:(c&&Array.isArray(c.qs)?c.qs:null); return a&&a.length?a:null; };
-const aktCfg=()=>{ const c=aktSaved(); return {...Object.fromEntries(AKT_JENIS.map(j=>[j,Array.isArray(c[j])&&c[j].length?c[j]:AKT_DEFAULT[j]])),Dispatcher:dispSaved()||DISP_DEFAULT}; };
-const dispQs=()=>aktCfg()['Dispatcher'];
+/* dispForm berbentuk objek per klien. Bentuk lama (array) dianggap belum ada konfigurasi, jadi tiap klien memakai DISP_DEFAULT. */
+const dispAll=()=>{ const c=shRead('dispForm',null); return c&&typeof c==='object'&&!Array.isArray(c)?c:{}; };
+const dispSaved=cl=>{ const a=dispAll()[cl]; return Array.isArray(a)&&a.length?a:null; };
+const dispQs=cl=>dispSaved(cl)||DISP_DEFAULT;
+/* Klien yang boleh diatur: Admin Klien (r17) hanya klien sendiri, role lain semua klien aktif. */
+function dspClients(){ const all=live('client').filter(c=>c.status==='Aktif');
+  if(ME.roleId!=='r17') return all; const u=MD.user.find(x=>x.id===ME.id||x.email===ME.email), own=(u&&u.clients)||[]; return all.filter(c=>own.includes(c.id)); }
+const dspCl=q=>{ const L=dspClients(); return L.some(c=>c.id===q.cl)?q.cl:(L.some(c=>c.id===ST.ws)?ST.ws:(L[0]||{}).id||''); };
+const aktCfg=()=>{ const c=aktSaved(); return Object.fromEntries(AKT_JENIS.map(j=>[j,Array.isArray(c[j])&&c[j].length?c[j]:AKT_DEFAULT[j]])); };
 function aqPrev(q){ const t=q.type, o=(q.opts||[]).filter(Boolean), lab=esc(q.q)+(q.req!==false?' <b style="color:var(--danger)">*</b>':'');
   const chips=l=>l.map(x=>`<i>${esc(x)}</i>`).join('');
   const ctl=t==='essay'?'<div class="aqc tall">Jawaban panjang</div>'
@@ -4708,24 +4714,25 @@ function aqPrev(q){ const t=q.type, o=(q.opts||[]).filter(Boolean), lab=esc(q.q)
     :`<div class="aqc">${t==='tel'?'0812…':t==='angka'?'123456':'Jawaban singkat'}</div>`;
   return `<div class="aqf"><span>${lab}</span>${ctl}</div>`; }
 /* Satu halaman per jenis: Form Info Mitra, Form Visit, Form Canvassing (sub menu Leads pinjaman). */
-function pageAktForm(q,j){ const cfg=aktCfg(), Q=cfg[j], custom=j==='Dispatcher'?!!dispSaved():!!aktSaved()[j];
-  const isD=j==='Dispatcher', ic={'Info Mitra':'users','Visit':'pin','Canvassing':'route','Dispatcher':'checks'}[j];
-  const list=card('Pertanyaan '+(isD?'Buat Aktivitas':j),Q.map((x,i)=>`<div class="aqrow"><span class="no tabular">${i+1}</span><span style="flex:1;min-width:0"><b class="fg sm" style="display:block">${esc(x.q)}</b><span class="xs muted">${esc(QTN[x.type]||x.type)}${(x.opts||[]).filter(Boolean).length?' · '+(x.opts||[]).filter(Boolean).length+' opsi':''}</span></span>${x.req!==false?tag('Wajib','accent'):tag('Opsional','neutral')}</div>`).join(''),
-    {desc:custom?'Sudah diubah dari pertanyaan bawaan.':'Masih memakai pertanyaan bawaan.',acts:`${custom?btn('Kembalikan bawaan',{perm:'master.edit',v:'outline',size:'sm',on:`aktResetAsk('${j}')`}):''}${btn('Ubah pertanyaan',{perm:'master.edit',v:'accent',size:'sm',icon:'edit',on:`aktEdit('${j}')`})}`});
+function pageAktForm(q,j){ const isD=j==='Dispatcher', dcl=isD?dspCl(q):'', cfg=aktCfg(), Q=isD?dispQs(dcl):cfg[j], custom=isD?!!dispSaved(dcl):!!aktSaved()[j];
+  const ic={'Info Mitra':'users','Visit':'pin','Canvassing':'route','Dispatcher':'checks'}[j];
+  const list=card('Pertanyaan '+(isD?'Buat Aktivitas '+tag(custom?'Disesuaikan':'Bawaan',custom?'accent':'neutral'):j),Q.map((x,i)=>`<div class="aqrow"><span class="no tabular">${i+1}</span><span style="flex:1;min-width:0"><b class="fg sm" style="display:block">${esc(x.q)}</b><span class="xs muted">${esc(QTN[x.type]||x.type)}${(x.opts||[]).filter(Boolean).length?' · '+(x.opts||[]).filter(Boolean).length+' opsi':''}</span></span>${x.req!==false?tag('Wajib','accent'):tag('Opsional','neutral')}</div>`).join(''),
+    {desc:custom?'Sudah diubah dari pertanyaan bawaan.':'Masih memakai pertanyaan bawaan.',acts:`${custom?btn('Kembalikan bawaan',{perm:'master.edit',v:'outline',size:'sm',on:isD?`aktResetAsk('${j}','${dcl}')`:`aktResetAsk('${j}')`}):''}${btn('Ubah pertanyaan',{perm:'master.edit',v:'accent',size:'sm',icon:'edit',on:isD?`aktEdit('${j}','${dcl}')`:`aktEdit('${j}')`})}`});
   const prev=`<div class="aqphone"><h4>${I(ic,16)} ${isD?'Buat Aktivitas':j}</h4>${isD?'<div class="aqf"><span>Lokasi (otomatis)</span><div class="aqc">Nama lokasi tugas</div></div>':''}<div class="aqf"><span>Tanggal (otomatis)</span><div class="aqc">Hari ini</div></div>${Q.map(aqPrev).join('')}<div class="aqc" style="justify-content:center;background:var(--ink);color:var(--on-ink);border:0;font-weight:600">Submit</div></div>`;
-  return {title:isD?'Form Aktivitas Dispatcher':'Form '+j,html:`<div style="margin-bottom:16px">${callout(isD?'Perubahan berlaku untuk pencatatan berikutnya; hasil input lama tidak berubah. Maksimal '+DISP_MAX_Q+' pertanyaan. Konfigurasi ini berlaku per klien.':'Pertanyaan di sini tampil di form <b>'+j+'</b> pada halaman Aktivitas saya di aplikasi CBD dan REA. Perubahan berlaku untuk pencatatan berikutnya; data yang sudah masuk tidak berubah.')}</div>
+  const dL=isD?dspClients():[], klien=isD?`<div style="margin-bottom:16px;display:flex;gap:10px;flex-wrap:wrap;align-items:center"><span class="sm fg" style="font-weight:600">Klien</span>${dL.length>1?sel(dL.map(c=>[c.id,c.name]),dcl,"setQ({cl:this.value})",{label:'Pilih klien',cls:'sm'}):`<span class="fg sm">${esc(cName(dcl))}</span>${tag('Klien sendiri','neutral')}`}</div>`:'';
+  return {title:isD?'Form Aktivitas Dispatcher':'Form '+j,html:`${klien}<div style="margin-bottom:16px">${callout(isD?'Perubahan berlaku untuk pencatatan berikutnya dan hanya untuk klien terpilih; hasil input lama tidak berubah. Maksimal '+DISP_MAX_Q+' pertanyaan. Klien yang belum punya konfigurasi memakai pertanyaan bawaan.':'Pertanyaan di sini tampil di form <b>'+j+'</b> pada halaman Aktivitas saya di aplikasi CBD dan REA. Perubahan berlaku untuk pencatatan berikutnya; data yang sudah masuk tidak berubah.')}</div>
   <div class="aqgrid"><div>${list}</div><div><div class="xs muted" style="margin:0 4px 8px">Pratinjau di aplikasi</div>${prev}</div></div>`}; }
-function aktEdit(j){ if(!can('master.edit')) return noAccess(); const Q=aktCfg()[j], kd=j==='Dispatcher'?'Dispatcher':'Aktivitas';
-  openPanel(kd==='Dispatcher'?'Pertanyaan Buat Aktivitas':'Pertanyaan '+j,`<input type="hidden" id="aq_kind" value="${kd}"><input type="hidden" id="aq_j" value="${j}">${callout('Tanggal terisi otomatis dan tidak perlu dibuat sebagai pertanyaan. Jenis Foto kamera hanya bisa dari kamera HP.')}<div id="qb" style="margin-top:12px">${Q.map((x,i)=>qRow(x,i,kd)).join('')}</div>${btn('Tambah pertanyaan',{v:'outline',size:'sm',icon:'plus',on:'qAdd()',attrs:'type="button"'})}<p class="ferr" id="aq_err"></p>`,
-  `${btn('Batal',{v:'outline',on:'closeLayer()'})}${btn('Simpan',{v:'accent',on:'aktSave()'})}`,{sub:j==='Dispatcher'?'Form Aktivitas Dispatcher':'Form '+j}); }
-function aktSave(){ const j=document.getElementById('aq_j').value, rows=[...document.querySelectorAll('#qb .qrow')].map(qRead), er=document.getElementById('aq_err');
+function aktEdit(j,dcl=''){ if(!can('master.edit')) return noAccess(); const Q=j==='Dispatcher'?dispQs(dcl):aktCfg()[j], kd=j==='Dispatcher'?'Dispatcher':'Aktivitas';
+  openPanel(kd==='Dispatcher'?'Pertanyaan Buat Aktivitas':'Pertanyaan '+j,`<input type="hidden" id="aq_kind" value="${kd}"><input type="hidden" id="aq_j" value="${j}"><input type="hidden" id="aq_cl" value="${esc(dcl)}">${callout('Tanggal terisi otomatis dan tidak perlu dibuat sebagai pertanyaan. Jenis Foto kamera hanya bisa dari kamera HP.')}<div id="qb" style="margin-top:12px">${Q.map((x,i)=>qRow(x,i,kd)).join('')}</div>${btn('Tambah pertanyaan',{v:'outline',size:'sm',icon:'plus',on:'qAdd()',attrs:'type="button"'})}<p class="ferr" id="aq_err"></p>`,
+  `${btn('Batal',{v:'outline',on:'closeLayer()'})}${btn('Simpan',{v:'accent',on:'aktSave()'})}`,{sub:j==='Dispatcher'?'Form Aktivitas Dispatcher · '+esc(cName(dcl)):'Form '+j}); }
+function aktSave(){ const j=document.getElementById('aq_j').value, dcl=document.getElementById('aq_cl')?.value||'', rows=[...document.querySelectorAll('#qb .qrow')].map(qRead), er=document.getElementById('aq_err');
   const bad=!rows.length?'Tambahkan minimal satu pertanyaan.':j==='Dispatcher'&&rows.length>DISP_MAX_Q?`Maksimal ${DISP_MAX_Q} pertanyaan. Hapus ${rows.length-DISP_MAX_Q} pertanyaan.`:(()=>{ for(const [i,x] of rows.entries()){ if(!x.q) return `Pertanyaan ${i+1} belum diisi.`; if(Q_OPT.includes(x.type)&&x.opts.filter(Boolean).length<2) return `Pertanyaan ${i+1} butuh minimal 2 opsi jawaban.`; } return ''; })();
   if(bad){ er.textContent=bad; toast('Periksa isian',bad,'danger'); return; }
   const seen=new Set(), clean=rows.map((x,i)=>{ let id=x.id||('aq'+Date.now().toString(36)+i); while(seen.has(id)) id+='x'; seen.add(id);
     const o={id,q:x.q,type:x.type,req:x.req!==false}; if(Q_OPT.includes(x.type)||x.type==='bs') o.opts=x.opts.filter(Boolean); if(x.type==='skala') Object.assign(o,{min:x.min,max:x.max,minLabel:x.minLabel,maxLabel:x.maxLabel}); return o; });
-  act('aktform/save',{perm:'master.edit',run:()=>{ if(j==='Dispatcher') shSet('dispForm',clean); else shSet('aktForm',{...aktSaved(),[j]:clean}); },audit:`Mengubah pertanyaan form ${j==='Dispatcher'?'Aktivitas Dispatcher':j} (${clean.length} pertanyaan)`,toast:j==='Dispatcher'?['Form Aktivitas Dispatcher tersimpan.',clean.length+' pertanyaan']:['Pertanyaan disimpan',`${j} · ${clean.length} pertanyaan`]}); }
-function aktResetAsk(j){ openModal(`<h2 class="pt">Kembalikan pertanyaan bawaan?<i>.</i></h2><p class="dlg-d">Pertanyaan form ${esc(j==='Dispatcher'?'Aktivitas Dispatcher':j)} kembali ke bawaan. Data yang sudah masuk tidak berubah.</p><div class="dlg-f">${btn('Batal',{v:'outline',on:'closeLayer()'})}${btn('Kembalikan',{v:'accent',on:`aktReset('${j}')`})}</div>`); }
-function aktReset(j){ act('aktform/reset',{perm:'master.edit',run:()=>{ if(j==='Dispatcher'){ shSet('dispForm',[]); return; } const c={...aktSaved()}; delete c[j]; shSet('aktForm',c); },audit:`Mengembalikan pertanyaan form ${j==='Dispatcher'?'Aktivitas Dispatcher':j} ke bawaan`,toast:j==='Dispatcher'?['Form Aktivitas Dispatcher kembali ke bawaan.','']:['Pertanyaan dikembalikan',j]}); }
+  act('aktform/save',{perm:'master.edit',run:()=>{ if(j==='Dispatcher') shSet('dispForm',{...dispAll(),[dcl]:clean}); else shSet('aktForm',{...aktSaved(),[j]:clean}); },audit:`Mengubah pertanyaan form ${j==='Dispatcher'?'Aktivitas Dispatcher '+cName(dcl):j} (${clean.length} pertanyaan)`,toast:j==='Dispatcher'?['Form Aktivitas Dispatcher '+cName(dcl)+' tersimpan.',clean.length+' pertanyaan']:['Pertanyaan disimpan',`${j} · ${clean.length} pertanyaan`]}); }
+function aktResetAsk(j,dcl=''){ openModal(`<h2 class="pt">Kembalikan pertanyaan bawaan?<i>.</i></h2><p class="dlg-d">Pertanyaan form ${esc(j==='Dispatcher'?'Aktivitas Dispatcher '+cName(dcl):j)} kembali ke bawaan. Data yang sudah masuk tidak berubah.</p><div class="dlg-f">${btn('Batal',{v:'outline',on:'closeLayer()'})}${btn('Kembalikan',{v:'accent',on:`aktReset('${j}','${dcl}')`})}</div>`); }
+function aktReset(j,dcl=''){ act('aktform/reset',{perm:'master.edit',run:()=>{ if(j==='Dispatcher'){ const c={...dispAll()}; delete c[dcl]; shSet('dispForm',c); return; } const c={...aktSaved()}; delete c[j]; shSet('aktForm',c); },audit:`Mengembalikan pertanyaan form ${j==='Dispatcher'?'Aktivitas Dispatcher '+cName(dcl):j} ke bawaan`,toast:j==='Dispatcher'?['Form Aktivitas Dispatcher '+cName(dcl)+' kembali ke bawaan.','']:['Pertanyaan dikembalikan',j]}); }
 function mtTab(t){ setQ({tab:t,q:'',st:''}); }
 const pageMitra=q=>{ const tab=q.tab||'mitra';
   const tabs=utabs([['mitra','Daftar mitra'],['log','Log monitoring',mmLogAll().filter(x=>x.bln===MF_NOW).length],['tanya','Pertanyaan monitoring',mitraQAll().length],['jawab','Jawaban',mitraAnsRows().length]],tab,'mtTab');
@@ -5540,8 +5547,8 @@ let DSP_CACHE=null;
 const DSP_MOBILE=['disp.rudi','grab.sinta'];
 const dspTgl=t=>{ const [d,mn]=String(t||'').trim().split(' '), m=+Object.keys(LD_MN).find(k=>LD_MN[k]===mn); return m&&+d?isoOf(m,+d):''; };
 /* Kiriman dari mockup mobile (kunci bersama dispLog) digabung dengan data contoh. Bila mobile sudah menulis dispLog, data contoh dua akun mobile tidak dipakai supaya tidak ganda. */
-function dspFromMobile(){ const L=shRead('dispLog',null); if(!Array.isArray(L)) return []; const Q=dispQs();
-  return L.filter(x=>x&&x.id&&dspTgl(x.tgl)).map(x=>{ const tk=TOKO.find(t=>t.id===x.lid)||TOKO.find(t=>t.name===x.lokasi), me=byU(x.u)||{};
+function dspFromMobile(){ const L=shRead('dispLog',null); if(!Array.isArray(L)) return [];
+  return L.filter(x=>x&&x.id&&dspTgl(x.tgl)).map(x=>{ const tk=TOKO.find(t=>t.id===x.lid)||TOKO.find(t=>t.name===x.lokasi), me=byU(x.u)||{}, Q=dispQs((tk&&tk.client)||me.cl||'cl1');
     const ans=(x.ans||[]).map(a=>({id:a.qid,q:a.q,type:a.type,req:(Q.find(z=>z.id===a.qid)||{}).req!==false,a:String(a.a??'')}));
     return {id:x.id,_id:x.id,iso:dspTgl(x.tgl),jam:x.jam||'00:00',u:x.u,peran:x.peran||me.job||'Dispatcher',toko:x.lokasi||(tk&&tk.name)||'–',tid:x.lid||(tk&&tk.id)||'',cb:x.cabang||(tk&&tk.cabang)||me.cabang||'–',cl:(tk&&tk.client)||me.cl||'cl1',ans,foto:ans.some(a=>a.type==='foto'&&a.a)||!!x.foto,pending:!!x.pending,by:x.by}; }); }
 function dispRows(){ const fx=DSP_CACHE||(DSP_CACHE=dispGen()), mob=dspFromMobile(), has=Array.isArray(shRead('dispLog',null));
@@ -5551,7 +5558,7 @@ function dispGen(){
   const hm=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
   const CAT=['Antrean driver ramai sejak pagi','Semua order terlayani tanpa keluhan','Aplikasi sempat lambat sekitar 10 menit','Perlu tambah satu meja layanan sore ini','Driver baru minta panduan ambil order','Area tunggu driver penuh'];
   const TXT=['Area parkir motor penuh','Papan informasi sudah rapi','Banner promo terpasang','Meja layanan siap'];
-  const Q=dispQs(), NOW_M=9*60+41, out=[], seq={};
+  const NOW_M=9*60+41, out=[], seq={};
   const jawab=q=>{ const o=(q.opts||[]).filter(Boolean);
     switch(q.type){
       case 'angka': return String(/order/i.test(q.q)?int(8,60):int(3,30));
@@ -5573,7 +5580,7 @@ function dispGen(){
       for(let n=int(1,2);n>0;n--){
         if(today&&t>NOW_M) break;
         const tk=pick(tks), key='DP-'+dd+'10'; seq[key]=(seq[key]||0)+1;
-        const ans=Q.map(q=>({id:q.id,q:q.q,type:q.type,req:q.req!==false,a:jawab(q)}));
+        const Q=dispQs(tk.client||me.cl), ans=Q.map(q=>({id:q.id,q:q.q,type:q.type,req:q.req!==false,a:jawab(q)}));
         out.push({id:key+'-'+String(seq[key]).padStart(4,'0'),iso,jam:hm(t),u:me.u,peran:me.job,toko:tk.name,tid:tk.id,cb:tk.cabang||me.cabang,cl:tk.client||me.cl,ans,foto:ans.some(a=>a.type==='foto'&&a.a)});
         t+=int(35,95); } }); });
   return out.sort((a,b)=>(b.iso+b.jam).localeCompare(a.iso+a.jam)).map(x=>({...x,_id:x.id}));

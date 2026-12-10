@@ -964,7 +964,7 @@ function doLogin(){
   },900);
 }
 function loginAs(u){
-  S.user=u; S.demo.mode=null; S.sumPer='d'; S.sumToko=''; S.tlf={}; fmSyncVisits();
+  S.user=u; if(S.aktf) delete S.aktf[DISP_J]; S.demo.mode=null; S.sumPer='d'; S.sumToko=''; S.tlf={}; fmSyncVisits();
   logAdd('Login','Berhasil','key','');
   if(!S.enrolled[u]) reset('enroll-intro'); else reset('home');
   renderPanel();
@@ -3805,12 +3805,12 @@ const aktIso = t => { const m=String(t||'').match(/^(\d{1,2}) (\S+) (\d{4})$/), 
 const aktFilter = j => (S.aktf||{})[j]||{};
 const aktFilterN = j => { const f=aktFilter(j); return (f.a?1:0)+(f.d1||f.d2?1:0); };
 const aktFmt = iso => { const [y,m,d]=iso.split('-'); return +d+' '+RS_BLN[+m-1]+' '+y; };
-const aktRangeLabel = f => !f.d1?'Semua tanggal':!f.d2?aktFmt(f.d1)+' (pilih tanggal akhir)':f.d1===f.d2?aktFmt(f.d1):aktFmt(f.d1)+' – '+aktFmt(f.d2);
+const aktRangeLabel = f => !f.d1?(S.aktDraft&&S.aktDraft.j===DISP_J?'Bulan ini':'Semua tanggal'):!f.d2?aktFmt(f.d1)+' (pilih tanggal akhir)':f.d1===f.d2?aktFmt(f.d1):aktFmt(f.d1)+' – '+aktFmt(f.d2);
 /* Satu isian Tanggal: ketuk membuka kalender, ketuk dua tanggal untuk rentang, satu tanggal untuk satu hari. */
-function aktFilterSheet(j){ const f=aktFilter(j), A=actNow();
-  S.aktDraft={j,a:f.a||'',d1:f.d1||'',d2:f.d2||'',mon:(f.d1||mfBln()+'-01').slice(0,7)};
-  sheet(`<h3 style="font-size:18px;font-weight:800;margin-bottom:12px">Filter ${esc(j)}</h3>
-  <label class="field"><span>Pendaftaran Mitra</span><select class="input" onchange="S.aktDraft.a=this.value"><option value="">Semua</option>${A.map(a=>`<option value="${a.id}" ${f.a===a.id?'selected':''}>${esc(a.nama)}</option>`).join('')}</select></label>
+function aktFilterSheet(j){ const f=aktFilter(j), dsp=j===DISP_J, A=dsp?dispLoks().map(l=>({id:l.id,nama:l.name})):actNow();
+  S.aktDraft={j,a:f.a||'',d1:f.d1||'',d2:f.d2||'',mon:(f.d1||(dsp?DISP_BLN:mfBln())+'-01').slice(0,7)};
+  sheet(`<h3 style="font-size:18px;font-weight:800;margin-bottom:12px">Filter ${dsp?'Summary':esc(j)}</h3>
+  <label class="field"><span>${dsp?'Lokasi':'Pendaftaran Mitra'}</span><select class="input" onchange="S.aktDraft.a=this.value"><option value="">${dsp?'Semua lokasi':'Semua'}</option>${A.map(a=>`<option value="${a.id}" ${f.a===a.id?'selected':''}>${esc(a.nama)}</option>`).join('')}</select></label>
   <div class="field"><span>Tanggal</span><button type="button" class="input" id="af_tgl" aria-expanded="false" aria-controls="af_cal" onclick="aktCalToggle()" style="display:flex;align-items:center;gap:8px;text-align:left;width:100%"><span style="flex:1" id="af_lbl">${esc(aktRangeLabel(S.aktDraft))}</span>${I('calendar',18)}</button><div id="af_cal" hidden style="margin-top:8px"></div></div>
   <button class="btn" style="margin-top:6px" onclick="aktFilterApply('${j}')">Terapkan</button>
   <button class="btn ghost" style="margin-top:8px" onclick="aktFilterReset('${j}')">Hapus filter</button>`); }
@@ -3899,7 +3899,9 @@ const DISP_DEFAULT=[
   {id:'kd',q:'Kendala di lokasi',type:'pg',opts:['Tidak ada kendala','Antrean panjang','Aplikasi error','Stok habis','Lainnya'],req:true},
   {id:'ct',q:'Catatan',type:'essay',req:false},
   {id:'foto',q:'Bukti foto',type:'foto',req:true}];
-const dispQs = () => { const c=shRead('dispForm',null), a=Array.isArray(c)?c:(c&&Array.isArray(c.qs)?c.qs:null); return a&&a.length?a:DISP_DEFAULT; };
+/* Konfigurasi pertanyaan per klien: dispForm = { "<clientId>": [pertanyaan] }. Klien tanpa isi memakai DISP_DEFAULT. Id klien sama dengan dashboard (cl1, cl2, cl4). */
+const dispCl = () => (U()&&(U().cl||TM_CLIENT[U().client]))||'cl1';
+const dispQs = () => { const c=shRead('dispForm',null), a=c&&!Array.isArray(c)?c[dispCl()]:null; return Array.isArray(a)&&a.length?a:DISP_DEFAULT; };
 const dispKet = ans => ans.filter(a=>a.type!=='foto'&&a.type!=='essay').slice(0,2).map(a=>a.q+': '+a.a).join(' · ');
 const dispSeedRow = (id,u,lid,tgl,jam,od,dr,kd,ct) => {
   const l=DISP_LOK[u].find(x=>x.id===lid), us=USERS[u];
@@ -3923,10 +3925,21 @@ const DISP_SEED = [
   dispSeedRow('sa2','grab.sinta','dl4',20,'10:30',30,21,'Aplikasi error','Aplikasi lambat saat jam sibuk.'),
   dispSeedRow('sa1','grab.sinta','dl4',19,'14:00',24,16,'Tidak ada kendala','')
 ];
+/* Riwayat 1 sampai 16 Okt (hari kerja) dibuat dari pola tetap supaya filter Summary terlihat. Baris 19 sampai 23 Okt tertulis di atas. */
+DISP_SEED.push(...(()=>{ const KD=['Tidak ada kendala','Tidak ada kendala','Antrean panjang','Aplikasi error','Stok habis','Lainnya'], JAM=['09:20','11:05','14:40','16:15'], out=[];
+  [1,2,5,6,7,8,9,12,13,14,15,16].forEach((d,i)=>{
+    const L=DISP_LOK['disp.rudi'];
+    out.push(dispSeedRow('dg'+d+'a','disp.rudi',L[i%3].id,d,JAM[i%4],12+(i*7)%18,8+(i*5)%12,KD[i%6],''));
+    if(i%3===0) out.push(dispSeedRow('dg'+d+'b','disp.rudi',L[(i+1)%3].id,d,JAM[(i+2)%4],10+(i*5)%15,7+(i*3)%10,KD[(i+3)%6],''));
+    out.push(dispSeedRow('sg'+d,'grab.sinta','dl4',d,JAM[(i+1)%4],20+(i*9)%14,14+(i*7)%10,KD[(i+1)%6],''));
+  });
+  return out; })());
+DISP_SEED.sort((a,b)=>parseInt(b.tgl)-parseInt(a.tgl)||b.jam.localeCompare(a.jam));
 const dispLog = () => shRead('dispLog',DISP_SEED);
-const dispMine = () => dispLog().filter(x=>x.u===S.user&&x.bln===DISP_BLN);
+const dispMine = () => dispLog().filter(x=>x.u===S.user);
 const dispLoks = () => (S.user&&DISP_LOK[S.user])||[];
 const dispNow = lid => dispMine().filter(x=>x.lid===lid&&x.tgl===DISP_HARI);
+const dispDayLabel = iso => RS_DAYN[new Date(iso+'T00:00:00').getDay()]+', '+aktFmt(iso);
 const dispLokById = id => dispLoks().find(l=>l.id===id);
 function dispRow(l){
   const c=dispNow(l.id).length, lock=isLocked();
@@ -3946,16 +3959,15 @@ SCR['disp-akt'] = () => {
 SCR['disp-lokasi'] = p => {
   const l=dispLokById(p.id);
   if(!l) return {html:`${appbar('Lokasi')}<main class="content"><div class="empty">Lokasi tidak ditemukan. Kembali ke Aktivitas Saya.</div></main>`};
-  const M=dispMine().filter(x=>x.lid===l.id), H=M.filter(x=>x.tgl===DISP_HARI);
+  const H=dispNow(l.id);
   const plus=`<button class="ib" onclick="act(()=>go('disp-form',{id:'${l.id}',jenis:DISP_J}))" aria-label="Buat Aktivitas" title="Buat Aktivitas"${isLocked()?' aria-disabled="true" style="opacity:.45"':''}>${I('plus',24,2)}</button>`;
-  const rows=M.map(x=>`<button onclick="dispDetail('${x.id}')" aria-label="Detail aktivitas ${x.jam}, ${x.tgl}"><span class="ico-tile">${I('grid',19)}</span><span class="grow"><b>${x.jam} · ${esc(x.tgl)}</b><small>${esc(x.by)}${x.ket?' · '+esc(x.ket):''}</small></span>${x.pending?chip('Menunggu sinkron','amber'):''}${x.foto?`<span class="chev" role="img" aria-label="Ada foto">${I('camera',16,2)}</span>`:''}<span class="chev">${I('right',18,2.2)}</span></button>`).join('');
-  return {note:'Aktivitas lokasi, pola sama dengan Info Mitra. Kartu ringkasan memuat jumlah aktivitas hari ini dan bulan ini, lalu daftar Hasil input dengan yang terbaru di atas. Tombol + di kanan atas membuka Buat Aktivitas dan nonaktif sebelum absen masuk. Ketuk baris untuk melihat detail. Data yang dibuat saat offline diberi penanda Menunggu sinkron.',
+  const rows=H.map(x=>`<button onclick="dispDetail('${x.id}')" aria-label="Detail aktivitas ${x.jam}, ${x.tgl}"><span class="ico-tile">${I('grid',19)}</span><span class="grow"><b>${x.jam} · ${esc(x.tgl)}</b><small>${esc(x.by)}${x.ket?' · '+esc(x.ket):''}</small></span>${x.pending?chip('Menunggu sinkron','amber'):''}${x.foto?`<span class="chev" role="img" aria-label="Ada foto">${I('camera',16,2)}</span>`:''}<span class="chev">${I('right',18,2.2)}</span></button>`).join('');
+  return {note:'Aktivitas lokasi, pola sama dengan Info Mitra. Kartu ringkasan memuat jumlah aktivitas hari ini, lalu daftar Hasil input hari ini dengan yang terbaru di atas. Daftar mulai kosong setiap hari; riwayat hari sebelumnya ada di Summary. Tombol + di kanan atas membuka Buat Aktivitas dan nonaktif sebelum absen masuk. Ketuk baris untuk melihat detail. Data yang dibuat saat offline diberi penanda Menunggu sinkron.',
   html:`${appbar(esc(l.name),{right:plus})}<main class="content">
-    <div class="mfsum"><div class="top"><b class="num">${H.length}</b><span>aktivitas hari ini</span></div>
-      <div class="tiles" style="grid-template-columns:1fr;margin-top:12px"><div class="tile" style="flex-direction:row;align-items:center;gap:10px;cursor:default"><b class="num">${M.length}</b><small>aktivitas bulan ini</small></div></div></div>
-    ${H.length?'':`<div class="banner blue" style="margin-top:12px">${I('plus',18,2)}<span>Belum ada aktivitas di lokasi ini hari ini. Tekan + untuk membuat aktivitas.</span></div>`}
+    <div class="mfsum"><div class="top"><b class="num">${H.length}</b><span>aktivitas hari ini</span></div></div>
     <div class="sec-title">Hasil input</div>
-    ${M.length?`<div class="card mflog">${rows}</div>`:`<div class="empty">Belum ada aktivitas di lokasi ini bulan ini.</div>`}
+    ${H.length?`<div class="card mflog">${rows}</div>`:`<div class="empty">Belum ada aktivitas di lokasi ini hari ini. Tekan + untuk membuat aktivitas.</div>`}
+    <p class="hint" style="margin-top:12px">Riwayat hari sebelumnya ada di <a onclick="tab('summary')" style="text-decoration:underline;cursor:pointer">Summary</a>.</p>
   </main>`};
 };
 function dispDetail(id){
@@ -3993,15 +4005,24 @@ function dispActSave(){
   shSet('dispLog',[row,...dispLog()]);
   back(); toast(off?'Aktivitas disimpan dan akan dikirim saat online.':'Aktivitas tersimpan.',off?'refresh':'check');
 }
-/* Summary Dispatcher dan SPG Grab: dua angka bulan ini, tanpa target. */
+/* Summary Dispatcher dan SPG Grab: kartu periode, filter Lokasi dan Tanggal (sheet yang sama dengan Info Mitra), dan Riwayat hasil input per tanggal. Tanpa target. */
 function dispSummary(){
-  const M=dispMine(), lok=new Set(M.map(x=>x.lid)).size, L=dispLoks();
-  return {tab:'summary', note:'Summary Dispatcher dan SPG Grab berisi dua angka bulan ini: jumlah aktivitas dan jumlah lokasi yang punya minimal 1 aktivitas. Tanpa target. Ketuk kartu untuk membuka Aktivitas Saya.',
-  html:`${appbar('Summary',{backBtn:false})}<main class="content">
-    <button class="card" style="width:100%;text-align:left;display:block" onclick="tab('disp-akt')" aria-label="Aktivitas bulan ini, ${M.length}, buka Aktivitas Saya"><div class="small muted">Aktivitas bulan ini</div><div class="big-num num">${M.length}</div><div class="small muted">Oktober 2026</div></button>
-    <button class="card" style="width:100%;text-align:left;display:block" onclick="tab('disp-akt')" aria-label="Lokasi dikunjungi bulan ini, ${lok}, buka Aktivitas Saya"><div class="small muted">Lokasi dikunjungi bulan ini</div><div class="big-num num">${lok}</div><div class="small muted">Lokasi dengan minimal 1 aktivitas</div></button>
-    <div class="sec-title">Per lokasi</div>
-    ${L.length?`<div class="list">${L.map(l=>{ const n=M.filter(x=>x.lid===l.id).length; return `<button class="li" onclick="act(()=>go('disp-lokasi',{id:'${l.id}'}))"><div class="ico-tile">${I('pin',20)}</div><div class="grow"><div class="t">${esc(l.name)}</div><div class="s">${n} aktivitas bulan ini</div></div>${I('right',18)}</button>`; }).join('')}</div>`:`<div class="empty">Belum ada lokasi yang ditugaskan. Hubungi Team Leader.</div>`}
+  const L=dispLoks(), f=aktFilter(DISP_J), la=L.some(l=>l.id===f.a)?f.a:'', n=aktFilterN(DISP_J);
+  const d1=f.d1||DISP_BLN+'-01', d2=f.d1?(f.d2||f.d1):DISP_BLN+'-31';
+  const M=dispMine().filter(x=>{ const d=aktIso(x.tgl); return d>=d1&&d<=d2&&(!la||x.lid===la); });
+  const lok=new Set(M.map(x=>x.lid)).size, per=f.d1?aktRangeLabel(f):'Bulan ini';
+  const fbtn=`<button class="ib" style="position:relative" onclick="aktFilterSheet(DISP_J)" aria-label="Filter Summary${n?', '+n+' aktif':''}" aria-haspopup="dialog">${I('adjust',22,2)}${n?'<span style="position:absolute;top:6px;right:6px;width:9px;height:9px;border-radius:50%;background:var(--amber);border:2px solid #fff"></span>':''}</button>`;
+  const days=[...new Set(M.map(x=>aktIso(x.tgl)))].sort().reverse();
+  const row=x=>`<button onclick="dispDetail('${x.id}')" aria-label="Detail aktivitas ${esc(x.lokasi)}, ${x.jam}"><span class="ico-tile">${I('pin',19)}</span><span class="grow"><b>${esc(x.lokasi)}</b><small>${x.jam}${x.ket?' · '+esc(x.ket):''}</small></span>${x.pending?chip('Menunggu sinkron','amber'):''}${x.foto?`<span class="chev" role="img" aria-label="Ada foto">${I('camera',16,2)}</span>`:''}<span class="chev">${I('right',18,2.2)}</span></button>`;
+  return {tab:'summary', note:'Summary Dispatcher dan SPG Grab, tanpa target. Bawaan: bulan ini, semua lokasi. Ikon filter di kanan atas membuka sheet yang sama dengan Info Mitra (Lokasi dan rentang Tanggal), bertitik bila filter aktif. Kartu Aktivitas dan Lokasi dikunjungi menghitung periode terpilih. Riwayat hasil input dikelompokkan per tanggal, ketuk baris untuk detail. Filter disimpan selama sesi aplikasi (usulan).',
+  html:`${appbar('Summary',{backBtn:false,right:fbtn})}<main class="content">
+    ${n?`<p class="small muted" style="margin:0 2px 8px">Filter aktif: ${esc(la?(dispLokById(la)||{}).name:'Semua lokasi')} · ${f.d1?esc(aktRangeLabel(f)):'Bulan ini'}</p>`:''}
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="card" style="margin:0"><div class="small muted">Aktivitas</div><div class="big-num num">${M.length}</div><div class="small muted">${esc(per)}</div></div>
+      <div class="card" style="margin:0"><div class="small muted">Lokasi dikunjungi</div><div class="big-num num">${lok}</div><div class="small muted">${esc(per)}</div></div>
+    </div>
+    <div class="sec-title" style="margin-top:18px">Riwayat hasil input</div>
+    ${days.length?days.map(d=>`<div class="small muted" style="margin:12px 2px 6px;font-weight:700">${dispDayLabel(d)}</div><div class="card mflog">${M.filter(x=>aktIso(x.tgl)===d).map(row).join('')}</div>`).join(''):`<div class="empty">Belum ada hasil input pada periode ini.</div>`}
   </main>`};
 }
 
