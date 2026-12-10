@@ -1897,7 +1897,7 @@ const SEC_ICON={'Ringkasan':'dash','Laporan':'chart','Operasional lapangan':'fin
 const NAV_DEFAULT=[
   ['Ringkasan',[['/','Overview','dash']]],
   ['Laporan',[['/penjualan','Laporan penjualan','chart'],['/sku-display','Laporan SKU display','grid'],['/market-share','Laporan display share','chart'],['/aktivitas','Aktivitas lapangan','route'],['/kepatuhan-kunjungan','Kepatuhan kunjungan','checks'],['/laporan-quiz','Laporan quiz','bulb'],['/laporan-survey','Laporan survey','checks'],['/laporan-operasional','Data operasional','file'],['/laporan-program','Leads & program','users']]],
-  ['Operasional lapangan',[['/absensi','Absensi','finger'],['/kunjungan','Kunjungan','route'],['/approval','Approval','checks','approval'],['/submission','Submission by role','file'],['/support-task','Support task','checks'],['/kunjungan-tim','Kunjungan Tim','users']]],
+  ['Operasional lapangan',[['/absensi','Absensi','finger'],['/kunjungan','Kunjungan','route'],['/approval','Approval','checks','approval'],['/submission','Submission by role','file'],['/form-aktivitas-dispatcher','Form Aktivitas Dispatcher','checks'],['/support-task','Support task','checks'],['/kunjungan-tim','Kunjungan Tim','users']]],
   ['Penjualan',[['/data-penjualan','Data penjualan','file'],['/pemesanan','Pemesanan','checks'],['/sell-in','Sell-in dealer','wallet'],['/canvassing','Canvassing','pkg']]],
   ['Kinerja & insentif',[['/target','Target & sell-in','target'],['/insentif','Insentif','wallet'],['/grading','Grading','award']]],
   ['Leads pinjaman',[['/leads','Sales Listing','users','leads'],['/overdue','Overdue','alert','overdue'],['/mitra','Monitoring Mitra','users'],['/activity','Pendaftaran Mitra','route'],['/form-info-mitra','Form Info Mitra','users'],['/form-visit','Form Visit','pin'],['/form-canvassing','Form Canvassing','route']]],
@@ -1907,7 +1907,7 @@ const NAV_DEFAULT=[
   ['Toko',[['/toko','Toko','store'],['/kategori-toko','Kategori toko','grid']]],
   ['Master data',[['/sektor','Sektor','grid'],['/brand','Brand','tag'],['/kompetitor','Kompetitor','tag'],['/kategori-produk','Kategori produk','grid'],['/produk','Produk & harga','pkg'],['/status-produk','Status produk','tag'],['/pekerjaan','Pekerjaan','user'],['/satuan','Satuan','sliders'],['/konversi','Konversi','grid']]],
   ['Master data user',[['/company-sim','Company','building'],['/user-admin','User management','shield'],['/user-sales','Sales management','usercog'],['/job','Job & role','sliders'],['/iam','IAM','shield']]],
-  ['Pengaturan aplikasi',[['/konfigurasi-aktivitas','Aktivitas per role','sliders'],['/form-penjualan','Form penjualan','checks'],['/form-aktivitas-dispatcher','Form Aktivitas Dispatcher','checks'],['/parameter','Parameter','sliders']]],
+  ['Pengaturan aplikasi',[['/konfigurasi-aktivitas','Aktivitas per role','sliders'],['/form-penjualan','Form penjualan','checks'],['/parameter','Parameter','sliders']]],
   ['Sistem',[['/pengaturan','Pengaturan','settings']]]
 ];
 /* NAV dibangun ulang dari MD.sidebar (halaman Sidebar Menu) tiap render, sesuai role akun. NAV_DEFAULT hanya bahan awal dan cadangan. */
@@ -6041,7 +6041,7 @@ RPT_LIST.forEach(([k,p,nama])=>{ const f=ROUTES[p]; ROUTES[p]=q=>rptCan(k)?f(q):
 /* ---------- Penyimpanan data dashboard (D6) ----------
    Perubahan di dashboard disimpan sebagai snapshot berversi. Data bersama dengan mobile tetap di salesapp.shared.v1.
    Naikkan DASH_VER bila bentuk data contoh berubah, supaya snapshot lama dibuang dan data contoh baru dipakai. */
-const DASH_VER=42;
+const DASH_VER=43;
 const PARAM={};
 const dashData=()=>({D,MD,TOKO,TRX,INFO,POSM,AR,KLAIM,ATT,REK_ADJ,PARAM});
 function restoreInto(t,src){
