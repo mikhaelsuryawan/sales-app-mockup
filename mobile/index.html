@@ -614,10 +614,13 @@ const USERS = {
   'super.admin':{name:'Super Admin', init:'SA', role:'spv', menu:'super', roleLabel:'Super Admin', nip:'SIM-00-00001', client:'Arunika Elektronik & BPR Mitra Usaha', region:'Semua region', unit:'Kantor Pusat', place:'Kantor SIM Jakarta Selatan', sched:'WFO', main:{key:'tim',label:'Tim',icon:'users'}},
   'bantuan.citra':{name:'Citra Anggraini', init:'CA', role:'spg', roleLabel:'Promotor Bantuan FMCG', nip:'BTN-0042', client:'Arunika Elektronik', region:'Jabodetabek', unit:'Cabang Jakarta Selatan', place:'Electronic City Kemang', sched:'WFO', main:{key:'penjualan',label:'Penjualan',icon:'bag'}},
   'spv.hendra':{name:'Hendra Wijaya', init:'HW', role:'spv', menu:'spvF', roleLabel:'Team Leader FMCG (SPV 1)', nip:'CLT-TL-0233', client:'Arunika Elektronik', region:'Jabodetabek', unit:'Cabang Jakarta Selatan', place:'Kantor SIM Jakarta Selatan', sched:'WFO', main:{key:'tim',label:'Tim',icon:'users'}},
-  'spv.lia':{name:'Lia Kartika', init:'LK', role:'spv', menu:'spvM', roleLabel:'Team Leader Multi Finance (SPV 1)', nip:'CLT-TL-0251', client:'BPR Mitra Usaha', region:'Jabodetabek', unit:'Kantor Cabang Fatmawati', place:'BPR Mitra Usaha Fatmawati', sched:'WFO', main:{key:'tim',label:'Tim',icon:'users'}}
+  'spv.lia':{name:'Lia Kartika', init:'LK', role:'spv', menu:'spvM', roleLabel:'Team Leader Multi Finance (SPV 1)', nip:'CLT-TL-0251', client:'BPR Mitra Usaha', region:'Jabodetabek', unit:'Kantor Cabang Fatmawati', place:'BPR Mitra Usaha Fatmawati', sched:'WFO', main:{key:'tim',label:'Tim',icon:'users'}},
+  /* Dispatcher dan SPG Grab (r23, r24): alur sama. Lokasi tugas dari Penugasan & jadwal, tanpa check-in lokasi. */
+  'disp.rudi':{name:'Rudi Hartono', init:'RH', role:'dispatch', menu:'dispatch', vkey:'dispatch', roleLabel:'Dispatcher', nip:'SIM-25-01640', client:'Arunika Elektronik', region:'Jabodetabek', unit:'Cabang Jakarta Selatan', place:'Beberapa outlet', sched:'WFA', main:{key:'aktivitas',label:'Aktivitas',icon:'grid'}},
+  'grab.sinta':{name:'Sinta Maharani', init:'SM', role:'dispatch', menu:'dispatch', vkey:'dispatch', roleLabel:'SPG Grab', nip:'SIM-25-01652', client:'Arunika Elektronik', region:'Jabodetabek', unit:'Cabang Jakarta Selatan', place:'Outlet Senopati', sched:'WFA', main:{key:'aktivitas',label:'Aktivitas',icon:'grid'}}
 };
 /* Daftar "Login sebagai" di panel demo (update menu 18 Nov 2026). Urutan sesuai daftar role dari klien. */
-const PANEL_USERS=[['spg.rina','Sales Promotor Elektronik'],['fmcg.tari','Sales Promotor FMCG'],['sales.budi','Sales Canvassing'],['sales.dimas','Sales Taking Order'],['cbd.tono','CBD / Mediator'],['rea.nina','REA / SPG Multi Finance'],['md.rangga','Sales Merchandising (MD)'],['bantuan.eko','Promotor Bantuan Elektronik'],['bantuan.citra','Promotor Bantuan FMCG'],['spv.sari','SPV 1 (Team Leader Elektronik)'],['spv.hendra','SPV 1 (Team Leader FMCG)'],['spv.lia','SPV 1 (Team Leader Multi Finance)']];
+const PANEL_USERS=[['spg.rina','Sales Promotor Elektronik'],['fmcg.tari','Sales Promotor FMCG'],['sales.budi','Sales Canvassing'],['sales.dimas','Sales Taking Order'],['cbd.tono','CBD / Mediator'],['rea.nina','REA / SPG Multi Finance'],['md.rangga','Sales Merchandising (MD)'],['bantuan.eko','Promotor Bantuan Elektronik'],['bantuan.citra','Promotor Bantuan FMCG'],['spv.sari','SPV 1 (Team Leader Elektronik)'],['spv.hendra','SPV 1 (Team Leader FMCG)'],['spv.lia','SPV 1 (Team Leader Multi Finance)'],['disp.rudi','Dispatcher'],['grab.sinta','SPG Grab']];
 const panelLabel=k=>(PANEL_USERS.find(x=>x[0]===k)||[])[1]||USERS[k].roleLabel;
 const PRODUCTS = [
   {id:'tv50',name:'VISTARA 4K Google TV 50"',sku:'AR-TV50G',cat:'TV',price:6499000},
@@ -675,7 +678,9 @@ const DEVICES = {
   'bantuan.citra':{hp:'Infinix Hot 40', os:'Android 13', app:'1.0.0'},
   'spv.sari':    {hp:'iPhone 14 Pro', os:'iOS 18.2', app:'1.0.0'},
   'spv.hendra':  {hp:'Samsung Galaxy A35', os:'Android 14', app:'1.0.0'},
-  'spv.lia':     {hp:'iPhone 12', os:'iOS 17.6', app:'1.0.0'}
+  'spv.lia':     {hp:'iPhone 12', os:'iOS 17.6', app:'1.0.0'},
+  'disp.rudi':   {hp:'Samsung Galaxy A34', os:'Android 14', app:'1.0.0'},
+  'grab.sinta':  {hp:'OPPO Reno 11', os:'Android 14', app:'1.0.0'}
 };
 const DEV_FALLBACK = {hp:'Samsung Galaxy A14', os:'Android 13', app:'1.0.0'};
 const dev = () => DEVICES[S.user] || DEV_FALLBACK;
@@ -1027,6 +1032,7 @@ const MENUS = {
   fmcg:[['Buat jadwal','route',"act(()=>go('kunjungan-form'))",1],['Quiz','quiz',"go('quiz')"],['Survey','survey',"go('survey')"]],
   cbd:[['Quiz','quiz',"go('quiz')"],['Survey','survey',"go('survey')"]],
   rea:[['Quiz','quiz',"go('quiz')"],['Survey','survey',"go('survey')"]],
+  dispatch:[['Quiz','quiz',"go('quiz')"],['Survey','survey',"go('survey')"]],
   arco:[['Assign leads','users',"go('assign')"],['Semua leads','file',"go('leads-all')"],['Tim saya','user',"tab('tim')"],['Riwayat absen','calendar',"go('absensi')"],['Notifikasi','bell',"go('notif')"]],
   spv:[['Task pending','alert',"go('task-pending')"],['Support task','check',"go('support-task')"],['Tim saya','user',"tab('tim')"],['Data overdue','alert',"go('overdue')"],['Quiz','quiz',"go('quiz')"],['Survey','survey',"go('survey')"]],
   spvM:[['Task pending','alert',"go('task-pending')"],['Support task','check',"go('support-task')"],['Tim saya','user',"tab('tim')"],['Data overdue','alert',"go('overdue')"],['Quiz','quiz',"go('quiz')"],['Survey','survey',"go('survey')"]]
@@ -1107,6 +1113,12 @@ function fieldDash(){
     <div class="card"><div class="stat3"><div><small>Baru</small><b>${c('Baru')}</b></div><div><small>Prospect</small><b>${c('Prospect')}</b></div><div><small>Deal</small><b>${c('Deal')}</b></div></div>
     <div class="row between" style="margin-top:14px"><span class="small muted">Goal pencairan Oktober</span><b class="num">${rpShort(goal)} / Rp150 jt</b></div><div class="bar tan" style="margin-top:8px"><i style="width:${Math.max(4,goal/150e6*100)}%"></i></div></div>
     <!--SPLIT-->${(()=>{const todo=mine.filter(l=>l.status==='Baru'||l.fu==='hari ini');return todo.length?`<div class="sec-title">Perlu dihubungi hari ini</div><div class="list">${todo.map(l=>leadRow(l)).join('')}</div>`:''})()}`;
+  }
+  if(r==='dispatch'){
+    const L=dispLoks();
+    return `<div class="sec-title">Lokasi hari ini <a onclick="tab('disp-akt')">Lihat semua</a></div>
+    <div class="list">${L.length?L.slice(0,3).map(dispRow).join(''):'<div class="empty">Belum ada lokasi yang ditugaskan hari ini. Hubungi Team Leader.</div>'}</div>
+    <!--SPLIT-->`;
   }
   if(r==='order'){
     const tot=S.orders.reduce((s,o)=>s+o.total,0);
@@ -1388,7 +1400,7 @@ SCR['absen-sukses'] = p => {
 
 function daySummary(){
   const r=role(), v=S.visits[vk()]||[], done=v.filter(x=>x.status==='Selesai').length;
-  let rows=`<div class="kv"><span>Kunjungan selesai</span><span>${done} dari ${v.length}</span></div>`;
+  let rows=r==='dispatch'?`<div class="kv"><span>Aktivitas tercatat</span><span>${dispLoks().reduce((n,l)=>n+dispNow(l.id).length,0)} di ${dispLoks().filter(l=>dispNow(l.id).length).length} lokasi</span></div>`:`<div class="kv"><span>Kunjungan selesai</span><span>${done} dari ${v.length}</span></div>`;
   if(r==='spg'||r==='canvas'){ const l=salesList().filter(x=>!x.d); rows+=`<div class="kv"><span>Penjualan</span><span class="num">${rp(l.reduce((s,x)=>s+x.total,0))} · ${l.length} trx</span></div>`; }
   if(r==='order') rows+=`<div class="kv"><span>Pesanan dibuat hari ini</span><span>${S.orders.filter(o=>o.date==='26 Okt 2026').length}</span></div>`;
   if(r==='leads'){ const m=S.leads.filter(l=>l.owner===S.user); rows+=`<div class="kv"><span>Leads dihubungi</span><span>${m.filter(l=>l.status!=='Baru'||l.calls).length} dari ${m.length}</span></div>`; }
@@ -1407,7 +1419,7 @@ function assignSheetRender(){ const u=S.assignUser, pick=S.assignPick;
   <button class="btn" style="margin-top:14px" ${pick.length?'':'disabled'} onclick="assignSave()">Simpan ${pick.length?pick.length+' toko':''}</button>`); }
 function assignToggle(id){ const p=S.assignPick; S.assignPick=p.includes(id)?p.filter(x=>x!==id):[...p,id]; assignSheetRender(); }
 function assignSave(){ S.canvasArea[S.assignUser]=S.assignPick; closeSheet(); render(false,true); toast(S.assignPick.length+' toko di-assign'); }
-const RID={'spg.rina':'r3','sales.budi':'r4','sales.dimas':'r5','spv.sari':'r2','ffor.yoga':'r7','arco.maya':'r8','cbd.tono':'r9','rea.nina':'r10','fmcg.tari':'r3','md.rangga':'r4','bantuan.citra':'r3','spv.hendra':'r2','spv.lia':'r2','mobile.fikri':'r13','bantuan.eko':'r3','bantuan.gita':'r3'};
+const RID={'spg.rina':'r3','sales.budi':'r4','sales.dimas':'r5','spv.sari':'r2','ffor.yoga':'r7','arco.maya':'r8','cbd.tono':'r9','rea.nina':'r10','fmcg.tari':'r3','md.rangga':'r4','bantuan.citra':'r3','spv.hendra':'r2','spv.lia':'r2','mobile.fikri':'r13','bantuan.eko':'r3','bantuan.gita':'r3','disp.rudi':'r23','grab.sinta':'r24'};
 const JADWAL_DEFAULT={r1:'Ya',r2:'Ya',r7:'Ya',r11:'Ya',r12:'Ya'};
 /* Usulan (12 Nov 2026): sales hanya bisa menambah jadwal kunjungan bila ditugaskan di lebih dari satu toko. Satu toko: jadwal mengikuti Team Leader.
    Daftar toko dari dashboard (Penugasan > Penugasan toko) lewat penugasanToko; tanpa itu dipakai data contoh. */
@@ -2480,7 +2492,7 @@ const leadCab = l => l.cabang||'Fatmawati';
 function cabangSheet(){ sheet(`<h3 style="font-size:18px;font-weight:800;margin-bottom:12px">Pindah cabang</h3><div class="list">${['Fatmawati','Cilandak'].map(c=>`<button class="li" onclick="pindahCabang('${c}')"><div class="grow"><div class="t">${c}</div><div class="s">${S.leads.filter(l=>leadCab(l)===c).length} leads</div></div>${S.cabang===c?chip('Sekarang','green'):''}</button>`).join('')}</div>`); }
 function pindahCabang(c){ S.cabang=c; closeSheet(); render(false,true); toast('Sekarang di cabang '+c+', '+S.leads.filter(l=>leadCab(l)===c).length+' leads diterima'); }
 function acctType(){ const u=S.user; if(u==='spv.sari'||u==='spv.hendra') return 'User client (SPV 1 / CRH)'; if(u==='arco.maya') return 'User client, di luar BPR'; if(['bantuan.gita','bantuan.eko','bantuan.citra'].includes(u)) return 'Di luar BPR, non SIM dan non client'; return 'Pegawai SIM (BPR)'; }
-function moveType(){ const u=U(), rl=u.roleLabel; if(/Canvas|Taking|CBD|Mobile/.test(rl)||u.role==='canvas'||u.role==='order') return 'Bergerak (lebih dari 1 toko)'; if(u.role==='spg') return TOKO.spg.length>1?'Bergerak (lebih dari 1 toko)':'Diam (1 toko)'; if(u.role==='fmcg'||/REA/.test(rl)) return 'Diam (1 lokasi)'; return '–'; }
+function moveType(){ const u=U(), rl=u.roleLabel; if(/Canvas|Taking|CBD|Mobile/.test(rl)||u.role==='canvas'||u.role==='order') return 'Bergerak (lebih dari 1 toko)'; if(u.role==='spg') return TOKO.spg.length>1?'Bergerak (lebih dari 1 toko)':'Diam (1 toko)'; if(u.role==='dispatch') return dispLoks().length>1?'Bergerak (lebih dari 1 lokasi)':'Diam (1 lokasi)'; if(u.role==='fmcg'||/REA/.test(rl)) return 'Diam (1 lokasi)'; return '–'; }
 function leadRow(l,showOwner){
   return `<button class="li" style="${leadTint(l)}" onclick="go('lead-detail',{id:'${l.id}'})"><div class="av ${l.status==='Baru'?'blue':''}">${l.name.split(' ').map(s=>s[0]).join('').slice(0,2)}</div><div class="grow"><div class="t">${l.name}</div><div class="s">${leadSrc(l)}${l.prod} · ${rpShort(l.amount)}${showOwner?' · '+(l.owner?USERS[l.owner].name.split(' ')[0]:'Belum di-assign'):''}${l.status==='Baru'&&l.age?' · '+l.age:''}${l.status==='Prospect'&&l.fu?' · follow up '+l.fu:''}${l.pending?' · menunggu sinkron':''}</div></div>${chip(leadIsDeal(l)?l.status+' '+rpShort(leadNilai(l)):l.status,LTONE[l.status])}</button>`;
 }
@@ -3058,6 +3070,7 @@ SCR['sum-tim']=p=>{ const per=S.sumPer==='m'?'m':'d', a=tlData(per).list.find(x=
 
 SCR.summary = () => {
   if(isTL()) return tlSummary();
+  if(role()==='dispatch') return dispSummary();
   const per=S.sumPer==='m'?'m':'d', other=per==='d'?'m':'d', L=sumNow(per), W=L.filter(i=>!i.todo), T=L.filter(i=>i.todo);
   const pct=sumPct(L), WA=W.filter(i=>!i.head), tuntas=WA.filter(i=>sumRatio(i)>=1).length, oPct=sumPct(sumNow(other));
   const perLab={d:'Hari ini',m:'Bulan ini'}, when=per==='d'?'Senin, 26 Okt 2026':'Oktober 2026', ST=sumStores(), toko=ST.includes(S.sumToko)?S.sumToko:'';
@@ -3830,7 +3843,7 @@ const AKT_DEFAULT={
   'Info Mitra':[{id:'nm',q:'Nama mitra',type:'singkat',req:true},{id:'lok',q:'Lokasi mitra',type:'singkat',req:true},{id:'cat',q:'Catatan',type:'essay',req:false},{id:'q',q:'List pertanyaan',type:'mq',req:false},{id:'foto',q:'Bukti foto',type:'foto',req:true},{id:'otp',q:'OTP (opsional)',type:'angka',req:false}],
   'Visit':[{id:'nk',q:'Nama konsumen',type:'singkat',req:true},{id:'al',q:'Alamat',type:'singkat',req:true},{id:'hp',q:'No. HP',type:'tel',req:true},{id:'foto',q:'Bukti foto',type:'foto',req:true}],
   'Canvassing':[{id:'le',q:'Lokasi event',type:'singkat',req:true},{id:'foto',q:'Bukti foto',type:'foto',req:true}]};
-const aktQs = j => { const c=shRead('aktForm',null); return (c&&Array.isArray(c[j])&&c[j].length?c[j]:AKT_DEFAULT[j]); };
+const aktQs = j => { if(j===DISP_J) return dispQs(); const c=shRead('aktForm',null); return (c&&Array.isArray(c[j])&&c[j].length?c[j]:AKT_DEFAULT[j]); };
 const aqHas = v => Array.isArray(v)?v.length>0:!!String(v??'').trim();
 const aqVal = (q,v) => q.type==='foto'?(v?'Foto dari kamera':''):Array.isArray(v)?v.join(', '):String(v??'').trim();
 function aqPick(id,i){ const p=cur().p, q=aktQs(p.jenis).find(x=>x.id===id), k='a_'+id; if(!q) return;
@@ -3869,6 +3882,127 @@ function actSave(){
   const row={id:'al'+Date.now(),aid:p.id,jenis:j,bln:mfBln(),tgl:mfToday(),jam:clock(),ket,ans,foto:ans.some(x=>x.type==='foto')?'Kamera':'',by:U().name};
   shSet('actLog',[row,...actLog()]);
   back(); toast(j+' tercatat');
+}
+
+/* ---------- Dispatcher dan SPG Grab (r23, r24) ----------
+   Alur sama untuk kedua role. Lokasi (toko atau outlet) dari Penugasan & jadwal di dashboard, satu atau lebih per hari.
+   Tanpa check-in lokasi dan tanpa Tambah Kunjungan (GATE-DISP-01, GATE-DISP-02). Hasil input disimpan di kunci bersama dispLog,
+   pertanyaan form dibaca dari kunci dispForm (menu Form Aktivitas Dispatcher di dashboard). */
+const DISP_J='Aktivitas Dispatcher', DISP_BLN='2026-10', DISP_HARI='26 Okt 2026';
+const DISP_LOK={
+  'disp.rudi':[{id:'dl1',name:'Outlet Kemang Raya',addr:'Jl. Kemang Raya No. 21, Jakarta Selatan'},{id:'dl2',name:'Outlet Cilandak Timur',addr:'Jl. Cilandak KKO No. 5, Jakarta Selatan'},{id:'dl3',name:'Outlet Fatmawati Raya',addr:'Jl. RS Fatmawati Raya No. 44, Jakarta Selatan'}],
+  'grab.sinta':[{id:'dl4',name:'Outlet Senopati',addr:'Jl. Senopati No. 12, Jakarta Selatan'}]
+};
+const DISP_DEFAULT=[
+  {id:'od',q:'Jumlah order yang dibantu',type:'angka',req:true},
+  {id:'dr',q:'Jumlah driver yang dilayani',type:'angka',req:true},
+  {id:'kd',q:'Kendala di lokasi',type:'pg',opts:['Tidak ada kendala','Antrean panjang','Aplikasi error','Stok habis','Lainnya'],req:true},
+  {id:'ct',q:'Catatan',type:'essay',req:false},
+  {id:'foto',q:'Bukti foto',type:'foto',req:true}];
+const dispQs = () => { const c=shRead('dispForm',null), a=Array.isArray(c)?c:(c&&Array.isArray(c.qs)?c.qs:null); return a&&a.length?a:DISP_DEFAULT; };
+const dispKet = ans => ans.filter(a=>a.type!=='foto'&&a.type!=='essay').slice(0,2).map(a=>a.q+': '+a.a).join(' · ');
+const dispSeedRow = (id,u,lid,tgl,jam,od,dr,kd,ct) => {
+  const l=DISP_LOK[u].find(x=>x.id===lid), us=USERS[u];
+  const ans=[{qid:'od',q:'Jumlah order yang dibantu',type:'angka',a:String(od)},{qid:'dr',q:'Jumlah driver yang dilayani',type:'angka',a:String(dr)},{qid:'kd',q:'Kendala di lokasi',type:'pg',a:kd}];
+  if(ct) ans.push({qid:'ct',q:'Catatan',type:'essay',a:ct});
+  ans.push({qid:'foto',q:'Bukti foto',type:'foto',a:'Foto dari kamera'});
+  return {id,op:'op-'+id,u,by:us.name,peran:us.roleLabel,lid,lokasi:l.name,cabang:'Jakarta Selatan',bln:DISP_BLN,tgl:tgl+' Okt 2026',jam,ans,ket:dispKet(ans),foto:'Kamera'};
+};
+const DISP_SEED = [
+  dispSeedRow('da8','disp.rudi','dl2',23,'16:10',21,14,'Aplikasi error','Aplikasi sempat error 15 menit, sudah dilaporkan ke tim IT.'),
+  dispSeedRow('da7','disp.rudi','dl1',23,'10:20',27,19,'Tidak ada kendala',''),
+  dispSeedRow('da6','disp.rudi','dl3',22,'14:35',15,11,'Stok habis','Stok helm cadangan habis.'),
+  dispSeedRow('da5','disp.rudi','dl1',22,'09:40',22,15,'Tidak ada kendala',''),
+  dispSeedRow('da4','disp.rudi','dl2',21,'13:05',19,13,'Antrean panjang',''),
+  dispSeedRow('da3','disp.rudi','dl3',21,'09:15',12,9,'Tidak ada kendala',''),
+  dispSeedRow('da2','disp.rudi','dl1',20,'10:00',25,17,'Tidak ada kendala',''),
+  dispSeedRow('da1','disp.rudi','dl2',19,'11:30',17,12,'Lainnya','Listrik padam sebentar di lokasi.'),
+  dispSeedRow('sa5','grab.sinta','dl4',23,'15:20',31,22,'Antrean panjang',''),
+  dispSeedRow('sa4','grab.sinta','dl4',22,'11:10',28,20,'Tidak ada kendala',''),
+  dispSeedRow('sa3','grab.sinta','dl4',21,'15:45',26,18,'Tidak ada kendala',''),
+  dispSeedRow('sa2','grab.sinta','dl4',20,'10:30',30,21,'Aplikasi error','Aplikasi lambat saat jam sibuk.'),
+  dispSeedRow('sa1','grab.sinta','dl4',19,'14:00',24,16,'Tidak ada kendala','')
+];
+const dispLog = () => shRead('dispLog',DISP_SEED);
+const dispMine = () => dispLog().filter(x=>x.u===S.user&&x.bln===DISP_BLN);
+const dispLoks = () => (S.user&&DISP_LOK[S.user])||[];
+const dispNow = lid => dispMine().filter(x=>x.lid===lid&&x.tgl===DISP_HARI);
+const dispLokById = id => dispLoks().find(l=>l.id===id);
+function dispRow(l){
+  const c=dispNow(l.id).length, lock=isLocked();
+  return `<button class="li" onclick="act(()=>go('disp-lokasi',{id:'${l.id}'}))" aria-label="${esc(l.name)}, ${c?c+' aktivitas hari ini':'belum ada aktivitas hari ini'}"><div class="ico-tile">${I('pin',20)}</div><div class="grow"><div class="t">${esc(l.name)}</div><div class="s">${esc(l.addr)}</div></div>${c?chip(c+' aktivitas','blue'):chip('Belum')}${lock?I('lock',16):I('right',18)}</button>`;
+}
+SCR['disp-akt'] = () => {
+  const L=dispLoks(), n=L.reduce((s,l)=>s+dispNow(l.id).length,0), out=!!att().out;
+  return {tab:S.stack.length===1?'disp-akt':undefined, note:'<b>Dispatcher dan SPG Grab.</b> Aktivitas Saya berisi lokasi kunjungan hari ini, satu atau lebih, dari Penugasan & jadwal di dashboard. Akun Dispatcher (Rudi) punya 3 lokasi, akun SPG Grab (Sinta) punya 1 lokasi, dan keduanya tetap tampil sebagai daftar. Terkunci sampai absen masuk. Tanpa check-in lokasi dan tanpa Tambah Kunjungan (usulan, menunggu konfirmasi PO).',
+  html:`${appbar('Aktivitas Saya',{backBtn:S.stack.length>1})}<main class="content">
+    ${isLocked()?`<div class="banner" style="margin-bottom:12px">${I('lock',18,2)}<span>${out?'Kamu sudah absen pulang. Aktivitas baru bisa dicatat besok.':'Absen masuk dulu untuk mencatat aktivitas.'}</span></div>`:''}
+    <div class="mfsum"><div class="top"><b class="num">${L.length}</b><span>lokasi hari ini · ${n} aktivitas tercatat</span></div>
+      <p class="hint">Sen, 26 Okt 2026. Lokasi dari penugasan Team Leader.</p></div>
+    <div class="sec-title">Lokasi kunjungan hari ini</div>
+    ${L.length?`<div class="list">${L.map(dispRow).join('')}</div>`:`<div class="empty">Belum ada lokasi yang ditugaskan hari ini. Hubungi Team Leader.</div>`}
+  </main>`};
+};
+SCR['disp-lokasi'] = p => {
+  const l=dispLokById(p.id);
+  if(!l) return {html:`${appbar('Lokasi')}<main class="content"><div class="empty">Lokasi tidak ditemukan. Kembali ke Aktivitas Saya.</div></main>`};
+  const M=dispMine().filter(x=>x.lid===l.id), H=M.filter(x=>x.tgl===DISP_HARI);
+  const plus=`<button class="ib" onclick="act(()=>go('disp-form',{id:'${l.id}',jenis:DISP_J}))" aria-label="Buat Aktivitas" title="Buat Aktivitas"${isLocked()?' aria-disabled="true" style="opacity:.45"':''}>${I('plus',24,2)}</button>`;
+  const rows=M.map(x=>`<button onclick="dispDetail('${x.id}')" aria-label="Detail aktivitas ${x.jam}, ${x.tgl}"><span class="ico-tile">${I('grid',19)}</span><span class="grow"><b>${x.jam} · ${esc(x.tgl)}</b><small>${esc(x.by)}${x.ket?' · '+esc(x.ket):''}</small></span>${x.pending?chip('Menunggu sinkron','amber'):''}${x.foto?`<span class="chev" role="img" aria-label="Ada foto">${I('camera',16,2)}</span>`:''}<span class="chev">${I('right',18,2.2)}</span></button>`).join('');
+  return {note:'Aktivitas lokasi, pola sama dengan Info Mitra. Kartu ringkasan memuat jumlah aktivitas hari ini dan bulan ini, lalu daftar Hasil input dengan yang terbaru di atas. Tombol + di kanan atas membuka Buat Aktivitas dan nonaktif sebelum absen masuk. Ketuk baris untuk melihat detail. Data yang dibuat saat offline diberi penanda Menunggu sinkron.',
+  html:`${appbar(esc(l.name),{right:plus})}<main class="content">
+    <div class="mfsum"><div class="top"><b class="num">${H.length}</b><span>aktivitas hari ini</span></div>
+      <div class="tiles" style="grid-template-columns:1fr;margin-top:12px"><div class="tile" style="flex-direction:row;align-items:center;gap:10px;cursor:default"><b class="num">${M.length}</b><small>aktivitas bulan ini</small></div></div></div>
+    ${H.length?'':`<div class="banner blue" style="margin-top:12px">${I('plus',18,2)}<span>Belum ada aktivitas di lokasi ini hari ini. Tekan + untuk membuat aktivitas.</span></div>`}
+    <div class="sec-title">Hasil input</div>
+    ${M.length?`<div class="card mflog">${rows}</div>`:`<div class="empty">Belum ada aktivitas di lokasi ini bulan ini.</div>`}
+  </main>`};
+};
+function dispDetail(id){
+  const x=dispLog().find(r=>r.id===id); if(!x) return;
+  const f=[['Lokasi',x.lokasi],['Waktu',x.tgl+', '+x.jam],...x.ans.filter(a=>a.type!=='foto').map(a=>[a.q,a.a]),['Dicatat oleh',x.by]].filter(r=>r[1]);
+  sheet(`<div class="row" style="margin-bottom:12px"><div class="ico-tile">${I('grid',20)}</div><div class="grow"><h3 style="font-size:18px;font-weight:800">${esc(x.lokasi)}</h3><div class="small muted">Hasil input</div></div>${x.pending?chip('Menunggu sinkron','amber'):''}</div>
+    <div class="card" style="box-shadow:none">${f.map(([k,v])=>`<div class="kv"><span>${esc(k)}</span><span style="max-width:62%;overflow-wrap:anywhere">${esc(v)}</span></div>`).join('')}</div>
+    ${x.foto?`<div class="wm-photo" style="margin-top:12px" role="img" aria-label="Bukti foto">${I('image',30)}<span class="wm"><b>Bukti foto dari ${esc(x.foto.toLowerCase())}</b><span>${esc(x.tgl)}, ${x.jam}</span></span></div>`:''}
+    <button class="btn" style="margin-top:14px" onclick="closeSheet()">Tutup</button>`);
+}
+const dispOk = () => { const p=cur().p; return dispQs().every(q=>q.req===false||aqHas(p['a_'+q.id])); };
+function dispSync(){ if(!cur()||cur().name!=='disp-form') return; const b=$('#dispSubmit'); if(b) b.disabled=isLocked()||!dispOk(); }
+document.addEventListener('input',dispSync); document.addEventListener('change',dispSync);
+const dispDirty = () => Object.keys(cur().p).some(k=>k.startsWith('a_')&&aqHas(cur().p[k]));
+function dispBack(){
+  if(!dispDirty()) return back();
+  sheet(`<h3 style="font-size:18px;font-weight:800">Buang isian?</h3><p class="muted small" style="margin:6px 0 16px;line-height:1.5">Isian yang sudah kamu tulis belum disimpan dan akan hilang.</p>
+    <button class="btn" onclick="closeSheet();back()">Buang</button><button class="btn ghost" style="margin-top:8px" onclick="closeSheet()">Lanjut mengisi</button>`);
+}
+SCR['disp-form'] = p => {
+  const l=dispLokById(p.id), Q=dispQs();
+  if(!l) return {html:`${appbar('Buat Aktivitas')}<main class="content"><div class="empty">Lokasi tidak ditemukan. Kembali ke Aktivitas Saya.</div></main>`};
+  return {note:'Buat Aktivitas. Lokasi dan tanggal terisi otomatis. Pertanyaan dibaca dari konfigurasi dashboard (menu Form Aktivitas Dispatcher), jadi bisa berbeda dari pertanyaan bawaan. Submit aktif setelah semua isian bertanda * terisi. Foto hanya dari kamera HP. Kembali dengan isian terisi menampilkan dialog Buang isian.',
+  html:`${appbar('Buat Aktivitas',{onBack:'dispBack()'})}<main class="content">
+    <label class="field"><span>Lokasi</span><input class="input" value="${esc(l.name)}" readonly aria-readonly="true"><span class="hint">Terisi otomatis</span></label>
+    <label class="field"><span>Tanggal</span><input class="input" value="${DISP_HARI}" readonly aria-readonly="true"><span class="hint">Terisi otomatis hari ini</span></label>
+    ${Q.map(q=>aqField(q,p)).join('')}<div id="mferr"></div></main><footer class="actions"><button class="btn" id="dispSubmit" onclick="dispActSave()" ${isLocked()||!dispOk()?'disabled':''}>Submit</button></footer>`};
+};
+function dispActSave(){
+  const p=cur().p, l=dispLokById(p.id), Q=dispQs(); if(!l) return;
+  if(isLocked()){ lockSheet(); return; }
+  if(!dispOk()) return mfErr('Lengkapi isian bertanda *.');
+  const ans=Q.map(q=>({qid:q.id,q:q.q,type:q.type,a:aqVal(q,p['a_'+q.id])})).filter(x=>x.a), off=!!S.demo.offline, id='da'+Date.now();
+  const row={id,op:'op-'+id,u:S.user,by:U().name,peran:U().roleLabel,lid:l.id,lokasi:l.name,cabang:'Jakarta Selatan',bln:DISP_BLN,tgl:DISP_HARI,jam:clock(),ans,ket:dispKet(ans),foto:ans.some(x=>x.type==='foto')?'Kamera':'',pending:off};
+  shSet('dispLog',[row,...dispLog()]);
+  back(); toast(off?'Aktivitas disimpan dan akan dikirim saat online.':'Aktivitas tersimpan.',off?'refresh':'check');
+}
+/* Summary Dispatcher dan SPG Grab: dua angka bulan ini, tanpa target. */
+function dispSummary(){
+  const M=dispMine(), lok=new Set(M.map(x=>x.lid)).size, L=dispLoks();
+  return {tab:'summary', note:'Summary Dispatcher dan SPG Grab berisi dua angka bulan ini: jumlah aktivitas dan jumlah lokasi yang punya minimal 1 aktivitas. Tanpa target. Ketuk kartu untuk membuka Aktivitas Saya.',
+  html:`${appbar('Summary',{backBtn:false})}<main class="content">
+    <button class="card" style="width:100%;text-align:left;display:block" onclick="tab('disp-akt')" aria-label="Aktivitas bulan ini, ${M.length}, buka Aktivitas Saya"><div class="small muted">Aktivitas bulan ini</div><div class="big-num num">${M.length}</div><div class="small muted">Oktober 2026</div></button>
+    <button class="card" style="width:100%;text-align:left;display:block" onclick="tab('disp-akt')" aria-label="Lokasi dikunjungi bulan ini, ${lok}, buka Aktivitas Saya"><div class="small muted">Lokasi dikunjungi bulan ini</div><div class="big-num num">${lok}</div><div class="small muted">Lokasi dengan minimal 1 aktivitas</div></button>
+    <div class="sec-title">Per lokasi</div>
+    ${L.length?`<div class="list">${L.map(l=>{ const n=M.filter(x=>x.lid===l.id).length; return `<button class="li" onclick="act(()=>go('disp-lokasi',{id:'${l.id}'}))"><div class="ico-tile">${I('pin',20)}</div><div class="grow"><div class="t">${esc(l.name)}</div><div class="s">${n} aktivitas bulan ini</div></div>${I('right',18)}</button>`; }).join('')}</div>`:`<div class="empty">Belum ada lokasi yang ditugaskan. Hubungi Team Leader.</div>`}
+  </main>`};
 }
 
 /* Jualan multi finance: direct (nasabah langsung) atau lewat mitra. */
@@ -4722,6 +4856,9 @@ function capItems(){
       ...aktSumItems());
     return out;
   }
+  if(r==='dispatch'){ const L=dispLoks();
+    out.push({c:'visit',label:'Lokasi diisi',done:L.filter(l=>dispNow(l.id).length).length,total:L.length,unit:'lokasi',sub:'lokasi hari ini',go:"tab('disp-akt')"},qItem);
+    return out; }
   const vGo=aktGo()||"tab('home')";
   if(v.length){ const tt=v.filter(x=>x.status==='Toko tutup').length; out.push({c:'visit',label:'Kunjungan',done:v.filter(x=>x.status==='Selesai').length,total:v.length,sub:tt?tt+' toko tutup':'toko selesai',go:vGo}); }
   const actv=v.filter(x=>x.status!=='Toko tutup');
@@ -4801,7 +4938,7 @@ function capChart(){
 function pcScope(){
   const u=U(), v=S.visits[vk()]||[], toko=isSpg()?spgToko().name:v.length>1?v.length+' toko · '+v[0].place:v.length?v[0].place:u.place;
   const mf=role()==='leads', cbd=vk()==='cbd';
-  const lokasi=!mf?['Toko',toko||'–','store']:cbd?['Visit mitra',v.length+' mitra'+(v.length?' · '+v[0].place:''),'store']:['In house',u.place||'–','store'];
+  const lokasi=role()==='dispatch'?['Lokasi tugas',dispLoks().length+' lokasi','store']:!mf?['Toko',toko||'–','store']:cbd?['Visit mitra',v.length+' mitra'+(v.length?' · '+v[0].place:''),'store']:['In house',u.place||'–','store'];
   return [['Cabang',(u.unit||'').replace(/^Cabang\s+/,'')||'–','pin'],['Client',(u.client||'–').split(' & ')[0],'store'],lokasi];
 }
 function pcToggle(){ S.pcOpen=S.pcOpen===false; const b=document.querySelector('.pc'); if(!b) return; b.classList.toggle('open',S.pcOpen); const t=b.querySelector('.pc-more'); if(t) t.setAttribute('aria-expanded',S.pcOpen); }
@@ -4925,6 +5062,7 @@ function navAkt(){
   const r=role();
   if(r==='spv') return isTL()?['tl-akt','Aktivitas Saya','grid']:['tim','Tim','users'];
   if(r==='fmcg') return ['aktivitas',fmAktLabel(),'grid'];
+  if(r==='dispatch') return ['disp-akt','Aktivitas Saya','grid'];
   if(hasAkt()||isMobilePromo()) return ['akt',aktLabel(),'grid'];
   if(isSpg()) return ['spg-akt','Aktivitas Saya','grid'];
   return ['mf-akt','Aktivitas Saya','grid'];
@@ -4970,7 +5108,7 @@ function render(scrollTop=true, keepScroll=false){
    ========================================================= */
 function togglePanel(open){ $('#panel').classList.toggle('open',open); }
 function setNote(n){ const el=$('#pnote'); if(el) el.innerHTML=n; }
-function pendingCount(){ return [...S.sales,...S.canvasSales,...S.canvasESales].filter(x=>x.status==='Menunggu sinkron').length + S.orders.filter(o=>o.status==='Menunggu sinkron').length + S.leads.filter(l=>l.pending).length; }
+function pendingCount(){ return [...S.sales,...S.canvasSales,...S.canvasESales].filter(x=>x.status==='Menunggu sinkron').length + S.orders.filter(o=>o.status==='Menunggu sinkron').length + S.leads.filter(l=>l.pending).length + dispLog().filter(x=>x.pending&&x.u===S.user).length; }
 function flushQueue(){
   const n=pendingCount();
   [...S.sales,...S.canvasSales,...S.canvasESales].forEach(x=>{ if(x.status==='Menunggu sinkron') x.status='Terkirim'; });
