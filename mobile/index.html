@@ -3903,12 +3903,20 @@ const DISP_DEFAULT_SPG_GRAB=[
   {id:'drv',q:'Nama pengemudi',type:'singkat',req:true},
   {id:'plat',q:'No. plat kendaraan',type:'singkat',req:true,caps:true,ph:'B 1234 ABC'},
   {id:'foto',q:'Bukti foto',type:'foto',req:true}];
-/* Konfigurasi per klien dan per role: dispForm = { "<clientId>": { "r23": [pertanyaan], "r24": [pertanyaan] } }. Bentuk lain dianggap tidak ada dan memakai bawaan role.
+/* Konfigurasi per klien berupa daftar format form (addendum 4): dispForm = { "<clientId>": [ {id,nama,roles:["r23"],qs:[...],bawaan,del,diubah} ] }.
+   Role memakai format yang !del dan roles memuat role itu. Tanpa pemetaan dipakai format bawaan role (fmt-dispatcher, fmt-spggrab). Bentuk lain dianggap tidak ada.
    Id klien sama dengan dashboard (cl1, cl2, cl4). */
 const dispCl = () => (U()&&(U().cl||TM_CLIENT[U().client]))||'cl1';
 const dispRid = () => RID[S.user]==='r24'?'r24':'r23';
 const dispDefault = rid => rid==='r24'?DISP_DEFAULT_SPG_GRAB:DISP_DEFAULT_DISPATCHER;
-const dispQs = () => { const c=shRead('dispForm',null), k=c&&!Array.isArray(c)?c[dispCl()]:null, a=k&&!Array.isArray(k)?k[dispRid()]:null; return Array.isArray(a)&&a.length?a:dispDefault(dispRid()); };
+const DISP_FMT_BAWAAN = {r23:{id:'fmt-dispatcher',nama:'Format Dispatcher'}, r24:{id:'fmt-spggrab',nama:'Format SPG Grab'}};
+const dispFmtOk = f => f&&typeof f==='object'&&!f.del&&Array.isArray(f.roles)&&Array.isArray(f.qs)&&f.qs.length>0;
+function dispFmt(rid=dispRid()){
+  const c=shRead('dispForm',null), L=c&&!Array.isArray(c)&&Array.isArray(c[dispCl()])?c[dispCl()].filter(dispFmtOk):[];
+  const f=L.find(x=>x.roles.includes(rid))||L.find(x=>x.id===DISP_FMT_BAWAAN[rid].id);
+  return f?{id:f.id,nama:f.nama,qs:f.qs}:{...DISP_FMT_BAWAAN[rid],qs:dispDefault(rid)};
+}
+const dispQs = () => dispFmt().qs;
 /* Ringkasan baris: Dispatcher = potongan Catatan, SPG Grab = "[Nama penumpang] · [No. plat]". Form yang diubah di dashboard tanpa id itu memakai dua jawaban pertama. */
 const dispKet = (ans,rid) => {
   const g=id=>(ans.find(a=>a.qid===id)||{}).a||'';
@@ -3924,7 +3932,7 @@ const dispSeedRow = (id,u,lid,tgl,jam,n) => {
   if(rid==='r24'){ const [pnp,hp,drv,plat]=DISP_PNP[n%DISP_PNP.length].split(' · ');
     ans=[{qid:'pnp',q:'Nama penumpang',type:'singkat',a:pnp},{qid:'hp',q:'No. HP',type:'tel',a:hp},{qid:'drv',q:'Nama pengemudi',type:'singkat',a:drv},{qid:'plat',q:'No. plat kendaraan',type:'singkat',a:plat},foto]; }
   else ans=[{qid:'ct',q:'Catatan',type:'essay',a:DISP_CATATAN[n%DISP_CATATAN.length]},foto];
-  return {id,op:'op-'+id,u,rid,by:us.name,peran:us.roleLabel,lid,lokasi:l.name,cabang:'Jakarta Selatan',bln:DISP_BLN,tgl:tgl+' Okt 2026',jam,ans,ket:dispKet(ans,rid),foto:'Kamera'};
+  return {id,op:'op-'+id,u,rid,fmtId:DISP_FMT_BAWAAN[rid].id,fmt:DISP_FMT_BAWAAN[rid].nama,by:us.name,peran:us.roleLabel,lid,lokasi:l.name,cabang:'Jakarta Selatan',bln:DISP_BLN,tgl:tgl+' Okt 2026',jam,ans,ket:dispKet(ans,rid),foto:'Kamera'};
 };
 /* Data fiktif: Rudi (3 lokasi) dan Sinta (1 lokasi) beberapa hari terakhir, termasuk 3 baris hari ini untuk Rudi (Fatmawati Raya masih Belum) dan tanpa baris hari ini untuk Sinta. */
 const DISP_SEED = [
@@ -3974,7 +3982,7 @@ SCR['disp-lokasi'] = p => {
 };
 function dispDetail(id){
   const x=dispLog().find(r=>r.id===id); if(!x) return;
-  const f=[['Lokasi',x.lokasi],['Waktu',x.tgl+', '+x.jam],...x.ans.filter(a=>a.type!=='foto').map(a=>[a.q,a.a]),['Dicatat oleh',x.by]].filter(r=>r[1]);
+  const f=[['Lokasi',x.lokasi],['Waktu',x.tgl+', '+x.jam],['Format',x.fmt],...x.ans.filter(a=>a.type!=='foto').map(a=>[a.q,a.a]),['Dicatat oleh',x.by]].filter(r=>r[1]);
   sheet(`<div class="row" style="margin-bottom:12px"><div class="ico-tile">${I('grid',20)}</div><div class="grow"><h3 style="font-size:18px;font-weight:800">${esc(x.lokasi)}</h3><div class="small muted">Hasil input</div></div>${x.pending?chip('Menunggu sinkron','amber'):''}</div>
     <div class="card" style="box-shadow:none">${f.map(([k,v])=>`<div class="kv"><span>${esc(k)}</span><span style="max-width:62%;overflow-wrap:anywhere">${esc(v)}</span></div>`).join('')}</div>
     ${x.foto?`<div class="wm-photo" style="margin-top:12px" role="img" aria-label="Bukti foto">${I('image',30)}<span class="wm"><b>Bukti foto dari ${esc(x.foto.toLowerCase())}</b><span>${esc(x.tgl)}, ${x.jam}</span></span></div>`:''}
@@ -3992,7 +4000,7 @@ function dispBack(){
 SCR['disp-form'] = p => {
   const l=dispLokById(p.id), Q=dispQs();
   if(!l) return {html:`${appbar('Buat Aktivitas')}<main class="content"><div class="empty">Lokasi tidak ditemukan. Kembali ke Aktivitas Saya.</div></main>`};
-  return {note:'Buat Aktivitas. Lokasi dan tanggal terisi otomatis. Pertanyaan dibaca dari konfigurasi dashboard (menu Form Aktivitas Dispatcher) untuk klien dan role pengguna. Dispatcher bawaannya Catatan dan Bukti foto; SPG Grab bawaannya Nama penumpang, No. HP, Nama pengemudi, No. plat kendaraan (huruf besar otomatis), dan Bukti foto. Submit aktif setelah semua isian bertanda * terisi. Foto hanya dari kamera HP. Kembali dengan isian terisi menampilkan dialog Buang isian.',
+  return {note:'Buat Aktivitas. Lokasi dan tanggal terisi otomatis. Pertanyaan dibaca dari format form yang dipetakan ke role pengguna di klien pengguna (menu Form Aktivitas Dispatcher di dashboard); tanpa pemetaan dipakai format bawaan role. Dispatcher bawaannya Catatan dan Bukti foto; SPG Grab bawaannya Nama penumpang, No. HP, Nama pengemudi, No. plat kendaraan (huruf besar otomatis), dan Bukti foto. Submit aktif setelah semua isian bertanda * terisi. Foto hanya dari kamera HP. Kembali dengan isian terisi menampilkan dialog Buang isian.',
   html:`${appbar('Buat Aktivitas',{onBack:'dispBack()'})}<main class="content">
     <label class="field"><span>Lokasi</span><input class="input" value="${esc(l.name)}" readonly aria-readonly="true"><span class="hint">Terisi otomatis</span></label>
     <label class="field"><span>Tanggal</span><input class="input" value="${DISP_HARI}" readonly aria-readonly="true"><span class="hint">Terisi otomatis hari ini</span></label>
@@ -4003,7 +4011,7 @@ function dispActSave(){
   if(isLocked()){ lockSheet(); return; }
   if(!dispOk()) return mfErr('Lengkapi isian bertanda *.');
   const ans=Q.map(q=>({qid:q.id,q:q.q,type:q.type,a:aqVal(q,p['a_'+q.id])})).filter(x=>x.a), off=!!S.demo.offline, id='da'+Date.now();
-  const row={id,op:'op-'+id,u:S.user,rid:dispRid(),by:U().name,peran:U().roleLabel,lid:l.id,lokasi:l.name,cabang:'Jakarta Selatan',bln:DISP_BLN,tgl:DISP_HARI,jam:clock(),ans,ket:dispKet(ans,dispRid()),foto:ans.some(x=>x.type==='foto')?'Kamera':'',pending:off};
+  const fm=dispFmt(), row={id,op:'op-'+id,u:S.user,rid:dispRid(),fmtId:fm.id,fmt:fm.nama,by:U().name,peran:U().roleLabel,lid:l.id,lokasi:l.name,cabang:'Jakarta Selatan',bln:DISP_BLN,tgl:DISP_HARI,jam:clock(),ans,ket:dispKet(ans,dispRid()),foto:ans.some(x=>x.type==='foto')?'Kamera':'',pending:off};
   shSet('dispLog',[row,...dispLog()]);
   back(); toast(off?'Aktivitas disimpan dan akan dikirim saat online.':'Aktivitas tersimpan.',off?'refresh':'check');
 }
