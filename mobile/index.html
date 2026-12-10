@@ -3652,9 +3652,9 @@ const actLogNow = aid => actLog().filter(x=>x.aid===aid&&x.bln===mfBln());
 const cnt = (L,j) => L.filter(x=>x.jenis===j).length;
 
 /* Field kecil yang menyimpan isian ke cur().p supaya tidak hilang saat layar dirender ulang. */
-const mfIn = (k,label,p,{area=false,ph='',mode='text',req=false}={}) => area
+const mfIn = (k,label,p,{area=false,ph='',mode='text',req=false,caps=false}={}) => area
   ?`<label class="field"><span>${label}${req?' *':''}</span><textarea class="input" id="f_${k}" placeholder="${ph}" maxlength="300" oninput="cur().p.${k}=this.value">${esc(p[k]||'')}</textarea></label>`
-  :`<label class="field"><span>${label}${req?' *':''}</span><input class="input" id="f_${k}" placeholder="${ph}" inputmode="${mode}" maxlength="80" value="${esc(p[k]||'')}" oninput="cur().p.${k}=this.value"></label>`;
+  :`<label class="field"><span>${label}${req?' *':''}</span><input class="input" id="f_${k}" placeholder="${ph}" inputmode="${mode}" maxlength="80" value="${esc(p[k]||'')}"${caps?' style="text-transform:uppercase" autocapitalize="characters"':''} oninput="${caps?`this.value=this.value.toUpperCase();`:''}cur().p.${k}=this.value"></label>`;
 const mfDate = (label) => `<label class="field"><span>${label}</span><input class="input" value="${mfToday()}" readonly aria-readonly="true"><span class="hint">Terisi otomatis hari ini</span></label>`;
 const mfMoney = (k,label,p,req) => `<label class="field"><span>${label}${req?' *':''}</span><input class="input num" id="f_${k}" inputmode="numeric" placeholder="Rp" value="${esc(p[k]||'')}" oninput="cur().p.${k}=this.value=this.value.replace(/\\D/g,'')?(+this.value.replace(/\\D/g,'')).toLocaleString('id-ID'):''"></label>`;
 /* Bukti foto. camera: hanya kamera. both: pilih kamera atau galeri. */
@@ -3854,7 +3854,7 @@ function aqField(q,p){ const k='a_'+q.id, v=p[k], req=q.req!==false, lab=esc(q.q
   const opts=(list,mark)=>`<div class="field"><span>${lab}${req?' *':''}</span><div class="opts">${list.map((x,i)=>`<button class="opt ${(Array.isArray(v)?v.includes(x):v===x)?'on':''}" onclick="aqPick('${q.id}',${i})" aria-pressed="${Array.isArray(v)?v.includes(x):v===x}">${esc(x)}</button>`).join('')}</div>${mark||''}</div>`;
   switch(q.type){
     case 'essay': return mfIn(k,lab,p,{area:true,req});
-    case 'tel': return mfIn(k,lab,p,{req,mode:'tel'});
+    case 'tel': return mfIn(k,lab,p,{req,mode:'tel',ph:q.ph||''});
     case 'angka': return mfIn(k,lab,p,{req,mode:'numeric'});
     case 'mq': return `<label class="field"><span>${lab}${req?' *':''}</span><select class="input" onchange="cur().p.${k}=this.value"><option value="">Pilih pertanyaan</option>${mitraQ().map(x=>`<option ${v===x.q?'selected':''}>${esc(x.q)}</option>`).join('')}</select></label>`;
     case 'dd': return `<label class="field"><span>${lab}${req?' *':''}</span><select class="input" onchange="cur().p.${k}=this.value"><option value="">Pilih jawaban</option>${o.filter(Boolean).map(x=>`<option ${v===x?'selected':''}>${esc(x)}</option>`).join('')}</select></label>`;
@@ -3864,7 +3864,7 @@ function aqField(q,p){ const k='a_'+q.id, v=p[k], req=q.req!==false, lab=esc(q.q
     case 'tgl': return `<label class="field"><span>${lab}${req?' *':''}</span><input class="input" type="date" value="${esc(v||'')}" onchange="cur().p.${k}=this.value"></label>`;
     case 'jam': return `<label class="field"><span>${lab}${req?' *':''}</span><input class="input" type="time" value="${esc(v||'')}" onchange="cur().p.${k}=this.value"></label>`;
     case 'foto': return `<div class="field"><span>${lab}${req?' *':''}</span><div class="thumbs">${photoSlot(v?'Foto dari kamera':'Ambil foto',v,`aqShot('${q.id}')`)}</div><span class="hint">Hanya dari kamera, tidak bisa dari galeri</span></div>`;
-    default: return mfIn(k,lab,p,{req}); } }
+    default: return mfIn(k,lab,p,{req,caps:!!q.caps,ph:q.ph?esc(q.ph):''}); } }
 SCR['act-form'] = p => {
   const j=p.jenis, A=actNow(), Q=aktQs(j);
   const dt={'Info Mitra':'Tanggal','Visit':'Tanggal visit','Canvassing':'Tanggal event'}[j];
@@ -3893,47 +3893,49 @@ const DISP_LOK={
   'disp.rudi':[{id:'dl1',name:'Outlet Kemang Raya',addr:'Jl. Kemang Raya No. 21, Jakarta Selatan'},{id:'dl2',name:'Outlet Cilandak Timur',addr:'Jl. Cilandak KKO No. 5, Jakarta Selatan'},{id:'dl3',name:'Outlet Fatmawati Raya',addr:'Jl. RS Fatmawati Raya No. 44, Jakarta Selatan'}],
   'grab.sinta':[{id:'dl4',name:'Outlet Senopati',addr:'Jl. Senopati No. 12, Jakarta Selatan'}]
 };
-const DISP_DEFAULT=[
-  {id:'od',q:'Jumlah order yang dibantu',type:'angka',req:true},
-  {id:'dr',q:'Jumlah driver yang dilayani',type:'angka',req:true},
-  {id:'kd',q:'Kendala di lokasi',type:'pg',opts:['Tidak ada kendala','Antrean panjang','Aplikasi error','Stok habis','Lainnya'],req:true},
-  {id:'ct',q:'Catatan',type:'essay',req:false},
+/* Pertanyaan bawaan per role (addendum 3): Dispatcher (r23) dan SPG Grab (r24) punya form sendiri. */
+const DISP_DEFAULT_DISPATCHER=[
+  {id:'ct',q:'Catatan',type:'essay',req:true},
   {id:'foto',q:'Bukti foto',type:'foto',req:true}];
-/* Konfigurasi pertanyaan per klien: dispForm = { "<clientId>": [pertanyaan] }. Klien tanpa isi memakai DISP_DEFAULT. Id klien sama dengan dashboard (cl1, cl2, cl4). */
+const DISP_DEFAULT_SPG_GRAB=[
+  {id:'pnp',q:'Nama penumpang',type:'singkat',req:true},
+  {id:'hp',q:'No. HP',type:'tel',req:true},
+  {id:'drv',q:'Nama pengemudi',type:'singkat',req:true},
+  {id:'plat',q:'No. plat kendaraan',type:'singkat',req:true,caps:true,ph:'B 1234 ABC'},
+  {id:'foto',q:'Bukti foto',type:'foto',req:true}];
+/* Konfigurasi per klien dan per role: dispForm = { "<clientId>": { "r23": [pertanyaan], "r24": [pertanyaan] } }. Bentuk lain dianggap tidak ada dan memakai bawaan role.
+   Id klien sama dengan dashboard (cl1, cl2, cl4). */
 const dispCl = () => (U()&&(U().cl||TM_CLIENT[U().client]))||'cl1';
-const dispQs = () => { const c=shRead('dispForm',null), a=c&&!Array.isArray(c)?c[dispCl()]:null; return Array.isArray(a)&&a.length?a:DISP_DEFAULT; };
-const dispKet = ans => ans.filter(a=>a.type!=='foto'&&a.type!=='essay').slice(0,2).map(a=>a.q+': '+a.a).join(' · ');
-const dispSeedRow = (id,u,lid,tgl,jam,od,dr,kd,ct) => {
-  const l=DISP_LOK[u].find(x=>x.id===lid), us=USERS[u];
-  const ans=[{qid:'od',q:'Jumlah order yang dibantu',type:'angka',a:String(od)},{qid:'dr',q:'Jumlah driver yang dilayani',type:'angka',a:String(dr)},{qid:'kd',q:'Kendala di lokasi',type:'pg',a:kd}];
-  if(ct) ans.push({qid:'ct',q:'Catatan',type:'essay',a:ct});
-  ans.push({qid:'foto',q:'Bukti foto',type:'foto',a:'Foto dari kamera'});
-  return {id,op:'op-'+id,u,by:us.name,peran:us.roleLabel,lid,lokasi:l.name,cabang:'Jakarta Selatan',bln:DISP_BLN,tgl:tgl+' Okt 2026',jam,ans,ket:dispKet(ans),foto:'Kamera'};
+const dispRid = () => RID[S.user]==='r24'?'r24':'r23';
+const dispDefault = rid => rid==='r24'?DISP_DEFAULT_SPG_GRAB:DISP_DEFAULT_DISPATCHER;
+const dispQs = () => { const c=shRead('dispForm',null), k=c&&!Array.isArray(c)?c[dispCl()]:null, a=k&&!Array.isArray(k)?k[dispRid()]:null; return Array.isArray(a)&&a.length?a:dispDefault(dispRid()); };
+/* Ringkasan baris: Dispatcher = potongan Catatan, SPG Grab = "[Nama penumpang] · [No. plat]". Form yang diubah di dashboard tanpa id itu memakai dua jawaban pertama. */
+const dispKet = (ans,rid) => {
+  const g=id=>(ans.find(a=>a.qid===id)||{}).a||'';
+  if(rid==='r24'&&g('pnp')&&g('plat')) return g('pnp')+' · '+g('plat');
+  if(rid!=='r24'&&g('ct')) return g('ct').length>70?g('ct').slice(0,67).trimEnd()+'...':g('ct');
+  return ans.filter(a=>a.type!=='foto').slice(0,2).map(a=>a.a).join(' · ');
 };
+const DISP_CATATAN=['Antrean penumpang ramai jam pulang kantor, 2 armada tambahan diarahkan ke titik jemput.','Titik jemput dipindah sementara ke lobi timur karena perbaikan jalan.','Situasi normal, rata-rata tunggu penumpang 5 menit.','Hujan deras, penumpang dialihkan ke area tunggu beratap.','Koordinasi dengan petugas parkir untuk jalur keluar armada.'];
+const DISP_PNP=['Andi Saputra · 0812-1111-2201 · Budi Santoso · B 1234 KJA','Maya Lestari · 0813-2222-3302 · Joko Prasetyo · B 2468 TQR','Dewi Anggraini · 0857-3333-4403 · Hendra Wijaya · B 1357 PLM','Fajar Nugroho · 0821-4444-5504 · Agus Setiawan · B 9087 GHN','Rina Kartika · 0878-5555-6605 · Slamet Riyadi · B 4321 XYZ','Satria Wibowo · 0856-6666-7706 · Eko Prasetyo · B 7788 MNB','Lia Permata · 0819-7777-8807 · Doni Kurniawan · B 3141 RST','Bayu Aditya · 0822-8888-9908 · Teguh Santoso · B 5566 DEF','Citra Maharani · 0877-9999-1109 · Rudy Hartanto · B 8642 UVW','Yoga Pratama · 0811-1212-2210 · Imam Syafii · B 2020 KLM'];
+const dispSeedRow = (id,u,lid,tgl,jam,n) => {
+  const l=DISP_LOK[u].find(x=>x.id===lid), us=USERS[u], rid=RID[u], foto={qid:'foto',q:'Bukti foto',type:'foto',a:'Foto dari kamera'};
+  let ans;
+  if(rid==='r24'){ const [pnp,hp,drv,plat]=DISP_PNP[n%DISP_PNP.length].split(' · ');
+    ans=[{qid:'pnp',q:'Nama penumpang',type:'singkat',a:pnp},{qid:'hp',q:'No. HP',type:'tel',a:hp},{qid:'drv',q:'Nama pengemudi',type:'singkat',a:drv},{qid:'plat',q:'No. plat kendaraan',type:'singkat',a:plat},foto]; }
+  else ans=[{qid:'ct',q:'Catatan',type:'essay',a:DISP_CATATAN[n%DISP_CATATAN.length]},foto];
+  return {id,op:'op-'+id,u,rid,by:us.name,peran:us.roleLabel,lid,lokasi:l.name,cabang:'Jakarta Selatan',bln:DISP_BLN,tgl:tgl+' Okt 2026',jam,ans,ket:dispKet(ans,rid),foto:'Kamera'};
+};
+/* Data fiktif: Rudi (3 lokasi) dan Sinta (1 lokasi) beberapa hari terakhir, termasuk 3 baris hari ini untuk Rudi (Fatmawati Raya masih Belum) dan tanpa baris hari ini untuk Sinta. */
 const DISP_SEED = [
-  dispSeedRow('da8','disp.rudi','dl2',23,'16:10',21,14,'Aplikasi error','Aplikasi sempat error 15 menit, sudah dilaporkan ke tim IT.'),
-  dispSeedRow('da7','disp.rudi','dl1',23,'10:20',27,19,'Tidak ada kendala',''),
-  dispSeedRow('da6','disp.rudi','dl3',22,'14:35',15,11,'Stok habis','Stok helm cadangan habis.'),
-  dispSeedRow('da5','disp.rudi','dl1',22,'09:40',22,15,'Tidak ada kendala',''),
-  dispSeedRow('da4','disp.rudi','dl2',21,'13:05',19,13,'Antrean panjang',''),
-  dispSeedRow('da3','disp.rudi','dl3',21,'09:15',12,9,'Tidak ada kendala',''),
-  dispSeedRow('da2','disp.rudi','dl1',20,'10:00',25,17,'Tidak ada kendala',''),
-  dispSeedRow('da1','disp.rudi','dl2',19,'11:30',17,12,'Lainnya','Listrik padam sebentar di lokasi.'),
-  dispSeedRow('sa5','grab.sinta','dl4',23,'15:20',31,22,'Antrean panjang',''),
-  dispSeedRow('sa4','grab.sinta','dl4',22,'11:10',28,20,'Tidak ada kendala',''),
-  dispSeedRow('sa3','grab.sinta','dl4',21,'15:45',26,18,'Tidak ada kendala',''),
-  dispSeedRow('sa2','grab.sinta','dl4',20,'10:30',30,21,'Aplikasi error','Aplikasi lambat saat jam sibuk.'),
-  dispSeedRow('sa1','grab.sinta','dl4',19,'14:00',24,16,'Tidak ada kendala','')
-];
-/* Riwayat 1 sampai 16 Okt (hari kerja) dibuat dari pola tetap supaya filter Summary terlihat. Baris 19 sampai 23 Okt tertulis di atas. */
-DISP_SEED.push(...(()=>{ const KD=['Tidak ada kendala','Tidak ada kendala','Antrean panjang','Aplikasi error','Stok habis','Lainnya'], JAM=['09:20','11:05','14:40','16:15'], out=[];
-  [1,2,5,6,7,8,9,12,13,14,15,16].forEach((d,i)=>{
-    const L=DISP_LOK['disp.rudi'];
-    out.push(dispSeedRow('dg'+d+'a','disp.rudi',L[i%3].id,d,JAM[i%4],12+(i*7)%18,8+(i*5)%12,KD[i%6],''));
-    if(i%3===0) out.push(dispSeedRow('dg'+d+'b','disp.rudi',L[(i+1)%3].id,d,JAM[(i+2)%4],10+(i*5)%15,7+(i*3)%10,KD[(i+3)%6],''));
-    out.push(dispSeedRow('sg'+d,'grab.sinta','dl4',d,JAM[(i+1)%4],20+(i*9)%14,14+(i*7)%10,KD[(i+1)%6],''));
-  });
-  return out; })());
+  ['rd1','disp.rudi','dl1',26,'08:05',0],['rd2','disp.rudi','dl1',26,'08:40',2],['rd3','disp.rudi','dl2',26,'09:10',1],
+  ['rd4','disp.rudi','dl2',23,'16:10',3],['rd5','disp.rudi','dl1',23,'10:20',4],['rd6','disp.rudi','dl3',22,'14:35',1],['rd7','disp.rudi','dl1',22,'09:40',0],
+  ['rd8','disp.rudi','dl2',21,'13:05',2],['rd9','disp.rudi','dl3',21,'09:15',4],['rd10','disp.rudi','dl1',20,'10:00',3],['rd11','disp.rudi','dl3',19,'11:30',1],
+  ['rd12','disp.rudi','dl2',19,'09:20',0],['rd13','disp.rudi','dl1',16,'14:40',2],['rd14','disp.rudi','dl3',15,'11:05',4],
+  ['sg1','grab.sinta','dl4',23,'15:20',0],['sg2','grab.sinta','dl4',23,'09:30',1],['sg3','grab.sinta','dl4',22,'11:10',2],['sg4','grab.sinta','dl4',21,'15:45',3],
+  ['sg5','grab.sinta','dl4',20,'10:30',4],['sg6','grab.sinta','dl4',19,'14:00',5],['sg7','grab.sinta','dl4',16,'16:15',6],['sg8','grab.sinta','dl4',15,'09:50',7],
+  ['sg9','grab.sinta','dl4',14,'13:25',8],['sg10','grab.sinta','dl4',13,'10:45',9]
+].map(r=>dispSeedRow(...r));
 DISP_SEED.sort((a,b)=>parseInt(b.tgl)-parseInt(a.tgl)||b.jam.localeCompare(a.jam));
 const dispLog = () => shRead('dispLog',DISP_SEED);
 const dispMine = () => dispLog().filter(x=>x.u===S.user);
@@ -3990,7 +3992,7 @@ function dispBack(){
 SCR['disp-form'] = p => {
   const l=dispLokById(p.id), Q=dispQs();
   if(!l) return {html:`${appbar('Buat Aktivitas')}<main class="content"><div class="empty">Lokasi tidak ditemukan. Kembali ke Aktivitas Saya.</div></main>`};
-  return {note:'Buat Aktivitas. Lokasi dan tanggal terisi otomatis. Pertanyaan dibaca dari konfigurasi dashboard (menu Form Aktivitas Dispatcher), jadi bisa berbeda dari pertanyaan bawaan. Submit aktif setelah semua isian bertanda * terisi. Foto hanya dari kamera HP. Kembali dengan isian terisi menampilkan dialog Buang isian.',
+  return {note:'Buat Aktivitas. Lokasi dan tanggal terisi otomatis. Pertanyaan dibaca dari konfigurasi dashboard (menu Form Aktivitas Dispatcher) untuk klien dan role pengguna. Dispatcher bawaannya Catatan dan Bukti foto; SPG Grab bawaannya Nama penumpang, No. HP, Nama pengemudi, No. plat kendaraan (huruf besar otomatis), dan Bukti foto. Submit aktif setelah semua isian bertanda * terisi. Foto hanya dari kamera HP. Kembali dengan isian terisi menampilkan dialog Buang isian.',
   html:`${appbar('Buat Aktivitas',{onBack:'dispBack()'})}<main class="content">
     <label class="field"><span>Lokasi</span><input class="input" value="${esc(l.name)}" readonly aria-readonly="true"><span class="hint">Terisi otomatis</span></label>
     <label class="field"><span>Tanggal</span><input class="input" value="${DISP_HARI}" readonly aria-readonly="true"><span class="hint">Terisi otomatis hari ini</span></label>
@@ -4001,7 +4003,7 @@ function dispActSave(){
   if(isLocked()){ lockSheet(); return; }
   if(!dispOk()) return mfErr('Lengkapi isian bertanda *.');
   const ans=Q.map(q=>({qid:q.id,q:q.q,type:q.type,a:aqVal(q,p['a_'+q.id])})).filter(x=>x.a), off=!!S.demo.offline, id='da'+Date.now();
-  const row={id,op:'op-'+id,u:S.user,by:U().name,peran:U().roleLabel,lid:l.id,lokasi:l.name,cabang:'Jakarta Selatan',bln:DISP_BLN,tgl:DISP_HARI,jam:clock(),ans,ket:dispKet(ans),foto:ans.some(x=>x.type==='foto')?'Kamera':'',pending:off};
+  const row={id,op:'op-'+id,u:S.user,rid:dispRid(),by:U().name,peran:U().roleLabel,lid:l.id,lokasi:l.name,cabang:'Jakarta Selatan',bln:DISP_BLN,tgl:DISP_HARI,jam:clock(),ans,ket:dispKet(ans,dispRid()),foto:ans.some(x=>x.type==='foto')?'Kamera':'',pending:off};
   shSet('dispLog',[row,...dispLog()]);
   back(); toast(off?'Aktivitas disimpan dan akan dikirim saat online.':'Aktivitas tersimpan.',off?'refresh':'check');
 }
