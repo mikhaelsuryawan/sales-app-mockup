@@ -4988,7 +4988,8 @@ function bdlValidate(v){
   if(ids.some(x=>!x)) return 'Pilih produk di setiap baris.';
   if(new Set(ids).size!==ids.length) return 'Produk di dalam bundling tidak boleh sama.';
   if(v.komponen.some(c=>!Number.isInteger(c.qty)||c.qty<1)) return 'Qty minimal 1.';
-  const ok=bdlAllowed().map(m=>m.id);
+  /* Komponen yang sudah ada di bundling ini tetap sah walau dinonaktifkan (BR-508). */
+  const ok=[...bdlAllowed().map(m=>m.id),...(FORM&&FORM.id?(pmOne(FORM.id).komponen||[]).map(c=>c.produkId):[])];
   return ids.every(x=>ok.includes(x))?'':'Isi bundling harus produk Aktif milik client ini dan bukan produk bundling.';
 }
 const mptState=()=>{ const rec=FORM&&FORM.id?MD.mapping.find(m=>m.id===FORM.id):null, pre=(FORM&&FORM.prefill)||{}; return rec?{cl:rec.client,pm:rec.produk}:{cl:pre.client||'',pm:''}; };
