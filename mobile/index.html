@@ -118,6 +118,13 @@ input,select,textarea{font:inherit;color:inherit}
 .btn.red{background:#D63339;box-shadow:0 10px 22px -10px rgba(214,51,57,.8)}
 .btn.green{background:#0A8454;box-shadow:0 10px 22px -10px rgba(10,132,84,.8)}
 .btn.sm{height:38px;font-size:13.5px;border-radius:12px;padding:0 14px;width:auto}
+/* Feedback 15 Des 2026: empat tombol aksi mitra tidak muat satu baris di layar HP,
+   teks WhatsApp dan Maintenance mitra saling tindih. Dibuat grid 2 kolom yang
+   tingginya ikut teks, bukan dipaksa sebaris. */
+.actgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0 4px}
+.actgrid .btn{width:100%;min-width:0;height:auto;min-height:38px;padding:8px 12px;white-space:normal;line-height:1.25;text-align:center}
+.actgrid .btn svg{flex:none}
+.actgrid .btn .lbl{min-width:0;overflow-wrap:anywhere}
 .btn[disabled],.btn.is-disabled{background:rgba(12,46,89,.14);color:rgba(255,255,255,.95);box-shadow:none;text-shadow:none;cursor:not-allowed;filter:none}
 .btn.locked{background:rgba(255,255,255,.55);color:var(--muted);box-shadow:inset 0 0 0 1px var(--edge);text-shadow:none}
 .card{background:var(--card);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border-radius:20px;border:1px solid var(--line);box-shadow:var(--shadow);padding:16px}
@@ -2546,7 +2553,7 @@ SCR['mf-akt'] = () => {
   const rows=[['users','Sales Listing',L.length+' data · '+L.filter(l=>l.status==='Baru').length+' belum dihubungi',"go('leads',{back:1})"],
     ['user','Monitoring Mitra',M.filter(m=>mmNow(m.id).length).length+' dari '+M.length+' mitra dipantau bulan ini',"go('mitra')"],
     ['user','Pendaftaran Mitra',A.length+' calon mitra bulan ini',"go('mf-activity')"],
-    ...Object.entries(ACT_JENIS).map(([j,ic])=>[ic,j,aktCount(j)+' tercatat bulan ini',`go('akt-mitra',{jenis:'${j}'})`])];
+    ...ACT_MENU.map(([ic,j])=>[ic,j,aktCount(j)+' tercatat bulan ini'+(j===AKT_GABUNG?' · '+AKT_SUB.join(' & '):''),`go('akt-mitra',{jenis:'${j}'})`])];
   return {tab:S.stack.length===1?'mf-akt':undefined, note:'Aktivitas saya untuk CBD dan REA: Sales Listing, Monitoring Mitra, Pendaftaran Mitra, Maintenance mitra, Visit, dan Canvassing. Dibuka dari menu bawah; isinya terkunci sampai absen masuk.',
   html:`${appbar('Aktivitas saya',{backBtn:S.stack.length>1})}<main class="content">
     <div class="list">${rows.map(([ic,t,sub,go])=>`<button class="li" onclick="act(()=>${go.replace(/"/g,'&quot;')})"><div class="ico-tile">${I(ic,20)}</div><div class="grow"><div class="t">${t}</div><div class="s">${sub}</div></div>${I('right',18)}</button>`).join('')}</div>
@@ -3730,12 +3737,12 @@ SCR['mitra-detail'] = p => {
   if(!m) return {html:`${appbar('Detail mitra')}<main class="content"><div class="empty">Mitra tidak ditemukan.</div></main>`};
   const L=mmNow(m.id);
   /* Poin 65: Telepon dan WhatsApp tidak lagi menunggu visit pertama. */
-  const bt=(j,ic)=>`<button class="btn sec sm grow" onclick="act(()=>mmStart('${m.id}','${j}'))">${I(ic,18)} ${j}</button>`;
+  const bt=(j,ic)=>`<button class="btn sec sm" onclick="act(()=>mmStart('${m.id}','${j}'))">${I(ic,18)}<span class="lbl">${j}</span></button>`;
   return {note:'Visit, Telepon, WhatsApp, dan Maintenance mitra bisa dilakukan kapan saja tanpa menunggu visit pertama (poin 65). Maintenance mitra ada di sini sebagai tombol ke-4 (poin 93); isiannya tidak meminta Nama dan Lokasi mitra karena mitranya sudah diketahui. Yang di-reset tiap bulan hanya log aktivitas.'+mfMonthNote(),
   html:`${appbar('Detail mitra')}<main class="content">
     <div class="card"><div class="row"><div class="av blue" style="width:48px;height:48px;font-size:16px">${m.name.split(' ').map(s=>s[0]).join('').slice(0,2)}</div><div class="grow"><div style="font-weight:800;font-size:17px">${esc(m.name)}</div><div class="small muted">${esc(m.area)}</div></div>${chip(m.src==='Pendaftaran Mitra'?'Dari Pendaftaran Mitra':'Dari dashboard',m.src==='Pendaftaran Mitra'?'tan':'blue')}</div>
       <div class="kv" style="margin-top:10px"><span>No. HP</span><span class="num">${esc(m.phone)}</span></div></div>
-    <div class="row" style="gap:8px;margin:12px 0 4px">${bt('Visit','pin')}${bt('Telepon','phone')}${bt('WhatsApp','chat')}${bt('Maintenance mitra','users')}</div>
+    <div class="actgrid">${bt('Visit','pin')}${bt('Telepon','phone')}${bt('WhatsApp','chat')}${bt('Maintenance mitra','users')}</div>
     ${mfActivity(L,['Visit','Telepon','WhatsApp','Maintenance mitra'],'Belum ada aktivitas bulan ini.')}
   </main>`};
 };
@@ -3827,6 +3834,12 @@ function rekrutSave(){
   back(); toast(t('nama')+' masuk ke Pendaftaran Mitra');
 }
 const ACT_JENIS={'Maintenance mitra':'users','Visit':'pin','Canvassing':'route'};
+/* Feedback 15 Des 2026: Visit dan Canvassing menyatu jadi satu entri "Aktivitas";
+   jenisnya dipilih saat menambah, bukan jadi dua baris menu terpisah. */
+const AKT_GABUNG='Aktivitas', AKT_SUB=['Visit','Canvassing'];
+const aktKinds = j => j===AKT_GABUNG?AKT_SUB:[j];
+/* Entri menu Aktivitas saya: Maintenance mitra tetap sendiri, Visit+Canvassing menyatu. */
+const ACT_MENU=[['users','Maintenance mitra'],['route',AKT_GABUNG]];
 SCR['act-detail'] = p => {
   const a=actList().find(x=>x.id===p.id);
   if(!a) return {html:`${appbar('Detail pendaftaran')}<main class="content"><div class="empty">Pendaftaran mitra tidak ditemukan.</div></main>`};
@@ -3840,7 +3853,7 @@ SCR['act-detail'] = p => {
 /* Poin 94: log tanpa mitra (aid kosong) tetap dihitung; yang punya mitra tetap disaring
    ke pendaftaran mitra bulan berjalan. */
 const aktMilik = (x,A) => !x.aid || A.some(a=>a.id===x.aid);
-const aktCount = j => { const A=actNow(); return actLog().filter(x=>x.jenis===j&&x.bln===mfBln()&&aktMilik(x,A)).length; };
+const aktCount = j => { const A=actNow(), K=aktKinds(j); return actLog().filter(x=>K.includes(x.jenis)&&x.bln===mfBln()&&aktMilik(x,A)).length; };
 /* Filter halaman Maintenance mitra, Visit, Canvassing: pendaftaran mitra dan rentang tanggal. Disimpan per jenis di S.aktf. */
 const aktIso = t => { const m=String(t||'').match(/^(\d{1,2}) (\S+) (\d{4})$/), i=m?RS_BLN.indexOf(m[2]):-1; return i<0?'':m[3]+'-'+String(i+1).padStart(2,'0')+'-'+m[1].padStart(2,'0'); };
 const aktFilter = j => (S.aktf||{})[j]||{};
@@ -3870,15 +3883,21 @@ function aktCalRender(){ const d=S.aktDraft, [y,m]=d.mon.split('-').map(Number),
 function aktFilterApply(j){ const d=S.aktDraft; S.aktf={...(S.aktf||{}),[j]:{a:d.a,d1:d.d1,d2:d.d2||d.d1}}; closeSheet(); render(false,true); }
 function aktFilterReset(j){ S.aktf={...(S.aktf||{}),[j]:{}}; closeSheet(); render(false,true); }
 SCR['akt-mitra'] = p => {
-  const j=p.jenis, A=actNow(), f=aktFilter(j), n=aktFilterN(j);
-  const L=actLog().filter(x=>x.jenis===j&&x.bln===mfBln()&&aktMilik(x,A)).filter(x=>!f.a||x.aid===f.a).filter(x=>{ const d=aktIso(x.tgl); return (!f.d1||d>=f.d1)&&(!f.d2||d<=f.d2); });
+  const j=p.jenis, A=actNow(), f=aktFilter(j), n=aktFilterN(j), K=aktKinds(j), gab=j===AKT_GABUNG;
+  const L=actLog().filter(x=>K.includes(x.jenis)&&x.bln===mfBln()&&aktMilik(x,A)).filter(x=>!f.a||x.aid===f.a).filter(x=>{ const d=aktIso(x.tgl); return (!f.d1||d>=f.d1)&&(!f.d2||d<=f.d2); });
   const fbtn=`<button class="ib" style="position:relative" onclick="aktFilterSheet('${j}')" aria-label="Filter ${j}${n?', '+n+' aktif':''}" aria-haspopup="dialog">${I('adjust',22,2)}${n?'<span style="position:absolute;top:6px;right:6px;width:9px;height:9px;border-radius:50%;background:var(--amber);border:2px solid #fff"></span>':''}</button>`;
-  return {note:j+': ringkasan dan log bulan ini. Ikon filter di kanan atas membuka bottom sheet untuk menyaring per Pendaftaran Mitra dan rentang tanggal. Tombol Tambah Aktivitas membuka form; pendaftaran mitra dipilih lewat dropdown di form. Pertanyaan form diatur admin di dashboard (menu Form Maintenance mitra, Form Visit, atau Form Canvassing). Bisa dicatat berulang selama bulan berjalan.'+mfMonthNote(),
+  return {note:(gab?AKT_SUB.join(' dan ')+' dalam satu halaman Aktivitas. Saat menambah, pilih dulu jenisnya (feedback 15 Des 2026). Ringkasan dan log bulan ini':j+': ringkasan dan log bulan ini')+'. Ikon filter di kanan atas membuka bottom sheet untuk menyaring per Pendaftaran Mitra dan rentang tanggal. Tombol Tambah Aktivitas membuka form; pendaftaran mitra dipilih lewat dropdown di form. Pertanyaan form diatur admin di dashboard (menu Form Maintenance mitra, Form Visit, atau Form Canvassing). Bisa dicatat berulang selama bulan berjalan.'+mfMonthNote(),
   html:`${appbar(j,{right:fbtn})}<main class="content">
     ${n?`<p class="small muted" style="margin:0 2px 8px">Filter aktif: ${[f.a?esc((A.find(a=>a.id===f.a)||{}).nama||''):'',f.d1?aktRangeLabel(f):''].filter(Boolean).join(' · ')}</p>`:''}
-    ${mfActivity(L,[j],'Belum ada '+j+' bulan ini.')}
-  </main><footer class="actions"><button class="btn" onclick="act(()=>go('act-form',{jenis:'${j}'}))">${I('plus',18,2.2)} Tambah Aktivitas</button></footer>`};
+    ${mfActivity(L,K,'Belum ada '+(gab?'aktivitas':j)+' bulan ini.')}
+  </main><footer class="actions"><button class="btn" onclick="${gab?`aktPilihJenis()`:`act(()=>go('act-form',{jenis:'${j}'}))`}">${I('plus',18,2.2)} Tambah Aktivitas</button></footer>`};
 };
+/* Feedback 15 Des 2026: pilih Visit atau Canvassing sebelum mengisi form, memakai
+   pola bottom sheet yang sama dengan mmStart. Form dan pertanyaannya tetap per jenis. */
+function aktPilihJenis(){
+  sheet(`<h3 style="font-size:18px;font-weight:800">Tambah aktivitas</h3><p class="muted small" style="margin:6px 0 14px">Pilih jenis aktivitas yang mau dicatat.</p>
+  <div class="list">${AKT_SUB.map(j=>`<button class="li" onclick="closeSheet();act(()=>go('act-form',{jenis:'${j}'}))"><div class="ico-tile ${MF_KIND[j][1]==='blue'?'':MF_KIND[j][1]}">${I(MF_KIND[j][0],20,2.2)}</div><div class="grow"><div class="t">${j}</div><div class="s">${j==='Visit'?'Kunjungan ke calon atau konsumen':'Aktivitas di lokasi event'}</div></div>${I('right',20)}</button>`).join('')}</div>`);
+}
 /* Pertanyaan form dibaca dari konfigurasi dashboard (kunci aktForm). Data bawaan harus sama dengan dashboard. */
 const AKT_DEFAULT={
   'Maintenance mitra':[{id:'nm',q:'Nama mitra',type:'singkat',req:true},{id:'lok',q:'Lokasi mitra',type:'singkat',req:true},{id:'cat',q:'Catatan',type:'essay',req:false},{id:'q',q:'List pertanyaan',type:'mq',req:false},{id:'foto',q:'Bukti foto',type:'foto',req:true},{id:'otp',q:'OTP (opsional)',type:'angka',req:false}],
@@ -3907,7 +3926,9 @@ function aqField(q,p){ const k='a_'+q.id, v=p[k], req=q.req!==false, lab=esc(q.q
     case 'foto': return `<div class="field"><span>${lab}${req?' *':''}</span><div class="thumbs">${photoSlot(v?'Foto dari kamera':'Ambil foto',v,`aqShot('${q.id}')`)}</div><span class="hint">Hanya dari kamera, tidak bisa dari galeri</span></div>`;
     default: return mfIn(k,lab,p,{req,caps:!!q.caps,ph:q.ph?esc(q.ph):''}); } }
 SCR['act-form'] = p => {
-  const j=p.jenis, A=actNow(), Q=aktQs(j);
+  /* AKT_GABUNG hanya nama entri menu; form selalu per sub-jenis. Jaring pengaman
+     kalau ada jalur lama yang masih mengirim jenis gabungan. */
+  const j=p.jenis===AKT_GABUNG?AKT_SUB[0]:p.jenis, A=actNow(), Q=aktQs(j);
   const dt={'Maintenance mitra':'Tanggal','Visit':'Tanggal visit','Canvassing':'Tanggal event'}[j];
   /* Poin 94: hanya Maintenance mitra yang mengikat ke mitra. Visit dan Canvassing cukup
      mengisi activity yang dilakukan sales, jadi pilihan mitra opsional. */
@@ -4943,7 +4964,10 @@ function tutupSave(){ const p=cur().p, v=visitById(p.id); if(!v||v.cin||v.status
 
 /* Target bulanan contoh untuk Maintenance mitra, Visit, dan Canvassing (REA dan CBD). Dihitung dari log aktivitas bulan berjalan. */
 const AKT_TGT={'Maintenance mitra':4,'Visit':4,'Canvassing':2};
-const aktSumItems = () => Object.keys(ACT_JENIS).map(j=>{ const n=aktCount(j); return {c:'task',ic:ACT_JENIS[j],label:j,done:n,total:Math.max(AKT_TGT[j],n),unit:'aktivitas',sub:'tercatat bulan ini',go:`act(()=>go('akt-mitra',{jenis:'${j}'}))`}; });
+/* Ringkasan beranda ikut entri menu: Visit dan Canvassing satu kartu "Aktivitas",
+   target dan hitungannya dijumlah dari kedua sub-jenis. */
+const aktTarget = j => aktKinds(j).reduce((a,k)=>a+(AKT_TGT[k]||0),0);
+const aktSumItems = () => ACT_MENU.map(([ic,j])=>{ const n=aktCount(j); return {c:'task',ic,label:j,done:n,total:Math.max(aktTarget(j),n),unit:'aktivitas',sub:'tercatat bulan ini',go:`act(()=>go('akt-mitra',{jenis:'${j}'}))`}; });
 /* Grafik capaian di Beranda: pekerjaan dan task, dihitung dari state aplikasi. */
 function capItems(){
   const r=role(), v=S.visits[vk()]||[], out=[];
