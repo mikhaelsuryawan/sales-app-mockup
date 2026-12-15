@@ -1033,18 +1033,18 @@ SCR['enroll-done'] = () => { S.enrolled[S.user]=true; return {note:'Wajah refere
 
 /* ---------- Home ---------- */
 const MENUS = {
-  spg:[['Riwayat penjualan','file',"go('penjualan')"],['Quiz','quiz',"go('quiz')"],['Survey','survey',"go('survey')"]],
-  mobile:[['Catat penjualan','bag',"act(()=>startSale())",1,'jual'],['Riwayat penjualan','file',"go('penjualan')"],['SKU display','grid',"go('sku')",0,'sku'],['Display share','pie',"go('share')",0,'share'],['Stock opname','box',"go('fm-stok')",0,'stok'],['Campaign & POSM','image',"go('posm')",0,'posm'],['Quiz','quiz',"go('quiz')"],['Survey','survey',"go('survey')"]],
-  canvas:[['Loading Barang','box',"act(()=>go('loading'))",1],['Unloading Barang','retur',"act(()=>go('unloading'))",1],['Riwayat penjualan','file',"go('penjualan')"],['Quiz','quiz',"go('quiz')"],['Survey','survey',"go('survey')"]],
-  order:[['Usulkan toko','plus',"go('toko-list')"],['Daftar pesanan','file',"go('pesanan')"],['Quiz','quiz',"go('quiz')"],['Survey','survey',"go('survey')"]],
-  leads:[['Leads','users',"act(()=>go('leads',{back:1}))",1],['Quiz','quiz',"go('quiz')"],['Survey','survey',"go('survey')"],['Riwayat absen','calendar',"go('absensi')"],['Notifikasi','bell',"go('notif')"]],
-  fmcg:[['Buat jadwal','route',"act(()=>go('kunjungan-form'))",1],['Quiz','quiz',"go('quiz')"],['Survey','survey',"go('survey')"]],
-  cbd:[['Quiz','quiz',"go('quiz')"],['Survey','survey',"go('survey')"]],
-  rea:[['Quiz','quiz',"go('quiz')"],['Survey','survey',"go('survey')"]],
-  dispatch:[['Quiz','quiz',"go('quiz')"],['Survey','survey',"go('survey')"]],
+  spg:[['Riwayat penjualan','file',"go('penjualan')"],['Quiz','quiz',"go('quiz')"],['Survey','survey',"go('survey')"],['Penilaian Karyawan','star',"go('penilaian')"]],
+  mobile:[['Catat penjualan','bag',"act(()=>startSale())",1,'jual'],['Riwayat penjualan','file',"go('penjualan')"],['SKU display','grid',"go('sku')",0,'sku'],['Display share','pie',"go('share')",0,'share'],['Stock opname','box',"go('fm-stok')",0,'stok'],['Campaign & POSM','image',"go('posm')",0,'posm'],['Quiz','quiz',"go('quiz')"],['Survey','survey',"go('survey')"],['Penilaian Karyawan','star',"go('penilaian')"]],
+  canvas:[['Loading Barang','box',"act(()=>go('loading'))",1],['Unloading Barang','retur',"act(()=>go('unloading'))",1],['Riwayat penjualan','file',"go('penjualan')"],['Quiz','quiz',"go('quiz')"],['Survey','survey',"go('survey')"],['Penilaian Karyawan','star',"go('penilaian')"]],
+  order:[['Usulkan toko','plus',"go('toko-list')"],['Daftar pesanan','file',"go('pesanan')"],['Quiz','quiz',"go('quiz')"],['Survey','survey',"go('survey')"],['Penilaian Karyawan','star',"go('penilaian')"]],
+  leads:[['Leads','users',"act(()=>go('leads',{back:1}))",1],['Quiz','quiz',"go('quiz')"],['Survey','survey',"go('survey')"],['Penilaian Karyawan','star',"go('penilaian')"],['Riwayat absen','calendar',"go('absensi')"],['Notifikasi','bell',"go('notif')"]],
+  fmcg:[['Buat jadwal','route',"act(()=>go('kunjungan-form'))",1],['Quiz','quiz',"go('quiz')"],['Survey','survey',"go('survey')"],['Penilaian Karyawan','star',"go('penilaian')"]],
+  cbd:[['Quiz','quiz',"go('quiz')"],['Survey','survey',"go('survey')"],['Penilaian Karyawan','star',"go('penilaian')"]],
+  rea:[['Quiz','quiz',"go('quiz')"],['Survey','survey',"go('survey')"],['Penilaian Karyawan','star',"go('penilaian')"]],
+  dispatch:[['Quiz','quiz',"go('quiz')"],['Survey','survey',"go('survey')"],['Penilaian Karyawan','star',"go('penilaian')"]],
   arco:[['Assign leads','users',"go('assign')"],['Semua leads','file',"go('leads-all')"],['Tim saya','user',"tab('tim')"],['Riwayat absen','calendar',"go('absensi')"],['Notifikasi','bell',"go('notif')"]],
-  spv:[['Task pending','alert',"go('task-pending')"],['Support task','check',"go('support-task')"],['Tim saya','user',"tab('tim')"],['Data overdue','alert',"go('overdue')"],['Quiz','quiz',"go('quiz')"],['Survey','survey',"go('survey')"]],
-  spvM:[['Task pending','alert',"go('task-pending')"],['Support task','check',"go('support-task')"],['Tim saya','user',"tab('tim')"],['Data overdue','alert',"go('overdue')"],['Quiz','quiz',"go('quiz')"],['Survey','survey',"go('survey')"]]
+  spv:[['Task pending','alert',"go('task-pending')"],['Support task','check',"go('support-task')"],['Tim saya','user',"tab('tim')"],['Data overdue','alert',"go('overdue')"],['Quiz','quiz',"go('quiz')"],['Survey','survey',"go('survey')"],['Penilaian Karyawan','star',"go('penilaian')"]],
+  spvM:[['Task pending','alert',"go('task-pending')"],['Support task','check',"go('support-task')"],['Tim saya','user',"tab('tim')"],['Data overdue','alert',"go('overdue')"],['Quiz','quiz',"go('quiz')"],['Survey','survey',"go('survey')"],['Penilaian Karyawan','star',"go('penilaian')"]]
 };
 MENUS.spvF=MENUS.spv;
 /* Super Admin: semua menu mobile dari semua role, tanpa duplikat nama. */
@@ -2511,16 +2511,24 @@ const leadSrc = l => `<span class="chip ${l.self?'tan':'blue'}" style="font-size
 /* Data HO (dari dashboard) bernuansa biru, Data Saya (input di aplikasi) bernuansa tan. */
 const leadTint = l => l.self?'background:rgba(239,164,119,.16)':'background:rgba(52,102,255,.07)';
 const leadMine = () => S.leads.filter(l=>l.owner===S.user);
-function leadsList(f='Semua',src='Data HO'){ const mine=leadMine(), bySrc=mine.filter(l=>src==='Data HO'?!l.self:!!l.self), list=bySrc.filter(l=>f==='Semua'||l.status===f);
+/* Urutan Sales Listing. Bawaan Terbaru (tanggal masuk). Urutan deal menaruh data tanpa deal di bawah. */
+const LSORT=['Terbaru','Deal tertinggi','Deal terendah'];
+function leadSort(list,s){ const d=l=>aktIso(l.date), v=l=>leadIsDeal(l)?leadNilai(l):null, byNew=(a,b)=>d(b).localeCompare(d(a)), up=s==='Deal terendah';
+  if(!s||s==='Terbaru') return [...list].sort(byNew);
+  return [...list].sort((a,b)=>{ const x=v(a), y=v(b); if(x===null||y===null) return x===y?byNew(a,b):x===null?1:-1; return (up?x-y:y-x)||byNew(a,b); }); }
+function leadsList(f='Semua',src='Data HO',srt='Terbaru'){ const mine=leadMine(), bySrc=mine.filter(l=>src==='Data HO'?!l.self:!!l.self), list=leadSort(bySrc.filter(l=>f==='Semua'||l.status===f),srt);
   /* Tab sumber data: Data HO (dari dashboard) dan Data Saya (input di aplikasi). */
   return `<div class="segtabs" role="tablist" style="display:grid;grid-template-columns:1fr 1fr;gap:0;padding:4px;border-radius:999px;background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.9)">${[['Data HO',mine.filter(l=>!l.self).length],['Data Saya',mine.filter(l=>l.self).length]].map(([k,n])=>`<button role="tab" aria-selected="${src===k}" class="${src===k?'on':''}" style="width:100%;padding:10px 0;border:0;${src===k?'':'background:transparent;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none'}" onclick="setP({src:'${k}'})">${k} ${n}</button>`).join('')}</div>
-    <div class="segtabs">${['Semua','Baru','Prospect','Deal','Booked','Tidak tertarik'].map(x=>`<button class="${f===x?'on':''}" onclick="setP({f:'${x}'})">${x} ${x==='Semua'?bySrc.length:bySrc.filter(l=>l.status===x).length}</button>`).join('')}</div>
+    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0">
+      <label class="field" style="margin:0;min-width:0"><span>Status</span><select class="input" onchange="setP({f:this.value})">${['Semua','Baru','Prospect','Deal','Booked','Tidak tertarik'].map(x=>`<option value="${x}" ${f===x?'selected':''}>${x} (${x==='Semua'?bySrc.length:bySrc.filter(l=>l.status===x).length})</option>`).join('')}</select></label>
+      <label class="field" style="margin:0;min-width:0"><span>Urutkan</span><select class="input" onchange="setP({srt:this.value})">${LSORT.map(x=>`<option ${srt===x?'selected':''}>${x}</option>`).join('')}</select></label></div>
+    ${srt!=='Terbaru'&&list.some(l=>!leadIsDeal(l))&&list.some(leadIsDeal)?'<p class="hint" style="margin:-4px 2px 8px">Data tanpa deal tampil di bawah.</p>':''}
     <div class="list">${list.length?list.map(l=>leadRow(l)).join(''):`<div class="empty">Tidak ada leads dengan status ini.</div>`}</div>`; }
 const leadBaruBtn = () => `<button class="ib" onclick="act(()=>go('lead-baru'))" aria-label="${isMf()?'Buat Sales Listing':'Buat leads'}">${I('plus',24,2)}</button>`;
 SCR.leads = p => {
-  return {tab:p.back?undefined:'leads', note:'Multi Finance hanya melihat leads yang di-assign ke dia (URD FR-004, FR-008). Verifikasi dilakukan manual lewat telepon/WA, lalu hasilnya diinput di aplikasi.',
+  return {tab:p.back?undefined:'leads', note:'Multi Finance hanya melihat leads yang di-assign ke dia (URD FR-004, FR-008). Verifikasi dilakukan manual lewat telepon/WA, lalu hasilnya diinput di aplikasi. Bawaan menampilkan data terbaru di atas. Status dipilih lewat dropdown; Urutkan berisi Terbaru, Deal tertinggi, dan Deal terendah.',
   html:`${appbar(isMf()?'Sales Listing':'Leads saya',{backBtn:!!p.back,right:leadBaruBtn()})}<main class="content">
-    ${leadsList(p.f,p.src)}
+    ${leadsList(p.f,p.src,p.srt)}
   </main>`};
 };
 /* Aktivitas saya (CBD dan REA): pekerjaan masing-masing dalam satu halaman, dibuka dari menu bawah.
@@ -2530,8 +2538,8 @@ SCR['mf-akt'] = () => {
   const rows=[['users','Sales Listing',L.length+' data · '+L.filter(l=>l.status==='Baru').length+' belum dihubungi',"go('leads',{back:1})"],
     ['user','Monitoring Mitra',M.filter(m=>mmNow(m.id).length).length+' dari '+M.length+' mitra dipantau bulan ini',"go('mitra')"],
     ['user','Pendaftaran Mitra',A.length+' calon mitra bulan ini',"go('mf-activity')"],
-    ...Object.entries(ACT_JENIS).map(([j,ic])=>[ic,j,aktCount(j)+' tercatat bulan ini',`go('akt-mitra',{jenis:'${j}'})`])];
-  return {tab:S.stack.length===1?'mf-akt':undefined, note:'Aktivitas saya untuk CBD dan REA: Sales Listing, Monitoring Mitra, Pendaftaran Mitra, Info Mitra, Visit, dan Canvassing. Dibuka dari menu bawah; isinya terkunci sampai absen masuk.',
+    ['route','Activity',aktCount('Activity')+' tercatat bulan ini · Visit dan Canvassing',"go('akt-mitra',{jenis:'Activity'})"]];
+  return {tab:S.stack.length===1?'mf-akt':undefined, note:'Aktivitas saya untuk CBD dan REA: Sales Listing, Monitoring Mitra, Pendaftaran Mitra, dan Activity. Activity menggabungkan Visit dan Canvassing dalam satu halaman. Info Mitra pindah ke detail Monitoring Mitra. Dibuka dari menu bawah; isinya terkunci sampai absen masuk.',
   html:`${appbar('Aktivitas saya',{backBtn:S.stack.length>1})}<main class="content">
     <div class="list">${rows.map(([ic,t,sub,go])=>`<button class="li" onclick="act(()=>${go.replace(/"/g,'&quot;')})"><div class="ico-tile">${I(ic,20)}</div><div class="grow"><div class="t">${t}</div><div class="s">${sub}</div></div>${I('right',18)}</button>`).join('')}</div>
   </main>`};
@@ -3681,7 +3689,7 @@ function mfActivity(L,kinds,empty){
   const one=kinds.length===1, f=one?'':(cur().p.fj||''), rows=f?L.filter(x=>x.jenis===f):L;
   const sum=`<div class="mfsum"><div class="top"><b class="num">${L.length}</b><span>aktivitas bulan ini</span></div>
     <div class="mix" aria-hidden="true">${kinds.filter(j=>cnt(L,j)).map(j=>`<i class="tn-${MF_KIND[j][1]}" style="flex:${cnt(L,j)} 1 0"></i>`).join('')}</div>
-    ${one?'':`<div class="tiles">${kinds.map(j=>`<button class="tile" aria-pressed="${f===j}" onclick="mfFilter('${j}')"><span class="ic tn-${MF_KIND[j][1]}">${I(MF_KIND[j][0],17,2.2)}</span><b class="num">${cnt(L,j)}</b><small>${j}</small></button>`).join('')}</div>`}
+    ${one?'':`<div class="tiles" style="grid-template-columns:repeat(${kinds.length},minmax(0,1fr))">${kinds.map(j=>`<button class="tile" aria-pressed="${f===j}" onclick="mfFilter('${j}')"><span class="ic tn-${MF_KIND[j][1]}">${I(MF_KIND[j][0],17,2.2)}</span><b class="num">${cnt(L,j)}</b><small>${j}</small></button>`).join('')}</div>`}
     ${one?'':`<p class="hint">${f?'Menampilkan '+f+'. Ketuk lagi untuk semua.':'Ketuk salah satu untuk menyaring log.'}</p>`}</div>`;
   const list=rows.length?`<div class="card mflog">${rows.map(x=>`<button onclick="mfLogDetail('${x.id}')" aria-label="Detail ${x.jenis} ${x.tgl} ${x.jam}"><span class="ico-tile ${MF_KIND[x.jenis][1]==='blue'?'':MF_KIND[x.jenis][1]}">${I(MF_KIND[x.jenis][0],19)}</span><span class="grow"><b>${x.jenis}${x.hasil&&x.hasil!=='Tersambung'?' · '+x.hasil:''}</b><small>${[x.tgl+', '+x.jam,esc(x.ket||x.lokasi||x.alasan||'')].filter(Boolean).join(' · ')}</small></span><span class="chev">${I('right',18,2.2)}</span></button>`).join('')}</div>`
     :`<div class="empty">${f&&L.length?'Belum ada '+f+' bulan ini.':empty}</div>`;
@@ -3713,17 +3721,18 @@ SCR['mitra-detail'] = p => {
   const m=mitraById(p.id);
   if(!m) return {html:`${appbar('Detail mitra')}<main class="content"><div class="empty">Mitra tidak ditemukan.</div></main>`};
   const L=mmNow(m.id), ok=mmVisited(m.id);
-  const bt=(j,ic,on)=>`<button class="btn sec sm grow" ${on?'':'disabled'} onclick="act(()=>mmStart('${m.id}','${j}'))">${I(ic,18)} ${j}</button>`;
-  return {note:'Mitra yang belum pernah di-visit hanya bisa di-<b>Visit</b>. Setelah minimal 1 visit, Telepon dan WhatsApp aktif dan tetap aktif di bulan berikutnya. Yang di-reset tiap bulan hanya log aktivitas.'+mfMonthNote(),
+  const bt=(j,ic,on)=>`<button class="btn sec sm" style="flex-direction:column;gap:2px;height:auto;min-height:56px;padding:8px 4px;font-size:12.5px;min-width:0;white-space:nowrap" ${on?'':'disabled'} onclick="act(()=>mmStart('${m.id}','${j}'))">${I(ic,18)} ${j}</button>`;
+  return {note:'<b>Info Mitra</b> dicatat dari halaman ini (tombol paling kiri), selalu aktif dan bisa berulang. Mitra yang belum pernah di-visit hanya bisa di-<b>Visit</b>. Setelah minimal 1 visit, Telepon dan WhatsApp aktif dan tetap aktif di bulan berikutnya. Yang di-reset tiap bulan hanya log aktivitas.'+mfMonthNote(),
   html:`${appbar('Detail mitra')}<main class="content">
     <div class="card"><div class="row"><div class="av blue" style="width:48px;height:48px;font-size:16px">${m.name.split(' ').map(s=>s[0]).join('').slice(0,2)}</div><div class="grow"><div style="font-weight:800;font-size:17px">${esc(m.name)}</div><div class="small muted">${esc(m.area)}</div></div>${chip(m.src==='Pendaftaran Mitra'?'Dari Pendaftaran Mitra':'Dari dashboard',m.src==='Pendaftaran Mitra'?'tan':'blue')}</div>
       <div class="kv" style="margin-top:10px"><span>No. HP</span><span class="num">${esc(m.phone)}</span></div></div>
-    <div class="row" style="gap:8px;margin:12px 0 4px">${bt('Visit','pin',true)}${bt('Telepon','phone',ok)}${bt('WhatsApp','chat',ok)}</div>
+    <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:12px 0 4px">${bt('Info Mitra','users',true)}${bt('Visit','pin',true)}${bt('Telepon','phone',ok)}${bt('WhatsApp','chat',ok)}</div>
     ${ok?'':`<p class="hint" style="margin:6px 2px 0">Telepon dan WhatsApp aktif setelah mitra di-visit minimal 1 kali.</p>`}
-    ${mfActivity(L,['Visit','Telepon','WhatsApp'],'Belum ada aktivitas bulan ini.')}
+    ${mfActivity(L,['Info Mitra','Visit','Telepon','WhatsApp'],'Belum ada aktivitas bulan ini.')}
   </main>`};
 };
 function mmStart(id,j){
+  if(j==='Info Mitra'){ const m=mitraById(id); go('act-form',{jenis:j,mid:id,a_nm:m.name,a_lok:m.area}); return; }
   if(j==='Visit'){ go('mm-form',{id,jenis:j,hp:mitraById(id).phone}); return; }
   if(!mmVisited(id)){ toast('Visit mitra ini dulu','alert'); return; }
   sheet(`<h3 style="font-size:18px;font-weight:800">Hasil ${j==='Telepon'?'telepon':'WhatsApp'}</h3><p class="muted small" style="margin:6px 0 14px">Pilih dulu sebelum mengisi laporan.</p>
@@ -3772,7 +3781,7 @@ function mmSave(){
 /* Pendaftaran Mitra: daftar calon mitra bulan ini. Tombol + membuka Rekrut Mitra. */
 SCR['mf-activity'] = () => {
   const L=actNow();
-  return {note:'Pendaftaran Mitra berisi calon mitra hasil Rekrut Mitra bulan ini. Bulan berikutnya, datanya pindah ke Monitoring Mitra. Info Mitra, Visit, dan Canvassing dicatat dari halaman Aktivitas saya.'+mfMonthNote(),
+  return {note:'Pendaftaran Mitra berisi calon mitra hasil Rekrut Mitra bulan ini. Bulan berikutnya, datanya pindah ke Monitoring Mitra. Info Mitra dicatat dari detail Monitoring Mitra; Visit dan Canvassing dari menu Activity di Aktivitas saya.'+mfMonthNote(),
   html:`${appbar('Pendaftaran Mitra',{right:`<button class="ib" onclick="act(()=>go('rekrut-mitra'))" aria-label="Rekrut mitra">${I('plus',24,2)}</button>`})}<main class="content">
     <p class="small muted" style="margin:0 2px 12px">${MF_BLN[mfBln()].label} · ${L.length} pendaftaran</p>
     ${L.length?`<div class="list">${L.map(a=>{ return `<button class="li" onclick="go('act-detail',{id:'${a.id}'})"><div class="ico-tile">${I('user',20)}</div><div class="grow"><div class="t">${esc(a.nama)}</div><div class="s">${esc(a.prod)} · ${rpShort(a.dana)} · ${a.tgl}</div></div>${I('right',18)}</button>`; }).join('')}</div>`
@@ -3801,14 +3810,20 @@ const ACT_JENIS={'Info Mitra':'users','Visit':'pin','Canvassing':'route'};
 SCR['act-detail'] = p => {
   const a=actList().find(x=>x.id===p.id);
   if(!a) return {html:`${appbar('Detail pendaftaran')}<main class="content"><div class="empty">Pendaftaran mitra tidak ditemukan.</div></main>`};
-  return {note:'Detail pendaftaran mitra hanya menampilkan hasil input Rekrut Mitra. Info Mitra, Visit, dan Canvassing dicatat dari halaman Aktivitas saya.',
+  return {note:'Detail pendaftaran mitra hanya menampilkan hasil input Rekrut Mitra. Info Mitra dicatat dari detail Monitoring Mitra; Visit dan Canvassing dari menu Activity di Aktivitas saya.',
   html:`${appbar('Detail pendaftaran')}<main class="content">
     <div class="card"><div style="font-weight:800;font-size:17px;margin-bottom:6px">${esc(a.nama)}</div>
       ${[['No. HP',`<span class="num">${esc(a.hp)}</span>`],['Produk',esc(a.prod)],['Jaminan',esc(a.jaminan)],['Dana tunai',`<span class="num">${rp(a.dana)}</span>`],['Pekerjaan',esc(a.job)],['Alamat',esc(a.addr)],['Dibuat',a.tgl]].map(([k,v])=>`<div class="kv"><span>${k}</span><span style="max-width:62%;overflow-wrap:anywhere;text-align:right">${v}</span></div>`).join('')}</div>
   </main>`};
 };
-/* Info Mitra, Visit, dan Canvassing: dibuka dari Aktivitas saya. Pilih pendaftaran mitra, lalu isi form. */
-const aktCount = j => { const A=actNow(); return actLog().filter(x=>x.jenis===j&&x.bln===mfBln()&&A.some(a=>a.id===x.aid)).length; };
+/* Activity (Visit dan Canvassing) dibuka dari Aktivitas saya; jenisnya dipilih di form. Info Mitra dibuka dari detail Monitoring Mitra dan disimpan ke mmLog. */
+const ACT_TIPE=['Visit','Canvassing'];
+const aktJ = p => p.jenis==='Activity'?(p.tipe||''):p.jenis;
+/* Log baru menyimpan pemilik (u). Log lama masih terikat pendaftaran mitra (aid). */
+const actMine = x => x.u?mfMine(x):actNow().some(a=>a.id===x.aid);
+const aktCount = j => j==='Info Mitra'
+  ?mmLog().filter(x=>x.jenis===j&&x.bln===mfBln()&&mitraAll().some(m=>m.id===x.mid)).length
+  :actLog().filter(x=>(j==='Activity'?ACT_TIPE.includes(x.jenis):x.jenis===j)&&x.bln===mfBln()&&actMine(x)).length;
 /* Filter halaman Info Mitra, Visit, Canvassing: pendaftaran mitra dan rentang tanggal. Disimpan per jenis di S.aktf. */
 const aktIso = t => { const m=String(t||'').match(/^(\d{1,2}) (\S+) (\d{4})$/), i=m?RS_BLN.indexOf(m[2]):-1; return i<0?'':m[3]+'-'+String(i+1).padStart(2,'0')+'-'+m[1].padStart(2,'0'); };
 const aktFilter = j => (S.aktf||{})[j]||{};
@@ -3819,7 +3834,7 @@ const aktRangeLabel = f => !f.d1?(S.aktDraft&&S.aktDraft.j===DISP_J?'Bulan ini':
 function aktFilterSheet(j){ const f=aktFilter(j), dsp=j===DISP_J, A=dsp?dispLoks().map(l=>({id:l.id,nama:l.name})):actNow();
   S.aktDraft={j,a:f.a||'',d1:f.d1||'',d2:f.d2||'',mon:(f.d1||(dsp?DISP_BLN:mfBln())+'-01').slice(0,7)};
   sheet(`<h3 style="font-size:18px;font-weight:800;margin-bottom:12px">Filter ${dsp?'Summary':esc(j)}</h3>
-  <label class="field"><span>${dsp?'Lokasi':'Pendaftaran Mitra'}</span><select class="input" onchange="S.aktDraft.a=this.value"><option value="">${dsp?'Semua lokasi':'Semua'}</option>${A.map(a=>`<option value="${a.id}" ${f.a===a.id?'selected':''}>${esc(a.nama)}</option>`).join('')}</select></label>
+  ${j==='Activity'?'':`<label class="field"><span>${dsp?'Lokasi':'Pendaftaran Mitra'}</span><select class="input" onchange="S.aktDraft.a=this.value"><option value="">${dsp?'Semua lokasi':'Semua'}</option>${A.map(a=>`<option value="${a.id}" ${f.a===a.id?'selected':''}>${esc(a.nama)}</option>`).join('')}</select></label>`}
   <div class="field"><span>Tanggal</span><button type="button" class="input" id="af_tgl" aria-expanded="false" aria-controls="af_cal" onclick="aktCalToggle()" style="display:flex;align-items:center;gap:8px;text-align:left;width:100%"><span style="flex:1" id="af_lbl">${esc(aktRangeLabel(S.aktDraft))}</span>${I('calendar',18)}</button><div id="af_cal" hidden style="margin-top:8px"></div></div>
   <button class="btn" style="margin-top:6px" onclick="aktFilterApply('${j}')">Terapkan</button>
   <button class="btn ghost" style="margin-top:8px" onclick="aktFilterReset('${j}')">Hapus filter</button>`); }
@@ -3838,13 +3853,13 @@ function aktCalRender(){ const d=S.aktDraft, [y,m]=d.mon.split('-').map(Number),
 function aktFilterApply(j){ const d=S.aktDraft; S.aktf={...(S.aktf||{}),[j]:{a:d.a,d1:d.d1,d2:d.d2||d.d1}}; closeSheet(); render(false,true); }
 function aktFilterReset(j){ S.aktf={...(S.aktf||{}),[j]:{}}; closeSheet(); render(false,true); }
 SCR['akt-mitra'] = p => {
-  const j=p.jenis, A=actNow(), f=aktFilter(j), n=aktFilterN(j);
-  const L=actLog().filter(x=>x.jenis===j&&x.bln===mfBln()&&A.some(a=>a.id===x.aid)).filter(x=>!f.a||x.aid===f.a).filter(x=>{ const d=aktIso(x.tgl); return (!f.d1||d>=f.d1)&&(!f.d2||d<=f.d2); });
+  const j=p.jenis, A=actNow(), f=aktFilter(j), n=aktFilterN(j), kinds=j==='Activity'?ACT_TIPE:[j];
+  const L=actLog().filter(x=>kinds.includes(x.jenis)&&x.bln===mfBln()&&actMine(x)).filter(x=>!f.a||x.aid===f.a).filter(x=>{ const d=aktIso(x.tgl); return (!f.d1||d>=f.d1)&&(!f.d2||d<=f.d2); });
   const fbtn=`<button class="ib" style="position:relative" onclick="aktFilterSheet('${j}')" aria-label="Filter ${j}${n?', '+n+' aktif':''}" aria-haspopup="dialog">${I('adjust',22,2)}${n?'<span style="position:absolute;top:6px;right:6px;width:9px;height:9px;border-radius:50%;background:var(--amber);border:2px solid #fff"></span>':''}</button>`;
-  return {note:j+': ringkasan dan log bulan ini. Ikon filter di kanan atas membuka bottom sheet untuk menyaring per Pendaftaran Mitra dan rentang tanggal. Tombol Tambah Aktivitas membuka form; pendaftaran mitra dipilih lewat dropdown di form. Pertanyaan form diatur admin di dashboard (menu Form Info Mitra, Form Visit, atau Form Canvassing). Bisa dicatat berulang selama bulan berjalan.'+mfMonthNote(),
+  return {note:'Activity menggabungkan Visit dan Canvassing: ringkasan dan log bulan ini, ketuk tile untuk menyaring per jenis. Ikon filter di kanan atas menyaring rentang tanggal. Tombol Tambah Aktivitas membuka form; di form, sales memilih Visit atau Canvassing (tanpa pilih mitra), lalu pertanyaannya menyesuaikan. Pertanyaan diatur admin di dashboard (menu Form Visit dan Form Canvassing). Bisa dicatat berulang selama bulan berjalan.'+mfMonthNote(),
   html:`${appbar(j,{right:fbtn})}<main class="content">
     ${n?`<p class="small muted" style="margin:0 2px 8px">Filter aktif: ${[f.a?esc((A.find(a=>a.id===f.a)||{}).nama||''):'',f.d1?aktRangeLabel(f):''].filter(Boolean).join(' · ')}</p>`:''}
-    ${mfActivity(L,[j],'Belum ada '+j+' bulan ini.')}
+    ${mfActivity(L,kinds,'Belum ada '+(j==='Activity'?'Visit atau Canvassing':j)+' bulan ini.')}
   </main><footer class="actions"><button class="btn" onclick="act(()=>go('act-form',{jenis:'${j}'}))">${I('plus',18,2.2)} Tambah Aktivitas</button></footer>`};
 };
 /* Pertanyaan form dibaca dari konfigurasi dashboard (kunci aktForm). Data bawaan harus sama dengan dashboard. */
@@ -3855,7 +3870,7 @@ const AKT_DEFAULT={
 const aktQs = j => { if(j===DISP_J) return dispQs(); const c=shRead('aktForm',null); return (c&&Array.isArray(c[j])&&c[j].length?c[j]:AKT_DEFAULT[j]); };
 const aqHas = v => Array.isArray(v)?v.length>0:!!String(v??'').trim();
 const aqVal = (q,v) => q.type==='foto'?(v?'Foto dari kamera':''):Array.isArray(v)?v.join(', '):String(v??'').trim();
-function aqPick(id,i){ const p=cur().p, q=aktQs(p.jenis).find(x=>x.id===id), k='a_'+id; if(!q) return;
+function aqPick(id,i){ const p=cur().p, q=aktQs(aktJ(p)).find(x=>x.id===id), k='a_'+id; if(!q) return;
   const o=q.type==='skala'?Array.from({length:(q.max??5)-(q.min??1)+1},(_,n)=>String((q.min??1)+n)):q.type==='bs'?(q.opts&&q.opts.length===2?q.opts:['Ya','Tidak']):(q.opts||[]), v=o[i];
   if(q.type==='cb'){ const a=Array.isArray(p[k])?[...p[k]]:[]; setP({[k]:a.includes(v)?a.filter(x=>x!==v):[...a,v]}); } else setP({[k]:v}); }
 function aqShot(id){ toast('Membuka kamera…','camera'); setTimeout(()=>setP({['a_'+id]:'Kamera'}),500); }
@@ -3875,21 +3890,26 @@ function aqField(q,p){ const k='a_'+q.id, v=p[k], req=q.req!==false, lab=esc(q.q
     case 'foto': return `<div class="field"><span>${lab}${req?' *':''}</span><div class="thumbs">${photoSlot(v?'Foto dari kamera':'Ambil foto',v,`aqShot('${q.id}')`)}</div><span class="hint">Hanya dari kamera, tidak bisa dari galeri</span></div>`;
     default: return mfIn(k,lab,p,{req,caps:!!q.caps,ph:q.ph?esc(q.ph):''}); } }
 SCR['act-form'] = p => {
-  const j=p.jenis, A=actNow(), Q=aktQs(j);
+  const j=aktJ(p), im=p.jenis==='Info Mitra', m=im?mitraById(p.mid):null, Q=j?aktQs(j):[];
   const dt={'Info Mitra':'Tanggal','Visit':'Tanggal visit','Canvassing':'Tanggal event'}[j];
-  return {note:j+'. Pertanyaan dibaca dari konfigurasi dashboard (menu Form Info Mitra, Form Visit, atau Form Canvassing), jadi bisa berbeda dari data bawaan. Foto hanya dari kamera HP.',
-  html:`${appbar(j)}<main class="content">
-    <label class="field"><span>Nama mitra *</span><select class="input" id="f_pm" onchange="cur().p.id=this.value"><option value="">Pilih pendaftaran mitra</option>${A.map(a=>`<option value="${a.id}" ${p.id===a.id?'selected':''}>${esc(a.nama)} · ${esc(a.hp)}</option>`).join('')}</select>${A.length?'':'<span class="hint">Belum ada pendaftaran mitra bulan ini. Tambah dulu di Pendaftaran Mitra.</span>'}</label>
-    ${mfDate(dt)}${Q.map(q=>aqField(q,p)).join('')}<div id="mferr"></div></main><footer class="actions"><button class="btn" onclick="actSave()">Submit</button></footer>`};
+  const head=im?(m?`<div class="card" style="padding:12px 16px;margin-bottom:14px"><b>${esc(m.name)}</b><div class="small muted">${esc(m.area)}</div></div>`:'<div class="empty">Mitra tidak ditemukan.</div>')
+    :`<div class="field" role="radiogroup" aria-label="Jenis aktivitas"><span>Jenis aktivitas *</span><div class="opts">${ACT_TIPE.map(t=>`<button class="opt ${p.tipe===t?'on':''}" role="radio" aria-checked="${p.tipe===t}" onclick="setP({tipe:'${t}'})">${t}</button>`).join('')}</div></div>`;
+  return {note:im?'Info Mitra untuk mitra di Monitoring Mitra. Nama dan lokasi mitra terisi dari data mitra. Pertanyaan dibaca dari menu Form Info Mitra di dashboard. Foto hanya dari kamera HP.'
+    :'Activity: pilih Visit atau Canvassing dulu, lalu isian form muncul sesuai jenisnya. Tidak perlu memilih mitra. Pertanyaan dibaca dari menu Form Visit atau Form Canvassing di dashboard. Foto hanya dari kamera HP.',
+  html:`${appbar(im?'Info Mitra':'Tambah Activity')}<main class="content">
+    ${head}${j?mfDate(dt)+Q.map(q=>aqField(q,p)).join(''):'<p class="hint" style="margin:2px 2px 0">Pilih Visit atau Canvassing untuk menampilkan isian form.</p>'}<div id="mferr"></div></main><footer class="actions"><button class="btn" onclick="actSave()">Submit</button></footer>`};
 };
 function actSave(){
-  const p=cur().p, j=p.jenis, Q=aktQs(j);
-  if(!actNow().some(a=>a.id===p.id)) return mfErr('Pilih pendaftaran mitra.');
+  const p=cur().p, j=aktJ(p), im=p.jenis==='Info Mitra';
+  if(!j) return mfErr('Pilih Visit atau Canvassing.');
+  if(im&&!mitraById(p.mid)) return mfErr('Mitra tidak ditemukan.');
+  const Q=aktQs(j);
   if(Q.some(q=>q.req!==false&&!aqHas(p['a_'+q.id]))) return mfErr('Lengkapi isian bertanda *.');
   const ans=Q.map(q=>({qid:q.id,q:q.q,type:q.type,a:aqVal(q,p['a_'+q.id])})).filter(x=>x.a);
   const ket=ans.filter(x=>x.type!=='foto'&&x.type!=='essay').slice(0,2).map(x=>x.a).join(' · ');
-  const row={id:'al'+Date.now(),aid:p.id,jenis:j,bln:mfBln(),tgl:mfToday(),jam:clock(),ket,ans,foto:ans.some(x=>x.type==='foto')?'Kamera':'',by:U().name};
-  shSet('actLog',[row,...actLog()]);
+  const row={id:(im?'ml':'al')+Date.now(),jenis:j,bln:mfBln(),tgl:mfToday(),jam:clock(),ket,ans,foto:ans.some(x=>x.type==='foto')?'Kamera':'',by:U().name};
+  if(im){ row.mid=p.mid; shSet('mmLog',[row,...mmLog()]); }
+  else { row.u=S.user; shSet('actLog',[row,...actLog()]); }
   back(); toast(j+' tercatat');
 }
 
@@ -4723,6 +4743,7 @@ const QUIZ=[
    Tanpa kontenQ (atau tanpa formulir untuk tipe itu) dipakai data bawaan di bawah. */
 const Q_DEF=[
   {id:'QZ-DEF',type:'Quiz',name:'Product knowledge VISTARA & Puraklin',desc:'5 menit · berlaku s.d. 31 Okt',questions:QUIZ.map(x=>({q:x.q,type:'pg',opts:x.o,key:x.a,req:true}))},
+  {id:'PK-DEF',type:'Penilaian Karyawan',name:'Penilaian kinerja Oktober 2026',desc:'Berlaku s.d. 31 Okt',questions:[{q:'Kedisiplinan hadir dan absen tepat waktu',type:'skala',min:1,max:5,minLabel:'Kurang',maxLabel:'Sangat baik',req:true},{q:'Kerja sama dengan tim',type:'skala',min:1,max:5,minLabel:'Kurang',maxLabel:'Sangat baik',req:true},{q:'Pencapaian target bulan ini',type:'pg',opts:['Di bawah target','Sesuai target','Melebihi target'],req:true},{q:'Catatan untuk atasan',type:'essay'}]},
   {id:'SV-DEF',type:'Survey',name:'Kondisi toko Oktober 2026',desc:'Berlaku s.d. 31 Okt',questions:[{q:'Seberapa ramai pengunjung toko minggu ini?',type:'skala',min:1,max:5,minLabel:'Sepi',maxLabel:'Sangat ramai',req:true},{q:'Ada promo kompetitor yang sedang berjalan?',type:'bs',opts:['Ya','Tidak'],req:true},{q:'Produk apa yang paling sering ditanyakan?',type:'singkat'}]}
 ];
 const Q_TIPE={singkat:'Jawaban singkat',essay:'Paragraf',pg:'Pilihan ganda',cb:'Kotak centang',dd:'Drop-down',bs:'Benar/salah',skala:'Skala linier',tgl:'Tanggal',jam:'Waktu',file:'Upload file',grid:'Kisi pilihan ganda'};
@@ -4735,7 +4756,7 @@ function qForms(type){ const k=shRead('kontenQ',null), sh=Array.isArray(k)?k.fil
     return true; };
   const of=t=>{ const all=sh.filter(f=>f.type===t); return all.length?all.filter(sesuai):Q_DEF.filter(f=>f.type===t); };
   return type?of(type):[...of('Quiz'),...of('Survey')]; }
-const qFormById = id => qForms().find(f=>String(f.id)===String(id));
+const qFormById = id => [...qForms(),...qForms('Penilaian Karyawan')].find(f=>String(f.id)===String(id));
 const qDone = id => (S.qDone||{})[id];
 const qOpts = q => q.type==='bs'&&!(q.opts||[]).length?['Benar','Salah']:(q.opts||[]);
 const qEmpty = (q,a) => { if(q.type==='cb') return !(a||[]).length; if(q.type==='grid') return (q.rows||[]).some((r,ri)=>!a||a[ri]===undefined); return a===undefined||a===null||a===''; };
@@ -4803,24 +4824,27 @@ SCR.leaderboard = () => {
   html:`${appbar('Leaderboard')}<main class="content"><p class="small muted" style="margin:0 2px 12px">Product knowledge VISTARA & Puraklin · seluruh cabang</p>
   <div class="list">${base.map((b,i)=>`<div class="li" style="${b[0]===me?'background:var(--blue-50)':''}"><span class="rank ${i<3?'top':''}">${i+1}</span><div class="av ${b[0]===me?'blue':''}" style="width:34px;height:34px;font-size:12px">${b[0].split(' ').map(s=>s[0]).join('')}</div><div class="grow"><div class="t">${b[0]}${b[0]===me?' (kamu)':''}</div></div><b class="num">${b[1]}</b></div>`).join('')}</div></main>`};
 };
-SCR.survey = () => { const L=qForms('Survey');
-  return {note:'Survey dari admin diisi di mobile (BRD 0.12, fitur 31). <b>MOM 12 Nov:</b> daftar survey dibaca dari Konten quiz dan survey di dashboard (kontenQ), dengan tipe pertanyaan seperti Google Form. Tanpa data dashboard, survey bawaan yang dipakai.',
-  html:`${appbar('Survey')}<main class="content">
-  ${L.length?`<div class="list">${L.map(f=>{ const d=qDone(f.id)||(f.id==='SV-DEF'&&S.surveyDone?{}:null); return `<button class="li" onclick="${d?`toast('Survey ini sudah kamu kirim')`:`go('survey-isi',{id:'${esc(f.id)}',ans:{}})`}"><div class="ico-tile ${d?'green':'tan'}">${I(d?'check':'survey',20)}</div><div class="grow"><div class="t">${esc(f.name)}</div><div class="s">${f.questions.length} pertanyaan${f.desc?' · '+esc(f.desc):''}</div></div>${d?chip('Terkirim','green'):chip('Isi survey','blue')}</button>`; }).join('')}</div>`:'<div class="empty">Belum ada survey aktif.</div>'}
-  </main>`}; };
-SCR['survey-isi'] = p => { const f=qFormById(p.id)||qForms('Survey')[0], err=p.err||[];
-  return {note:'Mengisi survey. Semua pertanyaan tampil di satu halaman. Pertanyaan bertanda * wajib; jika kosong saat dikirim, muncul pesan di bawah pertanyaan itu (MOM 12 Nov).',
-  html:`${appbar('Survey')}<main class="content">
+/* Survey dan Penilaian Karyawan memakai mekanisme yang sama: formulir dibuat di dashboard (kontenQ), diisi di mobile. */
+const QK={'Survey':{nm:'survey',ico:'survey'},'Penilaian Karyawan':{nm:'penilaian',ico:'star'}};
+function svListScr(k,note){ const L=qForms(k), nm=QK[k].nm;
+  return {note,html:`${appbar(k)}<main class="content">
+  ${L.length?`<div class="list">${L.map(f=>{ const d=qDone(f.id)||(f.id==='SV-DEF'&&S.surveyDone?{}:null); return `<button class="li" onclick="${d?`toast('${k==='Survey'?'Survey':'Penilaian'} ini sudah kamu kirim')`:`go('survey-isi',{id:'${esc(f.id)}',k:'${k}',ans:{}})`}"><div class="ico-tile ${d?'green':'tan'}">${I(d?'check':QK[k].ico,20)}</div><div class="grow"><div class="t">${esc(f.name)}</div><div class="s">${f.questions.length} pertanyaan${f.desc?' · '+esc(f.desc):''}</div></div>${d?chip('Terkirim','green'):chip('Isi '+nm,'blue')}</button>`; }).join('')}</div>`:`<div class="empty">Belum ada ${nm} aktif.</div>`}
+  </main>`}; }
+SCR.survey = () => svListScr('Survey','Survey dari admin diisi di mobile (BRD 0.12, fitur 31). <b>MOM 12 Nov:</b> daftar survey dibaca dari Konten quiz dan survey di dashboard (kontenQ), dengan tipe pertanyaan seperti Google Form. Tanpa data dashboard, survey bawaan yang dipakai.');
+SCR.penilaian = () => svListScr('Penilaian Karyawan','Penilaian Karyawan memakai mekanisme yang sama dengan Survey. Formulir hanya dibuat admin di dashboard (menu Program & konten › Penilaian Karyawan), lalu diisi di mobile. Tanpa data dashboard, formulir bawaan yang dipakai.');
+SCR['survey-isi'] = p => { const k=p.k||'Survey', f=qFormById(p.id)||qForms(k)[0], err=p.err||[];
+  return {note:`Mengisi ${k.toLowerCase()}. Semua pertanyaan tampil di satu halaman. Pertanyaan bertanda * wajib; jika kosong saat dikirim, muncul pesan di bawah pertanyaan itu (MOM 12 Nov).`,
+  html:`${appbar(k)}<main class="content">
   <div class="card qcard"><b>${esc(f.name)}</b><div class="small muted" style="margin-top:2px">${f.questions.length} pertanyaan${f.desc?' · '+esc(f.desc):''}</div>${f.questions.some(q=>q.req)?`<div class="small" style="margin-top:6px;color:var(--red)">* wajib diisi</div>`:''}</div>
   ${f.questions.map((q,i)=>qCard(q,i,p.ans[i],err.includes(i),false,true)).join('')}
   ${err.length?`<div class="err" style="margin:0 2px">${err.length} pertanyaan wajib belum diisi.</div>`:''}
-  </main><footer class="actions"><button class="btn" onclick="surveySend()">Kirim survey</button></footer>`};
+  </main><footer class="actions"><button class="btn" onclick="surveySend()">Kirim ${QK[k].nm}</button></footer>`};
 };
-function surveySend(){ const p=cur().p, f=qFormById(p.id)||qForms('Survey')[0];
+function surveySend(){ const p=cur().p, k=p.k||'Survey', f=qFormById(p.id)||qForms(k)[0];
   const err=f.questions.map((q,i)=>q.req&&qEmpty(q,p.ans[i])?i:-1).filter(i=>i>=0);
   if(err.length){ p.err=err; render(false,true); const el=document.querySelector('.qcard.bad'), c=$('#view .content'); if(el&&c) c.scrollTop=Math.max(0,el.offsetTop-c.offsetTop-80); return; }
   S.qDone=S.qDone||{}; S.qDone[f.id]={score:null,sent:true}; if(f.id==='SV-DEF') S.surveyDone=true;
-  back(); toast('Survey terkirim'); }
+  back(); toast((k==='Survey'?'Survey':'Penilaian')+' terkirim'); }
 
 /* =========================================================
    MOM 12 Nov 2026
@@ -4881,7 +4905,7 @@ function tutupSave(){ const p=cur().p, v=visitById(p.id); if(!v||v.cin||v.status
 
 /* Target bulanan contoh untuk Info Mitra, Visit, dan Canvassing (REA dan CBD). Dihitung dari log aktivitas bulan berjalan. */
 const AKT_TGT={'Info Mitra':4,'Visit':4,'Canvassing':2};
-const aktSumItems = () => Object.keys(ACT_JENIS).map(j=>{ const n=aktCount(j); return {c:'task',ic:ACT_JENIS[j],label:j,done:n,total:Math.max(AKT_TGT[j],n),unit:'aktivitas',sub:'tercatat bulan ini',go:`act(()=>go('akt-mitra',{jenis:'${j}'}))`}; });
+const aktSumItems = () => Object.keys(ACT_JENIS).map(j=>{ const n=aktCount(j); return {c:'task',ic:ACT_JENIS[j],label:j,done:n,total:Math.max(AKT_TGT[j],n),unit:'aktivitas',sub:'tercatat bulan ini',go:j==='Info Mitra'?"act(()=>go('mitra'))":"act(()=>go('akt-mitra',{jenis:'Activity'}))"}; });
 /* Grafik capaian di Beranda: pekerjaan dan task, dihitung dari state aplikasi. */
 function capItems(){
   const r=role(), v=S.visits[vk()]||[], out=[];
