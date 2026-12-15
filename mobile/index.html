@@ -2553,8 +2553,8 @@ SCR['mf-akt'] = () => {
   const rows=[['users','Sales Listing',L.length+' data · '+L.filter(l=>l.status==='Baru').length+' belum dihubungi',"go('leads',{back:1})"],
     ['user','Monitoring Mitra',M.filter(m=>mmNow(m.id).length).length+' dari '+M.length+' mitra dipantau bulan ini',"go('mitra')"],
     ['user','Pendaftaran Mitra',A.length+' calon mitra bulan ini',"go('mf-activity')"],
-    ...ACT_MENU.map(([ic,j])=>[ic,j,aktCount(j)+' tercatat bulan ini'+(j===AKT_GABUNG?' · '+AKT_SUB.join(' & '):''),`go('akt-mitra',{jenis:'${j}'})`])];
-  return {tab:S.stack.length===1?'mf-akt':undefined, note:'Aktivitas saya untuk CBD dan REA: Sales Listing, Monitoring Mitra, Pendaftaran Mitra, Maintenance mitra, Visit, dan Canvassing. Dibuka dari menu bawah; isinya terkunci sampai absen masuk.',
+    ...ACT_MENU.filter(([,j])=>j!=='Maintenance mitra').map(([ic,j])=>[ic,j,aktCount(j)+' tercatat bulan ini'+(j===AKT_GABUNG?' · '+AKT_SUB.join(' & '):''),`go('akt-mitra',{jenis:'${j}'})`])];
+  return {tab:S.stack.length===1?'mf-akt':undefined, note:'Aktivitas saya untuk CBD dan REA: Sales Listing, Monitoring Mitra, Pendaftaran Mitra, serta Visit dan Canvassing. Maintenance mitra tidak ada di sini karena sudah ada di detail Monitoring Mitra. Dibuka dari menu bawah; isinya terkunci sampai absen masuk.',
   html:`${appbar('Aktivitas saya',{backBtn:S.stack.length>1})}<main class="content">
     <div class="list">${rows.map(([ic,t,sub,go])=>`<button class="li" onclick="act(()=>${go.replace(/"/g,'&quot;')})"><div class="ico-tile">${I(ic,20)}</div><div class="grow"><div class="t">${t}</div><div class="s">${sub}</div></div>${I('right',18)}</button>`).join('')}</div>
   </main>`};
@@ -3930,12 +3930,12 @@ SCR['act-form'] = p => {
      kalau ada jalur lama yang masih mengirim jenis gabungan. */
   const j=p.jenis===AKT_GABUNG?AKT_SUB[0]:p.jenis, A=actNow(), Q=aktQs(j);
   const dt={'Maintenance mitra':'Tanggal','Visit':'Tanggal visit','Canvassing':'Tanggal event'}[j];
-  /* Poin 94: hanya Maintenance mitra yang mengikat ke mitra. Visit dan Canvassing cukup
-     mengisi activity yang dilakukan sales, jadi pilihan mitra opsional. */
+  /* Poin 94: hanya Maintenance mitra yang mengikat ke mitra. Form Visit dan Canvassing
+     tidak punya isian Nama mitra (revisi 15 Des 2026). */
   const wajibMitra=j==='Maintenance mitra';
-  return {note:j+'. Pertanyaan dibaca dari konfigurasi dashboard (menu Form Maintenance mitra, Form Visit, atau Form Canvassing), jadi bisa berbeda dari data bawaan. Foto hanya dari kamera HP.'+(wajibMitra?'':' Poin 94: Visit dan Canvassing tidak mengikat ke mitra, pilihan mitra boleh dikosongkan.'),
+  return {note:j+'. Pertanyaan dibaca dari konfigurasi dashboard (menu Form Maintenance mitra, Form Visit, atau Form Canvassing), jadi bisa berbeda dari data bawaan. Foto hanya dari kamera HP.'+(wajibMitra?'':' Form Visit dan Canvassing tidak memiliki isian Nama mitra.'),
   html:`${appbar(j)}<main class="content">
-    <label class="field"><span>Nama mitra ${wajibMitra?'*':'(opsional)'}</span><select class="input" id="f_pm" onchange="cur().p.id=this.value"><option value="">${wajibMitra?'Pilih pendaftaran mitra':'Tanpa mitra'}</option>${A.map(a=>`<option value="${a.id}" ${p.id===a.id?'selected':''}>${esc(a.nama)} · ${esc(a.hp)}</option>`).join('')}</select>${A.length||!wajibMitra?'':'<span class="hint">Belum ada pendaftaran mitra bulan ini. Tambah dulu di Pendaftaran Mitra.</span>'}</label>
+    ${wajibMitra?`<label class="field"><span>Nama mitra *</span><select class="input" id="f_pm" onchange="cur().p.id=this.value"><option value="">Pilih pendaftaran mitra</option>${A.map(a=>`<option value="${a.id}" ${p.id===a.id?'selected':''}>${esc(a.nama)} · ${esc(a.hp)}</option>`).join('')}</select>${A.length?'':'<span class="hint">Belum ada pendaftaran mitra bulan ini. Tambah dulu di Pendaftaran Mitra.</span>'}</label>`:''}
     ${mfDate(dt)}${Q.map(q=>aqField(q,p)).join('')}<div id="mferr"></div></main><footer class="actions"><button class="btn" onclick="actSave()">Submit</button></footer>`};
 };
 function actSave(){
