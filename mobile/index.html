@@ -1033,18 +1033,18 @@ SCR['enroll-done'] = () => { S.enrolled[S.user]=true; return {note:'Wajah refere
 
 /* ---------- Home ---------- */
 const MENUS = {
-  spg:[['Riwayat penjualan','file',"go('penjualan')"],['Quiz','quiz',"go('quiz')"],['Survey','survey',"go('survey')"]],
-  mobile:[['Catat penjualan','bag',"act(()=>startSale())",1,'jual'],['Riwayat penjualan','file',"go('penjualan')"],['SKU display','grid',"go('sku')",0,'sku'],['Display share','pie',"go('share')",0,'share'],['Stock opname','box',"go('fm-stok')",0,'stok'],['Campaign & POSM','image',"go('posm')",0,'posm'],['Quiz','quiz',"go('quiz')"],['Survey','survey',"go('survey')"]],
-  canvas:[['Loading Barang','box',"act(()=>go('loading'))",1],['Unloading Barang','retur',"act(()=>go('unloading'))",1],['Riwayat penjualan','file',"go('penjualan')"],['Quiz','quiz',"go('quiz')"],['Survey','survey',"go('survey')"]],
-  order:[['Usulkan toko','plus',"go('toko-list')"],['Daftar pesanan','file',"go('pesanan')"],['Quiz','quiz',"go('quiz')"],['Survey','survey',"go('survey')"]],
-  leads:[['Leads','users',"act(()=>go('leads',{back:1}))",1],['Quiz','quiz',"go('quiz')"],['Survey','survey',"go('survey')"],['Riwayat absen','calendar',"go('absensi')"],['Notifikasi','bell',"go('notif')"]],
-  fmcg:[['Buat jadwal','route',"act(()=>go('kunjungan-form'))",1],['Quiz','quiz',"go('quiz')"],['Survey','survey',"go('survey')"]],
-  cbd:[['Quiz','quiz',"go('quiz')"],['Survey','survey',"go('survey')"]],
-  rea:[['Quiz','quiz',"go('quiz')"],['Survey','survey',"go('survey')"]],
-  dispatch:[['Quiz','quiz',"go('quiz')"],['Survey','survey',"go('survey')"]],
+  spg:[['Riwayat penjualan','file',"go('penjualan')"],['Quiz','quiz',"go('quiz')"],['Survey','survey',"go('survey')"],['Penilaian','survey',"go('penilaian')"]],
+  mobile:[['Catat penjualan','bag',"act(()=>startSale())",1,'jual'],['Riwayat penjualan','file',"go('penjualan')"],['SKU display','grid',"go('sku')",0,'sku'],['Display share','pie',"go('share')",0,'share'],['Stock opname','box',"go('fm-stok')",0,'stok'],['Campaign & POSM','image',"go('posm')",0,'posm'],['Quiz','quiz',"go('quiz')"],['Survey','survey',"go('survey')"],['Penilaian','survey',"go('penilaian')"]],
+  canvas:[['Loading Barang','box',"act(()=>go('loading'))",1],['Unloading Barang','retur',"act(()=>go('unloading'))",1],['Riwayat penjualan','file',"go('penjualan')"],['Quiz','quiz',"go('quiz')"],['Survey','survey',"go('survey')"],['Penilaian','survey',"go('penilaian')"]],
+  order:[['Usulkan toko','plus',"go('toko-list')"],['Daftar pesanan','file',"go('pesanan')"],['Quiz','quiz',"go('quiz')"],['Survey','survey',"go('survey')"],['Penilaian','survey',"go('penilaian')"]],
+  leads:[['Leads','users',"act(()=>go('leads',{back:1}))",1],['Quiz','quiz',"go('quiz')"],['Survey','survey',"go('survey')"],['Penilaian','survey',"go('penilaian')"],['Riwayat absen','calendar',"go('absensi')"],['Notifikasi','bell',"go('notif')"]],
+  fmcg:[['Buat jadwal','route',"act(()=>go('kunjungan-form'))",1],['Quiz','quiz',"go('quiz')"],['Survey','survey',"go('survey')"],['Penilaian','survey',"go('penilaian')"]],
+  cbd:[['Quiz','quiz',"go('quiz')"],['Survey','survey',"go('survey')"],['Penilaian','survey',"go('penilaian')"]],
+  rea:[['Quiz','quiz',"go('quiz')"],['Survey','survey',"go('survey')"],['Penilaian','survey',"go('penilaian')"]],
+  dispatch:[['Quiz','quiz',"go('quiz')"],['Survey','survey',"go('survey')"],['Penilaian','survey',"go('penilaian')"]],
   arco:[['Assign leads','users',"go('assign')"],['Semua leads','file',"go('leads-all')"],['Tim saya','user',"tab('tim')"],['Riwayat absen','calendar',"go('absensi')"],['Notifikasi','bell',"go('notif')"]],
-  spv:[['Task pending','alert',"go('task-pending')"],['Support task','check',"go('support-task')"],['Tim saya','user',"tab('tim')"],['Data overdue','alert',"go('overdue')"],['Quiz','quiz',"go('quiz')"],['Survey','survey',"go('survey')"]],
-  spvM:[['Task pending','alert',"go('task-pending')"],['Support task','check',"go('support-task')"],['Tim saya','user',"tab('tim')"],['Data overdue','alert',"go('overdue')"],['Quiz','quiz',"go('quiz')"],['Survey','survey',"go('survey')"]]
+  spv:[['Task pending','alert',"go('task-pending')"],['Support task','check',"go('support-task')"],['Tim saya','user',"tab('tim')"],['Data overdue','alert',"go('overdue')"],['Quiz','quiz',"go('quiz')"],['Survey','survey',"go('survey')"],['Penilaian','survey',"go('penilaian')"]],
+  spvM:[['Task pending','alert',"go('task-pending')"],['Support task','check',"go('support-task')"],['Tim saya','user',"tab('tim')"],['Data overdue','alert',"go('overdue')"],['Quiz','quiz',"go('quiz')"],['Survey','survey',"go('survey')"],['Penilaian','survey',"go('penilaian')"]]
 };
 MENUS.spvF=MENUS.spv;
 /* Super Admin: semua menu mobile dari semua role, tanpa duplikat nama. */
@@ -4759,6 +4759,7 @@ const QUIZ=[
    Tanpa kontenQ (atau tanpa formulir untuk tipe itu) dipakai data bawaan di bawah. */
 const Q_DEF=[
   {id:'QZ-DEF',type:'Quiz',name:'Product knowledge VISTARA & Puraklin',desc:'5 menit · berlaku s.d. 31 Okt',questions:QUIZ.map(x=>({q:x.q,type:'pg',opts:x.o,key:x.a,req:true}))},
+  {id:'PN-DEF',type:'Penilaian',name:'Penilaian Kinerja Desember 2026',desc:'Periode Bulanan',questions:[{q:'Disiplin waktu kerja',type:'skala',min:1,max:5,minLabel:'Perlu perbaikan',maxLabel:'Sangat baik',req:true},{q:'Kualitas komunikasi dengan mitra',type:'skala',min:1,max:5,minLabel:'Perlu perbaikan',maxLabel:'Sangat baik',req:true},{q:'Pencapaian target bulan ini',type:'pg',opts:['Di bawah target','Sesuai target','Di atas target'],req:true},{q:'Catatan tambahan',type:'essay'}]},
   {id:'SV-DEF',type:'Survey',name:'Kondisi toko Oktober 2026',desc:'Berlaku s.d. 31 Okt',questions:[{q:'Seberapa ramai pengunjung toko minggu ini?',type:'skala',min:1,max:5,minLabel:'Sepi',maxLabel:'Sangat ramai',req:true},{q:'Ada promo kompetitor yang sedang berjalan?',type:'bs',opts:['Ya','Tidak'],req:true},{q:'Produk apa yang paling sering ditanyakan?',type:'singkat'}]}
 ];
 const Q_TIPE={singkat:'Jawaban singkat',essay:'Paragraf',pg:'Pilihan ganda',cb:'Kotak centang',dd:'Drop-down',bs:'Benar/salah',skala:'Skala linier',tgl:'Tanggal',jam:'Waktu',file:'Upload file',grid:'Kisi pilihan ganda'};
@@ -4770,9 +4771,15 @@ function qForms(type){ const k=shRead('kontenQ',null), sh=Array.isArray(k)?k.fil
     if((sc.cabang||[]).length&&!sc.cabang.some(c=>u.unit.includes(c))) return false;
     return true; };
   const of=t=>{ const all=sh.filter(f=>f.type===t); return all.length?all.filter(sesuai):Q_DEF.filter(f=>f.type===t); };
-  return type?of(type):[...of('Quiz'),...of('Survey')]; }
+  return type?of(type):[...of('Quiz'),...of('Survey'),...of('Penilaian')]; }
 const qFormById = id => qForms().find(f=>String(f.id)===String(id));
 const qDone = id => (S.qDone||{})[id];
+/* Poin 96: penilaian diisi sendiri lalu menunggu approval atasan. Yang ditolak
+   boleh diperbaiki dan dikirim ulang; menunggu dan disetujui terkunci. */
+const PN_DEMO={'PN-S2':{status:'Disetujui',by:'Budi Santoso',note:'Pencapaian sesuai target'},'PN-OKT':{status:'Ditolak',by:'Budi Santoso',note:'Bukti kunjungan belum lengkap, mohon dilengkapi'}};
+const pnState = id => (S.pnDone||{})[id] || PN_DEMO[id] || null;
+const pnCanFill = id => { const st=pnState(id); return !st || st.status==='Ditolak'; };
+const PN_CHIP={'Menunggu approval':'amber','Disetujui':'green','Ditolak':'red'};
 const qOpts = q => q.type==='bs'&&!(q.opts||[]).length?['Benar','Salah']:(q.opts||[]);
 const qEmpty = (q,a) => { if(q.type==='cb') return !(a||[]).length; if(q.type==='grid') return (q.rows||[]).some((r,ri)=>!a||a[ri]===undefined); return a===undefined||a===null||a===''; };
 const qScorable = q => (['pg','bs','dd'].includes(q.type)&&typeof q.key==='number')||(q.type==='cb'&&Array.isArray(q.key));
@@ -4852,6 +4859,25 @@ SCR['survey-isi'] = p => { const f=qFormById(p.id)||qForms('Survey')[0], err=p.e
   ${err.length?`<div class="err" style="margin:0 2px">${err.length} pertanyaan wajib belum diisi.</div>`:''}
   </main><footer class="actions"><button class="btn" onclick="surveySend()">Kirim survey</button></footer>`};
 };
+SCR.penilaian = () => { const L=qForms('Penilaian').concat([{id:'PN-S2',name:'Penilaian Semester 2 2026',desc:'Periode Semesteran',questions:qForms('Penilaian')[0]?.questions?.slice(0,3)||[]},{id:'PN-OKT',name:'Penilaian Kinerja Oktober 2026',desc:'Periode Bulanan',questions:qForms('Penilaian')[0]?.questions?.slice(0,3)||[]}]);
+  return {note:'Penilaian karyawan (feedback FSD 15 Des 2026 poin 96). Klien: tipenya sama dengan survey dan quiz, hanya penamaan saja penilaian. Karyawan mengisi penilaian untuk dirinya sendiri, lalu atasan menyetujui atau menolak di dashboard. Penilaian yang ditolak boleh diperbaiki dan dikirim ulang; yang menunggu approval dan sudah disetujui terkunci.',
+  html:`${appbar('Penilaian')}<main class="content">
+  ${L.length?`<div class="list">${L.map(f=>{ const st=pnState(f.id), bisa=pnCanFill(f.id);
+    return `<button class="li" onclick="${bisa?`go('penilaian-isi',{id:'${esc(f.id)}',ans:{}})`:`toast('Penilaian ini sudah dikirim dan sedang menunggu approval')`}"><div class="ico-tile ${st&&st.status==='Disetujui'?'green':'tan'}">${I(st&&st.status==='Disetujui'?'check':'survey',20)}</div><div class="grow"><div class="t">${esc(f.name)}</div><div class="s">${f.questions.length} pertanyaan${f.desc?' · '+esc(f.desc):''}</div>${st&&st.by?`<div class="s">${st.status==='Ditolak'?'Ditolak':'Disetujui'} oleh ${esc(st.by)}</div>`:''}</div>${st?chip(st.status,PN_CHIP[st.status]||'amber'):chip('Belum diisi','blue')}</button>`; }).join('')}</div>`:'<div class="empty">Belum ada penilaian aktif.</div>'}
+  </main>`}; };
+SCR['penilaian-isi'] = p => { const f=(qForms('Penilaian').concat([{id:'PN-OKT',name:'Penilaian Kinerja Oktober 2026',desc:'Periode Bulanan',questions:qForms('Penilaian')[0]?.questions?.slice(0,3)||[]}])).find(x=>String(x.id)===String(p.id))||qForms('Penilaian')[0], err=p.err||[], st=pnState(f.id);
+  return {note:'Mengisi penilaian. Sama seperti survey, semua pertanyaan dalam satu halaman. Penilaian yang sebelumnya ditolak menampilkan catatan atasan supaya karyawan tahu apa yang harus diperbaiki.',
+  html:`${appbar('Penilaian')}<main class="content">
+  <div class="card qcard"><b>${esc(f.name)}</b><div class="small muted" style="margin-top:2px">${f.questions.length} pertanyaan${f.desc?' · '+esc(f.desc):''}</div>${st&&st.status==='Ditolak'&&st.note?`<div class="small muted" style="margin-top:6px">Catatan atasan: ${esc(st.note)}</div>`:''}${f.questions.some(q=>q.req)?`<div class="small" style="margin-top:6px;color:var(--red)">* wajib diisi</div>`:''}</div>
+  ${f.questions.map((q,i)=>qCard(q,i,p.ans[i],err.includes(i),false,true)).join('')}
+  ${err.length?`<div class="err" style="margin:0 2px">${err.length} pertanyaan wajib belum diisi.</div>`:''}
+  </main><footer class="actions"><button class="btn" onclick="penilaianSend()">Kirim penilaian</button></footer>`};
+};
+function penilaianSend(){ const p=cur().p, f=(qForms('Penilaian').concat([{id:'PN-OKT',questions:qForms('Penilaian')[0]?.questions?.slice(0,3)||[]}])).find(x=>String(x.id)===String(p.id))||qForms('Penilaian')[0];
+  const err=f.questions.map((q,i)=>q.req&&qEmpty(q,p.ans[i])?i:-1).filter(i=>i>=0);
+  if(err.length){ p.err=err; render(false,true); const el=document.querySelector('.qcard.bad'), c=$('#view .content'); if(el&&c) c.scrollTop=Math.max(0,el.offsetTop-c.offsetTop-80); return; }
+  S.pnDone=S.pnDone||{}; S.pnDone[f.id]={status:'Menunggu approval'};
+  back(); toast('Penilaian terkirim, menunggu approval atasan'); }
 function surveySend(){ const p=cur().p, f=qFormById(p.id)||qForms('Survey')[0];
   const err=f.questions.map((q,i)=>q.req&&qEmpty(q,p.ans[i])?i:-1).filter(i=>i>=0);
   if(err.length){ p.err=err; render(false,true); const el=document.querySelector('.qcard.bad'), c=$('#view .content'); if(el&&c) c.scrollTop=Math.max(0,el.offsetTop-c.offsetTop-80); return; }
