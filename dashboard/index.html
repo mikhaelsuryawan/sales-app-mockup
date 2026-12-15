@@ -520,6 +520,7 @@ a.stat:hover{background:var(--raised)}
 .dd-opt .dd-ck{margin-left:auto;flex:none;color:var(--accent-strong)}
 .dd-opt[aria-disabled=true]{opacity:.5;cursor:not-allowed}
 .dd-opt.clear{color:var(--muted)}
+.dd-opt.dd-all{border-bottom:1px solid var(--line);border-radius:12px 12px 0 0;margin-bottom:4px}
 .dd-empty{padding:24px 12px;text-align:center;font-size:14px;color:var(--muted)}
 .dd-empty:has(+.dd-new){display:none}
 .dd-new{display:flex;flex-direction:column;align-items:center;gap:6px;padding:20px 16px 16px;text-align:center}
@@ -6174,15 +6175,22 @@ RPT_LIST.forEach(([k,p,nama])=>{ const f=ROUTES[p]; ROUTES[p]=q=>rptCan(k)?f(q):
     const all=()=>[...sel.options].map((o,i)=>({i,t:o.text,dis:o.disabled,why:o.dataset.reason||'',desc:o.dataset.desc||''}));
     const total=all().length, sIdx=sel.selectedIndex; if(total>20) cntr.textContent='';
     const enabledFrom=(from,dir)=>{ for(let g=from;g>=0&&g<st.items.length;g+=dir) if(!st.items[g].dis) return g; return -1; };
+    /* Dropdown multi tanpa opsi "Pilih semua" bawaan (data-all) mendapat baris Pilih semua di atas daftar.
+       Saat mencari, baris ini memilih semua hasil pencarian saja. */
+    const withAll=sel.multiple&&!sel.dataset.all;
+    const allOn=items=>items.every(x=>x.dis||sel.options[x.i].selected);
     function draw(){ const words=st.q.trim().toLowerCase().split(/\s+/).filter(Boolean); st.items=all().filter(x=>words.every(w=>(x.t+' '+x.desc).toLowerCase().includes(w)));
+      const n=st.items.length; if(withAll&&st.items.filter(x=>!x.dis).length>1) st.items=[{i:-1,t:words.length?'Pilih semua hasil':'Pilih semua',dis:false,why:'',desc:''},...st.items];
       st.hi=Math.min(Math.max(st.hi,0),Math.max(0,st.items.length-1)); if(st.items[st.hi]?.dis){ const n=enabledFrom(st.hi,1); st.hi=n<0?st.hi:n; }
       const view=st.items.slice(0,CAP);
-      list.innerHTML=view.length?view.map((x,g)=>{ const on=sel.multiple?sel.options[x.i].selected:x.i===sel.selectedIndex; return `<button type="button" tabindex="-1" role="option" id="${pid}-o${g}" class="dd-opt ${g===st.hi?'hi':''}" aria-selected="${on}" ${x.dis?'aria-disabled="true"':''} data-g="${g}"><span class="dd-tx"><span>${esc(x.t||'–')}</span>${x.why||x.desc?`<small>${esc(x.dis&&x.why?x.why:x.desc)}</small>`:''}</span>${on?`<span class="dd-ck">${I('check',16,2.5)}</span>`:''}</button>`; }).join(''):`<div class="dd-empty">${st.q.trim()?`Tidak ada hasil untuk "${esc(st.q.trim())}"`:'Tidak ada pilihan'}</div>${sel.dataset.add&&st.q.trim()?`<div class="dd-new"><span class="dd-new-i">${I('plus',18,2.4)}</span><b>${esc(sel.dataset.addTitle||'Belum ada di daftar')}</b><p>${esc(sel.dataset.addDesc||'Tambahkan sebagai pilihan baru.')}</p><button type="button" class="btn b-accent dd-add">${I('plus',16,2.4)}${esc(sel.dataset.addLabel||'Tambah baru')} <span class="dd-new-q">${esc(st.q.trim())}</span></button></div>`:''}`;
-      cntr.textContent=total>20?`${st.items.length} dari ${total}`:''; const clr=pop.querySelector('.dd-clr'); if(clr) clr.hidden=!sel.selectedOptions.length;
+      list.innerHTML=view.length?view.map((x,g)=>{ const on=x.i<0?allOn(st.items.slice(1)):sel.multiple?sel.options[x.i].selected:x.i===sel.selectedIndex; return `<button type="button" tabindex="-1" role="option" id="${pid}-o${g}" class="dd-opt ${x.i<0?'dd-all':''} ${g===st.hi?'hi':''}" aria-selected="${on}" ${x.dis?'aria-disabled="true"':''} data-g="${g}"><span class="dd-tx"><span>${esc(x.t||'–')}</span>${x.why||x.desc?`<small>${esc(x.dis&&x.why?x.why:x.desc)}</small>`:''}</span>${on?`<span class="dd-ck">${I('check',16,2.5)}</span>`:''}</button>`; }).join(''):`<div class="dd-empty">${st.q.trim()?`Tidak ada hasil untuk "${esc(st.q.trim())}"`:'Tidak ada pilihan'}</div>${sel.dataset.add&&st.q.trim()?`<div class="dd-new"><span class="dd-new-i">${I('plus',18,2.4)}</span><b>${esc(sel.dataset.addTitle||'Belum ada di daftar')}</b><p>${esc(sel.dataset.addDesc||'Tambahkan sebagai pilihan baru.')}</p><button type="button" class="btn b-accent dd-add">${I('plus',16,2.4)}${esc(sel.dataset.addLabel||'Tambah baru')} <span class="dd-new-q">${esc(st.q.trim())}</span></button></div>`:''}`;
+      cntr.textContent=total>20?`${n} dari ${total}`:''; const clr=pop.querySelector('.dd-clr'); if(clr) clr.hidden=!sel.selectedOptions.length;
       foot.hidden=st.items.length<=CAP; foot.innerHTML=`<span>Menampilkan ${CAP} dari ${st.items.length}. Ketik untuk mempersempit.</span>`;
       inp.setAttribute('aria-activedescendant',view.length?`${pid}-o${st.hi}`:''); place();
       const h=list.querySelector('.hi'); if(h){ const o=h.offsetTop; if(o<list.scrollTop) list.scrollTop=Math.max(0,o-4); else if(o+h.offsetHeight>list.scrollTop+list.clientHeight) list.scrollTop=o+h.offsetHeight-list.clientHeight+4; } }
     function choose(g){ const x=st.items[g]; if(!x||x.dis) return;
+      if(sel.multiple&&x.i<0){ const R=st.items.slice(1).filter(y=>!y.dis), v=!allOn(R); R.forEach(y=>sel.options[y.i].selected=v);
+        const top=list.scrollTop; st.hi=g; paint(sel); draw(); list.scrollTop=top; sel.dispatchEvent(new Event('input',{bubbles:true})); sel.dispatchEvent(new Event('change',{bubbles:true})); return; }
       if(sel.multiple){ const o=sel.options[x.i], al=sel.dataset.all; o.selected=!o.selected;
         if(al&&o.selected){ [...sel.options].forEach(p=>{ if(o.value===al?p!==o:p.value===al) p.selected=false; }); }
         const top=list.scrollTop; st.hi=g; paint(sel); draw(); list.scrollTop=top; sel.dispatchEvent(new Event('input',{bubbles:true})); sel.dispatchEvent(new Event('change',{bubbles:true})); return; } sel.selectedIndex=x.i; paint(sel); close(true); sel.dispatchEvent(new Event('input',{bubbles:true})); sel.dispatchEvent(new Event('change',{bubbles:true})); }
@@ -6196,7 +6204,7 @@ RPT_LIST.forEach(([k,p,nama])=>{ const f=ROUTES[p]; ROUTES[p]=q=>rptCan(k)?f(q):
     pop.addEventListener('mousedown',e=>{ if(e.target.closest('.dd-opt,.dd-add,.dd-clr')) e.preventDefault(); });
     pop.addEventListener('click',e=>{ if(e.target.closest('.dd-clr')){ [...sel.options].forEach(o=>o.selected=false); const top=list.scrollTop; paint(sel); draw(); list.scrollTop=top; sel.dispatchEvent(new Event('input',{bubbles:true})); sel.dispatchEvent(new Event('change',{bubbles:true})); return; } const o=e.target.closest('.dd-opt'); if(o) choose(+o.dataset.g); const a=e.target.closest('.dd-add'); if(a){ const q=st.q.trim(); close(false); window[sel.dataset.add]?.(q); } });
     pop.addEventListener('mousemove',e=>{ const o=e.target.closest('.dd-opt'); if(o&&+o.dataset.g!==st.hi&&o.getAttribute('aria-disabled')!=='true'){ st.hi=+o.dataset.g; list.querySelectorAll('.dd-opt').forEach(n=>n.classList.toggle('hi',+n.dataset.g===st.hi)); inp.setAttribute('aria-activedescendant',`${pid}-o${st.hi}`); } });
-    const pos=all().findIndex(x=>x.i===sIdx); st.hi=Math.max(0,pos); draw();
+    const pos=all().findIndex(x=>x.i===sIdx); st.hi=withAll?0:Math.max(0,pos); draw();
     addEventListener('resize',place); addEventListener('scroll',onScroll,true); inp.focus({preventScroll:true}); }
   addEventListener('pointerdown',e=>{ if(cur&&!cur.phone&&!cur.pop.contains(e.target)&&!cur.btn.contains(e.target)) close(false); },true);
   enhanceAll();
