@@ -3071,7 +3071,11 @@ const leadClosed=l=>leadIsDeal(l)||l.sub==='Rejected';
 const leadReceivers=cab=>LEADS_USERS.filter(x=>/^(REA|CBD)/.test(x.job)&&(!cab||userCab(x)===cab));
 function assignModal(u='',pre=[]){ ST.asg={u,sel:new Set(pre)}; assignRender(); }
 function assignPickUser(u){ const cab=userCab(byU(u)); ST.asg.u=u; ST.asg.sel=new Set([...ST.asg.sel].filter(id=>leadCab(D.leads.find(l=>l.id===id))===cab)); assignRender(); }
+function assignAll(){ const S=ST.asg.sel, cab=userCab(byU(ST.asg.u)), L=D.leads.filter(l=>leadCab(l)===cab&&(!l.owner||S.has(l.id))).map(l=>l.id);
+  const on=L.every(id=>S.has(id)); L.forEach(id=>on?S.delete(id):S.add(id)); assignRender(); }
 function assignToggle(id){ const S=ST.asg.sel; S.has(id)?S.delete(id):S.add(id); assignRender(); }
+/* Baris "Pilih semua" di atas daftar centang dalam panel. Klik lagi saat semua terpilih untuk membatalkan semua. */
+const pickAllRow=(on,n,unit,fn)=>n>1?`<button class="rowlink" role="checkbox" aria-checked="${on}" onclick="${fn}" style="border-bottom:1px solid var(--line)"><span class="cb ${on?'on':''}">${on?I('check',12,3):''}</span><span style="flex:1;min-width:0"><b class="fg sm">Pilih semua</b> <span class="xs muted">${n} ${unit}</span></span></button>`:'';
 function assignRender(){ const {u,sel:S}=ST.asg;
   if(!u){ const cabs=[...new Set([...S].map(id=>leadCab(D.leads.find(l=>l.id===id))))], mixed=cabs.length>1, list=leadReceivers(cabs.length===1?cabs[0]:'');
     openModal(`<h2 class="pt">Assign leads<i>.</i></h2><p class="muted sm" style="margin:6px 0 16px">Pilih user REA atau CBD yang menerima leads. Leads melekat ke cabang, jadi hanya bisa di-assign ke user di cabang yang sama.</p>
@@ -3081,7 +3085,7 @@ function assignRender(){ const {u,sel:S}=ST.asg;
   const x=byU(u), cab=userCab(x), list=D.leads.filter(l=>leadCab(l)===cab&&(!l.owner||S.has(l.id)));
   openModal(`<h2 class="pt">Pilih leads<i>.</i></h2><p class="muted sm" style="margin:6px 0 16px">Pilih satu leads atau lebih di cabang ${esc(cab)}.</p>
   <div class="tile" style="display:flex;gap:10px;align-items:center;margin-bottom:12px">${av(x.name)}<span style="flex:1;min-width:0"><span class="xs muted" style="display:block">Assign ke</span><b class="fg sm">${esc(x.name)}</b><span class="xs muted" style="display:block">${esc(x.job)}</span></span>${btn('Ganti',{v:'outline',size:'sm',on:"ST.asg.u='';assignRender()"})}</div>
-  ${list.length?`<div class="rows" style="max-height:44vh;overflow:auto">${list.map(l=>`<button class="rowlink" role="checkbox" aria-checked="${S.has(l.id)}" onclick="assignToggle('${l.id}')"><span class="cb ${S.has(l.id)?'on':''}">${S.has(l.id)?I('check',12,3):''}</span><span style="flex:1;min-width:0"><b class="fg sm" style="display:block">${esc(l.name)}</b><span class="xs muted">${l.id} · ${esc(l.prod)} · ${rp(l.amount)}${l.owner?' · sekarang '+esc(byU(l.owner).name):''}</span></span></button>`).join('')}</div>`:`<p class="sm muted">Semua leads di cabang ${esc(cab)} sudah di-assign.</p>`}
+  ${list.length?`<div class="rows" style="max-height:44vh;overflow:auto">${pickAllRow(list.every(l=>S.has(l.id)),list.length,'leads','assignAll()')}${list.map(l=>`<button class="rowlink" role="checkbox" aria-checked="${S.has(l.id)}" onclick="assignToggle('${l.id}')"><span class="cb ${S.has(l.id)?'on':''}">${S.has(l.id)?I('check',12,3):''}</span><span style="flex:1;min-width:0"><b class="fg sm" style="display:block">${esc(l.name)}</b><span class="xs muted">${l.id} · ${esc(l.prod)} · ${rp(l.amount)}${l.owner?' · sekarang '+esc(byU(l.owner).name):''}</span></span></button>`).join('')}</div>`:`<p class="sm muted">Semua leads di cabang ${esc(cab)} sudah di-assign.</p>`}
   <div class="dlg-f">${btn('Batal',{v:'outline',on:'closeLayer()'})}${btn('Assign '+(S.size||'')+' leads',{v:'accent',on:'assignSave()',dis:!S.size})}</div>`); }
 function assignSave(){
   const {u,sel:S}=ST.asg; if(!u||!S.size) return; const n=S.size, who=byU(u).name;
@@ -3852,11 +3856,12 @@ const UPLOAD_SAMPLE={user:[{nip:'BTN-0040',name:'Rini Astuti',email:'rini.a@bant
   admin:[{nip:'CLT-ADM-011',name:'Teguh Santoso',email:'teguh.s@arunika.example',job:'Area Manager',cabang:'Jakarta Selatan'},{nip:'SIM-19-00412',name:'Wulan Sari',email:'wulan.s@sim.co.id',job:'HR Officer',cabang:'Kantor Pusat'}]};
 function uploadRows(ent){ return UPLOAD_SAMPLE[ent].map((r,i)=>{ const dupEmail=MD.user.some(u=>!u.del&&String(u.email).toLowerCase()===r.email.toLowerCase())&&!bprDup({nip:r.nip}); const bpr=bprDup(r); return {...r,i,st:dupEmail?'email':bpr?'bpr':'baru',msg:dupEmail?'Email sudah dipakai user lain. Baris ini tidak bisa diimpor.':bpr||'Siap diimpor sebagai input manual.'}; }); }
 function userUpload(ent){ ST.upl={ent,rows:uploadRows(ent),sel:new Set(uploadRows(ent).filter(r=>r.st==='baru').map(r=>r.i))}; userUploadRender(); }
+function userUploadAll(){ const S=ST.upl.sel, L=ST.upl.rows.filter(r=>r.st!=='email').map(r=>r.i), on=L.every(i=>S.has(i)); L.forEach(i=>on?S.delete(i):S.add(i)); userUploadRender(); }
 function userUploadTog(i){ const S=ST.upl.sel, r=ST.upl.rows[i]; if(r.st==='email') return; S.has(i)?S.delete(i):S.add(i); userUploadRender(); }
 function userUploadRender(){ const {ent,rows,sel:S}=ST.upl, nb=rows.filter(r=>r.st==='bpr').length;
   openModal(`<h2 class="pt">Upload user<i>.</i></h2><p class="sm muted" style="margin:6px 0 12px">File <span class="mono">user_${ent==='user'?'sales':'management'}.xlsx</span> · ${rows.length} baris. Data dicek terhadap integrasi BPR 1 sebelum disimpan.</p>
   ${nb?banner({tone:'warning',title:nb+' baris sudah ada dari integrasi BPR 1',body:'Baris bertanda kuning tidak dicentang otomatis. Pakai data integrasi bila orangnya sama, atau centang untuk tetap menyimpan sebagai input manual.',cls:'mb'}):''}
-  <div class="rows" style="max-height:46vh;overflow:auto">${rows.map(r=>`<button class="rowlink" role="checkbox" aria-checked="${S.has(r.i)}" ${r.st==='email'?'aria-disabled="true" style="opacity:.6;cursor:not-allowed"':''} onclick="userUploadTog(${r.i})"><span class="cb ${S.has(r.i)?'on':''}">${S.has(r.i)?I('check',12,3):''}</span><span style="flex:1;min-width:0"><b class="fg sm" style="display:block">${esc(r.name)} <span class="mono muted xs">${esc(r.nip)}</span></b><span class="xs muted">${esc(r.job)} · ${esc(r.cabang)} · ${esc(r.email)}</span><span class="xs" style="display:block;margin-top:2px">${r.msg}</span></span>${spill(r.st==='baru'?'Baru':r.st==='bpr'?'Sudah ada di BPR 1':'Ditolak',r.st==='baru'?'success':r.st==='bpr'?'warning':'danger')}</button>`).join('')}</div>
+  <div class="rows" style="max-height:46vh;overflow:auto">${(ok=>pickAllRow(ok.every(r=>S.has(r.i)),ok.length,'user','userUploadAll()'))(rows.filter(r=>r.st!=='email'))}${rows.map(r=>`<button class="rowlink" role="checkbox" aria-checked="${S.has(r.i)}" ${r.st==='email'?'aria-disabled="true" style="opacity:.6;cursor:not-allowed"':''} onclick="userUploadTog(${r.i})"><span class="cb ${S.has(r.i)?'on':''}">${S.has(r.i)?I('check',12,3):''}</span><span style="flex:1;min-width:0"><b class="fg sm" style="display:block">${esc(r.name)} <span class="mono muted xs">${esc(r.nip)}</span></b><span class="xs muted">${esc(r.job)} · ${esc(r.cabang)} · ${esc(r.email)}</span><span class="xs" style="display:block;margin-top:2px">${r.msg}</span></span>${spill(r.st==='baru'?'Baru':r.st==='bpr'?'Sudah ada di BPR 1':'Ditolak',r.st==='baru'?'success':r.st==='bpr'?'warning':'danger')}</button>`).join('')}</div>
   <div class="dlg-f">${btn('Batal',{v:'outline',on:'closeLayer()'})}${btn('Simpan '+S.size+' user',{v:'accent',on:'userUploadSave()',dis:!S.size})}</div>`); }
 function userUploadSave(){ const {ent,rows,sel:S}=ST.upl; if(!S.size) return; const admin=ent==='admin';
   rows.filter(r=>S.has(r.i)).forEach(r=>{ let j=MD.job.find(x=>!x.del&&x.name===r.job); if(!j){ j={id:newId('jb'),code:'JOB-'+String(MD.job.length+1).padStart(3,'0'),name:r.job,roles:[admin?'r20':'r14'],src:'Sales app',status:'Aktif'}; MD.job.push(j); }
@@ -4167,12 +4172,18 @@ function cvAssignClient(c){ penSchedKeep(ST.cvPick); ST.cvPick.cl=c; cvAssignRen
 function cvAssignToggle(id){ penSchedKeep(ST.cvPick); const {u,sel:S}=ST.cvPick;
   if(!S.has(id)){ const bl=penBatas(u,S.size+1); if(bl){ toast('Tidak bisa menambah toko',bl,'danger'); return; } S.add(id); } else S.delete(id);
   cvAssignRender(); }
+/* Pilih semua toko di client terpilih. Ditolak bila melewati batas jumlah toko role (penBatas). */
+function cvAssignAll(){ penSchedKeep(ST.cvPick); const {u,cl,sel:S}=ST.cvPick, x=live('user').find(r=>r.id===u);
+  const L=live('toko').filter(t=>t.status==='Aktif'&&tokoClients(t).includes(cl)&&!(t.cat==='Modern Retail'&&CV_ASSIGN_ROLES.includes(x.role))).map(t=>t.id);
+  if(L.every(id=>S.has(id))) L.forEach(id=>S.delete(id));
+  else { const bl=penBatas(u,new Set([...S,...L]).size); if(bl){ toast('Tidak bisa memilih semua toko',bl,'danger'); return; } L.forEach(id=>S.add(id)); }
+  cvAssignRender(); }
 function cvAssignRender(){ const {u,cl,sel:S}=ST.cvPick, x=live('user').find(r=>r.id===u);
   /* Pilih client dulu, lalu toko yang dipetakan ke client itu. Pilihan toko dari client lain tetap tersimpan saat client diganti. */
   const list=live('toko').filter(t=>t.status==='Aktif'&&tokoClients(t).includes(cl)&&!(t.cat==='Modern Retail'&&CV_ASSIGN_ROLES.includes(x.role))).sort((a,b)=>(a.cabang!==x.cabang)-(b.cabang!==x.cabang)||a.name.localeCompare(b.name));
   openModal(`<h2 class="pt">Assign ${esc(x.name.split(' ')[0])} ke toko<i>.</i></h2><p class="muted sm" style="margin:6px 0 16px">${PEN_SATU.includes(x.role)?'Pilih satu toko':'Pilih satu toko atau lebih'} dari client yang dipilih. Toko di cabang ${esc(x.cabang)} tampil lebih dulu.</p>
   <div style="margin-bottom:12px">${sel(x.clients.map(c=>[c,clientName(c)]),cl,"cvAssignClient(this.value)",{label:'Client'})}</div>
-  ${list.length?'':`<p class="sm muted" style="margin:0 0 12px">Belum ada toko untuk client ini.</p>`}<div class="rows" style="max-height:46vh;overflow:auto">${list.map(t=>`<button class="rowlink" role="checkbox" aria-checked="${S.has(t.id)}" onclick="cvAssignToggle('${t.id}')"><span class="cb ${S.has(t.id)?'on':''}">${S.has(t.id)?I('check',12,3):''}</span><span style="flex:1;min-width:0"><b class="fg sm" style="display:block">${esc(t.name)}</b><span class="xs muted">${esc(t.addr)} · ${esc(t.cat)} · ${esc(t.cabang||'Cabang belum di-set')}</span></span></button>`).join('')}</div>
+  ${list.length?'':`<p class="sm muted" style="margin:0 0 12px">Belum ada toko untuk client ini.</p>`}<div class="rows" style="max-height:46vh;overflow:auto">${PEN_SATU.includes(x.role)?'':pickAllRow(list.every(t=>S.has(t.id)),list.length,'toko','cvAssignAll()')}${list.map(t=>`<button class="rowlink" role="checkbox" aria-checked="${S.has(t.id)}" onclick="cvAssignToggle('${t.id}')"><span class="cb ${S.has(t.id)?'on':''}">${S.has(t.id)?I('check',12,3):''}</span><span style="flex:1;min-width:0"><b class="fg sm" style="display:block">${esc(t.name)}</b><span class="xs muted">${esc(t.addr)} · ${esc(t.cat)} · ${esc(t.cabang||'Cabang belum di-set')}</span></span></button>`).join('')}</div>
   ${penSchedHTML(ST.cvPick.j)}
   <div class="dlg-f">${btn('Batal',{v:'outline',on:'closeLayer()'})}${btn('Simpan'+(S.size?' '+S.size+' toko':''),{v:'accent',on:'cvAssignSave()',dis:!S.size})}</div>`); }
 function cvAssignSave(){ const {u,sel:S}=ST.cvPick; if(!S.size) return; const j=penSchedRead(); if(!j) return;
@@ -4295,10 +4306,19 @@ function penTokoModal(id){
 function penTokoToggle(u){ penSchedKeep(ST.penPick); const S=ST.penPick.sel;
   if(!S.has(u)){ const n=tokoOfU(u).filter(t=>t.id!==ST.penPick.t).length+1, bl=penBatas(u,n); if(bl){ toast('Tidak bisa menambah sales',bl+' Lepas dulu dari toko lain.','danger'); return; } S.add(u); } else S.delete(u);
   penTokoRender(); }
+/* Pilih semua sales yang cocok. Sales yang sudah mencapai batas toko role-nya (penBatas) tidak bisa dipilih,
+   jadi "semua" dihitung dari sales yang boleh dipilih saja. */
+const penTokoBlok=(u,id,S)=>!S.has(u)&&!!penBatas(u,tokoOfU(u).filter(x=>x.id!==id).length+1);
+function penTokoAll(){ penSchedKeep(ST.penPick); const {t:id,sel:S}=ST.penPick, t=TOKO.find(x=>x.id===id);
+  const L=penSales().filter(u=>tokoClients(t).some(c=>u.clients.includes(c))&&!(t.cat==='Modern Retail'&&CV_ASSIGN_ROLES.includes(u.role))||S.has(u.id)).map(u=>u.id);
+  const skip=L.filter(u=>penTokoBlok(u,id,S)), ok=L.filter(u=>!skip.includes(u));
+  if(ok.every(u=>S.has(u))){ ok.forEach(u=>S.delete(u)); penTokoRender(); return; }
+  ok.forEach(u=>S.add(u)); penTokoRender();
+  if(skip.length) toast(skip.length+' sales tidak ikut dipilih','Sudah mencapai batas toko role-nya. Lepas dulu dari toko lain.','danger'); }
 function penTokoRender(){ const {t:id,sel:S}=ST.penPick, t=TOKO.find(x=>x.id===id);
   const list=penSales().filter(u=>tokoClients(t).some(c=>u.clients.includes(c))&&!(t.cat==='Modern Retail'&&CV_ASSIGN_ROLES.includes(u.role))||S.has(u.id)).sort((a,b)=>(a.cabang!==t.cabang)-(b.cabang!==t.cabang)||a.name.localeCompare(b.name));
   openModal(`<h2 class="pt">Sales di ${esc(t.name)}<i>.</i></h2><p class="muted sm" style="margin:6px 0 16px">Pilih sales yang ditugaskan di toko ini. Sales cabang ${esc(t.cabang)} tampil lebih dulu.</p>
-  <div class="rows" style="max-height:46vh;overflow:auto">${list.length?list.map(u=>`<button class="rowlink" role="checkbox" aria-checked="${S.has(u.id)}" onclick="penTokoToggle('${u.id}')"><span class="cb ${S.has(u.id)?'on':''}">${S.has(u.id)?I('check',12,3):''}</span><span style="flex:1;min-width:0"><b class="fg sm" style="display:block">${esc(u.name)}</b><span class="xs muted">${esc(roleName(u.role))} · ${esc(u.cabang)}</span></span></button>`).join(''):'<p class="muted sm" style="padding:16px;text-align:center">Belum ada sales yang cocok untuk toko ini.</p>'}</div>
+  <div class="rows" style="max-height:46vh;overflow:auto">${(ok=>pickAllRow(ok.every(u=>S.has(u.id)),ok.length,'sales','penTokoAll()'))(list.filter(u=>!penTokoBlok(u.id,id,S)))}${list.length?list.map(u=>`<button class="rowlink" role="checkbox" aria-checked="${S.has(u.id)}" onclick="penTokoToggle('${u.id}')"><span class="cb ${S.has(u.id)?'on':''}">${S.has(u.id)?I('check',12,3):''}</span><span style="flex:1;min-width:0"><b class="fg sm" style="display:block">${esc(u.name)}</b><span class="xs muted">${esc(roleName(u.role))} · ${esc(u.cabang)}</span></span></button>`).join(''):'<p class="muted sm" style="padding:16px;text-align:center">Belum ada sales yang cocok untuk toko ini.</p>'}</div>
   ${penSchedHTML(ST.penPick.j)}
   <div class="dlg-f">${btn('Batal',{v:'outline',on:'closeLayer()'})}${btn('Simpan'+(S.size?' '+S.size+' sales':''),{v:'accent',on:'penTokoSave()'})}</div>`); }
 function penTokoSave(){ const {t:id,sel:S}=ST.penPick, t=TOKO.find(x=>x.id===id); const j=S.size?penSchedRead():null; if(S.size&&!j) return;
