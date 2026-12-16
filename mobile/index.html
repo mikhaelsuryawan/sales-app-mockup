@@ -2550,7 +2550,7 @@ SCR.leads = p => {
 /* Aktivitas saya (CBD dan REA): pekerjaan masing-masing dalam satu halaman, dibuka dari menu bawah.
    Super Admin melihat gabungan keduanya. */
 SCR['mf-akt'] = () => {
-  const L=leadMine(), M=mitraAll(), A=actNow();
+  const L=leadMine(), M=mitraAktif(), A=actNow();
   const rows=[['users','Sales Listing',L.length+' data · '+L.filter(l=>l.status==='Baru').length+' belum dihubungi',"go('leads',{back:1})"],
     ['user','Monitoring Mitra',M.filter(m=>mmNow(m.id).length).length+' dari '+M.length+' mitra dipantau bulan ini',"go('mitra')"],
     ['user','Pendaftaran Mitra',A.length+' calon mitra bulan ini',"go('mf-activity')"],
@@ -3658,7 +3658,9 @@ function saveNewLead(){
 /* ---------- CBD & REA: Monitoring Mitra dan Pendaftaran Mitra ----------
    Mitra datang dari dashboard (MITRA) dan dari Pendaftaran Mitra bulan sebelumnya.
    Log aktivitas dihitung per bulan; awal bulan log mulai kosong lagi. */
-const MITRA=[{id:'mt1',name:'Agen Sejahtera Fatmawati',area:'Fatmawati',phone:'0812-7000-2201',leads:6},{id:'mt2',name:'Agen Berkah Cilandak',area:'Cilandak',phone:'0812-7000-2202',leads:3}];
+const MITRA=[{id:'mt1',name:'Agen Sejahtera Fatmawati',area:'Fatmawati',phone:'0812-7000-2201',leads:6},{id:'mt2',name:'Agen Berkah Cilandak',area:'Cilandak',phone:'0812-7000-2202',leads:3},
+  /* off: mitra tidak aktif (contoh). Tetap tampil di tab Tidak aktif, tidak dihitung dalam target pantauan. */
+  {id:'mt3',name:'Agen Mandiri Ciputat',area:'Ciputat',phone:'0812-7000-2203',leads:0,off:true}];
 const MF_BLN={'2026-10':{label:'Oktober 2026',today:'26 Okt 2026'},'2026-11':{label:'November 2026',today:'2 Nov 2026'}};
 const mfBln = () => S.mfBln||'2026-10';
 const mfToday = () => MF_BLN[mfBln()].today;
@@ -3673,8 +3675,10 @@ const actList = () => shRead('mfAct',[
   {id:'ac4',u:'rea.nina',nama:'Konter Pulsa Andalas',hp:'0812-7100-3304',prod:'Kredit Multiguna',jaminan:'SK Karyawan',dana:8000000,job:'Pemilik konter',addr:'Jl. Panglima Polim 21',bln:'2026-09',tgl:'12 Sep 2026'}
 ]);
 const actNow = () => actList().filter(a=>mfMine(a)&&a.bln===mfBln());
-const mitraAll = () => [...MITRA.map(m=>({...m,src:'Dashboard'})),
-  ...actList().filter(a=>mfMine(a)&&a.bln<mfBln()).map(a=>({id:a.id,name:a.nama,area:a.addr,phone:a.hp,src:'Pendaftaran Mitra'}))];
+/* Status yang diubah lewat form Maintenance mitra menimpa status bawaan. */
+const mitraAll = () => { const st=shRead('mitraStatus',{}); return [...MITRA.map(m=>({...m,src:'Dashboard'})),
+  ...actList().filter(a=>mfMine(a)&&a.bln<mfBln()).map(a=>({id:a.id,name:a.nama,area:a.addr,phone:a.hp,src:'Pendaftaran Mitra'}))].map(m=>m.id in st?{...m,off:st[m.id]==='off'}:m); };
+const mitraAktif = () => mitraAll().filter(m=>!m.off);
 const mitraById = id => mitraAll().find(m=>m.id===id);
 /* Log Monitoring Mitra. Contoh: mt1 sudah di-visit bulan lalu, jadi Telepon dan WhatsApp aktif. */
 const mmLog = () => shRead('mmLog',[{id:'ml0',mid:'mt1',jenis:'Visit',hasil:'Tersambung',bln:'2026-09',tgl:'15 Sep 2026',jam:'10:20',lokasi:'Agen Sejahtera Fatmawati',hp:'0812-7000-2201',tk:'Simulasi angsuran',ps:'–',bk:'–',foto:'Kamera',by:'Tono Hidayat'}]);
@@ -3714,7 +3718,7 @@ function mfActivity(L,kinds,empty){
 function mfLogDetail(id){
   const x=[...mmLog(),...actLog()].find(r=>r.id===id); if(!x) return;
   const [ic,tn]=MF_KIND[x.jenis];
-  const f=[['Tanggal',x.tgl+', '+x.jam],['Nama lokasi',x.lokasi],['Nama mitra',x.nm],['Lokasi mitra',x.lok],['Nama konsumen',x.nk],['Alamat',x.al],['Lokasi event',x.le],
+  const f=[['Tanggal',x.tgl+', '+x.jam],['Status mitra',x.st],['Nama lokasi',x.lokasi],['Nama mitra',x.nm],['Lokasi mitra',x.lok],['Nama konsumen',x.nk],['Alamat',x.al],['Lokasi event',x.le],
     ['No. HP',x.hp],['Transfer knowledge',x.tk],['Problem solving',x.ps],['Bantu proses kredit',x.bk],['Catatan',x.cat],['List pertanyaan',x.q],['OTP',x.otp],['Alasan',x.alasan],
     /* Log lama hanya menyimpan ringkasan. */ ['Keterangan',x.nm||x.nk||x.le?'':x.ket],['Dicatat oleh',x.by]].filter(r=>r[1]);
   if(x.ans) f.splice(0,f.length,['Tanggal',x.tgl+', '+x.jam],...x.ans.filter(a=>a.type!=='foto').map(a=>[a.q,a.a]),['Dicatat oleh',x.by]);
@@ -3725,12 +3729,14 @@ function mfLogDetail(id){
 }
 const mfErr = m => { $('#mferr').innerHTML=`<div class="err">${m}</div>`; };
 
-SCR.mitra = () => {
-  const L=mitraAll();
-  return {note:'Monitoring Mitra berisi mitra yang diinput admin di dashboard, ditambah mitra dari Pendaftaran Mitra bulan sebelumnya. Label kecil menunjukkan asal datanya.'+mfMonthNote(),
+SCR.mitra = p => {
+  const all=mitraAll(), off=p.tab==='off', L=all.filter(m=>!!m.off===off), nOff=all.filter(m=>m.off).length;
+  const tabs=`<div class="segtabs" role="group" aria-label="Status mitra" style="display:grid;grid-template-columns:1fr 1fr">${[['','Mitra aktif',all.length-nOff],['off','Tidak aktif',nOff]].map(([k,l,n])=>`<button type="button" class="${(k==='off')===off?'on':''}" aria-pressed="${(k==='off')===off}" onclick="setP({tab:'${k}'})">${l} ${n}</button>`).join('')}</div>`;
+  return {note:'Monitoring Mitra berisi mitra yang diinput admin di dashboard, ditambah mitra dari Pendaftaran Mitra bulan sebelumnya. Label kecil menunjukkan asal datanya. Mitra dipisah ke tab aktif dan tidak aktif.'+mfMonthNote(),
   html:`${appbar('Monitoring Mitra')}<main class="content">
-    <p class="small muted" style="margin:0 2px 12px">${MF_BLN[mfBln()].label} · ${L.length} mitra</p>
-    <div class="list">${L.map(m=>{ const n=mmNow(m.id); return `<button class="li" onclick="go('mitra-detail',{id:'${m.id}'})"><div class="ico-tile ${m.src==='Pendaftaran Mitra'?'tan':''}">${I('users',20)}</div><div class="grow"><div class="t">${esc(m.name)}</div><div class="s">${esc(m.area)} · ${m.src==='Pendaftaran Mitra'?'dari Pendaftaran Mitra':'dari dashboard'}</div></div>${n.length?chip(n.length+' aktivitas','green'):chip('Belum','amber')}</button>`; }).join('')}</div>
+    ${tabs}
+    <p class="small muted" style="margin:0 2px 12px">${MF_BLN[mfBln()].label} · ${L.length} mitra ${off?'tidak aktif':'aktif'}</p>
+    ${L.length?`<div class="list">${L.map(m=>{ const n=mmNow(m.id); return `<button class="li" onclick="go('mitra-detail',{id:'${m.id}'})"><div class="ico-tile ${m.src==='Pendaftaran Mitra'?'tan':''}"${m.off?' style="filter:grayscale(1);opacity:.6"':''}>${I('users',20)}</div><div class="grow"><div class="t"${m.off?' style="color:var(--muted)"':''}>${esc(m.name)}</div><div class="s">${esc(m.area)} · ${m.src==='Pendaftaran Mitra'?'dari Pendaftaran Mitra':'dari dashboard'}</div></div>${m.off?chip('Tidak aktif','red'):n.length?chip(n.length+' aktivitas','green'):chip('Belum','amber')}</button>`; }).join('')}</div>`:`<div class="empty">Tidak ada mitra ${off?'tidak aktif':'aktif'}.</div>`}
   </main>`};
 };
 SCR['mitra-detail'] = p => {
@@ -3741,7 +3747,7 @@ SCR['mitra-detail'] = p => {
   const bt=(j,ic)=>`<button class="btn sec sm" onclick="act(()=>mmStart('${m.id}','${j}'))">${I(ic,18)}<span class="lbl">${j}</span></button>`;
   return {note:'Visit, Telepon, WhatsApp, dan Maintenance mitra bisa dilakukan kapan saja tanpa menunggu visit pertama (poin 65). Maintenance mitra ada di sini sebagai tombol ke-4 (poin 93); isiannya tidak meminta Nama dan Lokasi mitra karena mitranya sudah diketahui. Yang di-reset tiap bulan hanya log aktivitas.'+mfMonthNote(),
   html:`${appbar('Detail mitra')}<main class="content">
-    <div class="card"><div class="row"><div class="av blue" style="width:48px;height:48px;font-size:16px">${m.name.split(' ').map(s=>s[0]).join('').slice(0,2)}</div><div class="grow"><div style="font-weight:800;font-size:17px">${esc(m.name)}</div><div class="small muted">${esc(m.area)}</div></div>${chip(m.src==='Pendaftaran Mitra'?'Dari Pendaftaran Mitra':'Dari dashboard',m.src==='Pendaftaran Mitra'?'tan':'blue')}</div>
+    <div class="card"><div class="row"><div class="av blue" style="width:48px;height:48px;font-size:16px">${m.name.split(' ').map(s=>s[0]).join('').slice(0,2)}</div><div class="grow"><div style="font-weight:800;font-size:17px">${esc(m.name)}</div><div class="small muted">${esc(m.area)}</div></div>${m.off?chip('Tidak aktif','red'):chip(m.src==='Pendaftaran Mitra'?'Dari Pendaftaran Mitra':'Dari dashboard',m.src==='Pendaftaran Mitra'?'tan':'blue')}</div>
       <div class="kv" style="margin-top:10px"><span>No. HP</span><span class="num">${esc(m.phone)}</span></div></div>
     <div class="actgrid">${bt('Visit','pin')}${bt('Telepon','phone')}${bt('WhatsApp','chat')}${bt('Maintenance mitra','users')}</div>
     ${mfActivity(L,['Visit','Telepon','WhatsApp','Maintenance mitra'],'Belum ada aktivitas bulan ini.')}
@@ -3765,6 +3771,7 @@ SCR['mm-form'] = p => {
   html:`${appbar('Maintenance mitra')}<main class="content">
     <div class="card" style="padding:12px 16px;margin-bottom:14px"><b>${esc(m.name)}</b><div class="small muted">${esc(m.area)}</div></div>
     ${mfDate('Tanggal')}
+    <label class="field"><span>Status mitra *</span><select class="input" id="f_st" onchange="cur().p.st=this.value">${[['on','Aktif'],['off','Tidak aktif']].map(([k,l])=>`<option value="${k}" ${(p.st||(m.off?'off':'on'))===k?'selected':''}>${l}</option>`).join('')}</select><span class="hint">Mitra tidak aktif pindah ke tab Tidak aktif</span></label>
     ${mfIn('cat','Catatan',p,{area:true,ph:'Catatan hasil maintenance'})}
     ${mfIn('q','List pertanyaan',p,{area:true,ph:'Jawaban pertanyaan monitoring'})}
     ${mfIn('otp','OTP (opsional)',p,{mode:'tel'})}
@@ -3795,15 +3802,17 @@ SCR['mm-gagal'] = p => {
   </main><footer class="actions"><button class="btn" onclick="mmSave()">Submit</button></footer>`};
 };
 function mmSave(){
-  const c=cur(), p=c.p, m=mitraById(p.id), gagal=c.name==='mm-gagal', t=k=>(p[k]||'').trim();
+  const c=cur(), p=c.p, m=mitraById(p.id), gagal=c.name==='mm-gagal', maint=p.jenis==='Maintenance mitra', t=k=>(p[k]||'').trim();
   if(gagal){ if(!p.r) return mfErr('Pilih Tidak diangkat atau Nomor tidak aktif.'); if(!t('alasan')) return mfErr('Alasan wajib diisi.'); }
-  else { if(!t('lokasi')||!t('hp')) return mfErr('Nama lokasi dan No. HP wajib diisi.'); if(!p.foto) return mfErr('Tambahkan bukti foto.'); }
+  else { if(!maint&&(!t('lokasi')||!t('hp'))) return mfErr('Nama lokasi dan No. HP wajib diisi.'); if(!p.foto) return mfErr('Tambahkan bukti foto.'); }
   const row={id:'ml'+Date.now(),mid:m.id,jenis:p.jenis,hasil:gagal?p.r:'Tersambung',bln:mfBln(),tgl:mfToday(),jam:clock(),by:U().name};
-  if(gagal) row.alasan=t('alasan'); else Object.assign(row,{lokasi:t('lokasi'),hp:t('hp'),tk:t('tk'),ps:t('ps'),bk:t('bk'),foto:p.foto});
+  const st=p.st||(m.off?'off':'on'), berubah=maint&&(st==='off')!==!!m.off;
+  if(berubah) shSet('mitraStatus',{...shRead('mitraStatus',{}),[m.id]:st});
+  if(gagal) row.alasan=t('alasan'); else if(maint) Object.assign(row,{st:st==='off'?'Tidak aktif':'Aktif',cat:t('cat'),q:t('q'),otp:t('otp'),foto:p.foto}); else Object.assign(row,{lokasi:t('lokasi'),hp:t('hp'),tk:t('tk'),ps:t('ps'),bk:t('bk'),foto:p.foto});
   shSet('mmLog',[row,...mmLog()]);
   /* Jawaban yang tersambung juga dikirim ke dashboard (menu Mitra › Jawaban). */
-  if(!gagal){ const all=shRead('mitraAns',{}); all[m.id]={name:m.name,by:row.by,tgl:row.tgl.replace(/ \d{4}$/,''),a:{tk:row.tk||'–',ps:row.ps||'–',bk:row.bk||'–'},q:{tk:'Transfer knowledge',ps:'Problem solving',bk:'Bantu proses kredit'}}; shSet('mitraAns',all); S.mitraLog[m.id]=true; }
-  back(); toast(p.jenis+(gagal?' tidak tersambung dicatat':' tercatat'),gagal?'alert':'check');
+  if(!gagal&&!maint){ const all=shRead('mitraAns',{}); all[m.id]={name:m.name,by:row.by,tgl:row.tgl.replace(/ \d{4}$/,''),a:{tk:row.tk||'–',ps:row.ps||'–',bk:row.bk||'–'},q:{tk:'Transfer knowledge',ps:'Problem solving',bk:'Bantu proses kredit'}}; shSet('mitraAns',all); S.mitraLog[m.id]=true; }
+  back(); toast(berubah?'Mitra '+(st==='off'?'dinonaktifkan':'diaktifkan'):p.jenis+(gagal?' tidak tersambung dicatat':' tercatat'),gagal?'alert':'check');
 }
 
 /* Pendaftaran Mitra: daftar calon mitra bulan ini. Tombol + membuka Rekrut Mitra. */
@@ -4118,7 +4127,7 @@ SCR['jualan-mf'] = p => {
     <label class="field"><span>Nama nasabah</span><input class="input" id="jm_n" placeholder="Contoh: Bapak Suryadi" maxlength="60"></label>
     <label class="field"><span>Produk</span><select class="input" id="jm_p"><option>Kredit Modal Kerja</option><option>Kredit Multiguna</option><option>Kredit Kendaraan</option></select></label>
     <label class="field"><span>Nilai pencairan</span><input class="input num" id="jm_v" type="number" inputmode="numeric" placeholder="15000000"></label>
-    ${tipe==='Mitra'?`<label class="field"><span>Mitra</span><select class="input" id="jm_m">${MITRA.map(m=>`<option>${esc(m.name)}</option>`).join('')}</select></label>`:''}
+    ${tipe==='Mitra'?`<label class="field"><span>Mitra</span><select class="input" id="jm_m">${MITRA.filter(m=>!m.off).map(m=>`<option>${esc(m.name)}</option>`).join('')}</select></label>`:''}
     <div id="jmerr"></div>
   </main><footer class="actions"><button class="btn" onclick="jualMfSave()">Simpan jualan</button></footer>`};
 };
@@ -4976,7 +4985,7 @@ function capItems(){
   const qItem={c:'task',label:'Quiz & survey',done:qd,total:qf.length,sub:'tugas Team Leader',go:"go('quiz')"};
   if(r==='leads'){
     const mine=S.leads.filter(l=>l.owner===S.user);
-    const M=mitraAll();
+    const M=mitraAktif();
     out.push({c:'job',label:'Sales Listing dihubungi',done:mine.filter(l=>l.status!=='Baru').length,total:mine.length,unit:'data',sub:'data kamu',go:"act(()=>go('leads',{back:1}))"},
       {c:'visit',label:'Monitoring Mitra',done:M.filter(m=>mmNow(m.id).length).length,total:M.length,unit:'mitra',sub:'mitra dipantau bulan ini',go:"act(()=>go('mitra'))"},
       {c:'task',label:'Pendaftaran Mitra',done:actNow().length,total:Math.max(2,actNow().length),unit:'aktivitas',sub:'rekrut mitra bulan ini',go:"act(()=>go('mf-activity'))"},
@@ -5027,7 +5036,7 @@ function sumItems(per){
     out=[mk('Total tim','target',rows.reduce((x,i)=>x+i.done,0),rows.reduce((x,i)=>x+i.total,0),'',D.unit,akt,{money:true,head:true,
       detail:kv(D.toko.map(([n,sl,a,t])=>[n+' · '+sl.split(' ')[0],f(a)+' / '+f(t)])),detailTitle:'Target per '+(U().menu==='spvM'||U().menu==='arco'?'lokasi':'toko')}),...rows];
   } else if(r==='leads'){
-    const deal=leadMine().filter(leadIsDeal), M=mitraAll(), A=actNow().length;
+    const deal=leadMine().filter(leadIsDeal), M=mitraAktif(), A=actNow().length;
     out=[mk('Goal pencairan','money',deal.reduce((s,l)=>s+leadNilai(l),0),150e6,'','target Rp150 jt',"act(()=>go('leads',{back:1}))",{money:true,info:'Goal dihitung dari nominal disetujui pada Sales Listing berstatus Deal, atau nominal aktual bila sudah Booked.'}),
       mk('Deal','check',deal.length,12,'deal','dari data kamu',"act(()=>go('leads',{back:1}))"),
       mk('Mitra dipantau','store',M.filter(m=>mmNow(m.id).length).length,M.length,'mitra','bulan ini',"act(()=>go('mitra'))"),

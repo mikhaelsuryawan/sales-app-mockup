@@ -295,3 +295,5 @@ Permintaan pemilik mockup. Hanya `mobile/index.html` yang berubah.
 - **Batas:** unduhan masih simulasi, angka berasal dari data contoh, Laporan penjualan dan Aktivitas Sales memakai filter periode serta pilihan miliknya sendiri.
 - **Filter tanggal laporan (30 Nov 2026):** memakai pilihan cepat dan kalender rentang seperti Laporan penjualan, menggantikan dua isian tanggal.
 - **Tata letak chart laporan (30 Nov 2026):** donat, kolom, dan kartu kosong berbagi baris; daftar batang dipasangkan bila tingginya mirip, selain itu selebar halaman dengan isi dua kolom. Di bawah 1280px semua chart satu kolom.
+
+- **Monitoring Mitra (REA dan CBD), Usulan:** daftar mitra dibagi dua tab, Mitra aktif dan Tidak aktif. Mitra tidak aktif ditandai di daftar dan detail, serta tidak dihitung dalam hitungan pantauan bulan ini. Mobile memakai data contoh (`Agen Mandiri Ciputat`, `off:true` di `MITRA`); status mitra di master dashboard belum dikirim ke mobile. Status diubah lewat detail mitra › Maintenance mitra (field Status mitra), disimpan di data bersama kunci `mitraStatus`.
