@@ -180,6 +180,14 @@ select.input{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xml
 .segtabs::-webkit-scrollbar{display:none}
 .segtabs button{padding:8px 14px;border-radius:999px;background:rgba(255,255,255,.6);border:1px solid rgba(255,255,255,.9);font-size:13px;font-weight:600;white-space:nowrap;color:var(--ink-2);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur)}
 .segtabs button.on{background:var(--grad);border-color:transparent;color:#fff;box-shadow:0 6px 14px -6px rgba(10,110,240,.7)}
+/* Feedback client 15 Des 2026: switch aktif/tidak aktif mitra. Bentuk disamakan
+   dengan .switch dan .boolrow di dashboard/index.html supaya paritas terjaga. */
+.switch{position:relative;width:48px;height:28px;border-radius:99px;background:rgb(192 192 192 / .6);flex:none;border:0;transition:background-color .15s}
+.switch::after{content:"";position:absolute;top:2px;left:2px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgb(0 0 0 / .2);transition:transform .15s}
+.switch[aria-checked=true]{background:var(--grad)}
+.switch[aria-checked=true]::after{transform:translateX(20px)}
+.boolrow{display:flex;align-items:center;justify-content:space-between;gap:12px;border-radius:14px;background:rgba(255,255,255,.55);padding:12px}
+.boolrow b{display:block;font-size:14px;font-weight:700;color:var(--ink)} .boolrow small{display:block;font-size:12px;color:var(--ink-2)}
 .banner{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:16px;font-size:13px;line-height:1.45;background:linear-gradient(135deg,rgba(255,200,80,.32),rgba(255,255,255,.45));border:1px solid rgba(255,255,255,.85);color:#6E4300;-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur)}
 .banner.blue{background:linear-gradient(135deg,rgba(33,207,247,.22),rgba(255,255,255,.45));color:var(--navy)}
 .banner.red{background:linear-gradient(135deg,rgba(255,120,110,.25),rgba(255,255,255,.45));color:#8A1F22}
@@ -3680,6 +3688,8 @@ const mitraAll = () => { const st=shRead('mitraStatus',{}); return [...MITRA.map
   ...actList().filter(a=>mfMine(a)&&a.bln<mfBln()).map(a=>({id:a.id,name:a.nama,area:a.addr,phone:a.hp,src:'Pendaftaran Mitra'}))].map(m=>m.id in st?{...m,off:st[m.id]==='off'}:m); };
 const mitraAktif = () => mitraAll().filter(m=>!m.off);
 const mitraById = id => mitraAll().find(m=>m.id===id);
+/* Feedback client 15 Des 2026: status aktif mitra. Mitra tanpa penanda dianggap
+   masih aktif supaya mitra baru dari dashboard tidak hilang dari tab Mitra aktif. */
 /* Log Monitoring Mitra. Contoh: mt1 sudah di-visit bulan lalu, jadi Telepon dan WhatsApp aktif. */
 const mmLog = () => shRead('mmLog',[{id:'ml0',mid:'mt1',jenis:'Visit',hasil:'Tersambung',bln:'2026-09',tgl:'15 Sep 2026',jam:'10:20',lokasi:'Agen Sejahtera Fatmawati',hp:'0812-7000-2201',tk:'Simulasi angsuran',ps:'–',bk:'–',foto:'Kamera',by:'Tono Hidayat'}]);
 const mmNow = mid => mmLog().filter(x=>x.mid===mid&&x.bln===mfBln());
@@ -3728,8 +3738,21 @@ function mfLogDetail(id){
     <button class="btn" style="margin-top:14px" onclick="closeSheet()">Tutup</button>`);
 }
 const mfErr = m => { $('#mferr').innerHTML=`<div class="err">${m}</div>`; };
+/* Switch Status mitra di form Maintenance (permintaan client: switch, bukan dropdown).
+   Hanya menyetel p.st; penulisan status terjadi di mmSave saat Submit, supaya status
+   tidak berubah kalau pencatatan batal di tengah jalan. */
+function mfToggleSt(el){
+  const on=el.getAttribute('aria-checked')!=='true';
+  el.setAttribute('aria-checked',on);
+  cur().p.st=on?'on':'off';
+  el.closest('.boolrow').querySelector('small').textContent=
+    (on?'Aktif':'Tidak aktif')+' · matikan kalau mitra sudah berhenti beroperasi, mitra pindah ke tab Tidak aktif';
+}
 
 SCR.mitra = p => {
+  /* Dua tab, bukan penanda di baris: slot kanan tiap baris sudah dipakai status
+     maintenance, dan hitungan bulan di atas adalah target maintenance -- mitra
+     tidak aktif yang ikut terhitung di situ menyesatkan. */
   const all=mitraAll(), off=p.tab==='off', L=all.filter(m=>!!m.off===off), nOff=all.filter(m=>m.off).length;
   const tabs=`<div class="segtabs" role="group" aria-label="Status mitra" style="display:grid;grid-template-columns:1fr 1fr">${[['','Mitra aktif',all.length-nOff],['off','Tidak aktif',nOff]].map(([k,l,n])=>`<button type="button" class="${(k==='off')===off?'on':''}" aria-pressed="${(k==='off')===off}" onclick="setP({tab:'${k}'})">${l} ${n}</button>`).join('')}</div>`;
   return {note:'Monitoring Mitra berisi mitra yang diinput admin di dashboard, ditambah mitra dari Pendaftaran Mitra bulan sebelumnya. Label kecil menunjukkan asal datanya. Mitra dipisah ke tab aktif dan tidak aktif.'+mfMonthNote(),
@@ -3771,7 +3794,8 @@ SCR['mm-form'] = p => {
   html:`${appbar('Maintenance mitra')}<main class="content">
     <div class="card" style="padding:12px 16px;margin-bottom:14px"><b>${esc(m.name)}</b><div class="small muted">${esc(m.area)}</div></div>
     ${mfDate('Tanggal')}
-    <label class="field"><span>Status mitra *</span><select class="input" id="f_st" onchange="cur().p.st=this.value">${[['on','Aktif'],['off','Tidak aktif']].map(([k,l])=>`<option value="${k}" ${(p.st||(m.off?'off':'on'))===k?'selected':''}>${l}</option>`).join('')}</select><span class="hint">Mitra tidak aktif pindah ke tab Tidak aktif</span></label>
+    <div class="boolrow" style="margin-bottom:14px"><div><b>Status mitra</b><small>${(p.st||(m.off?'off':'on'))==='on'?'Aktif':'Tidak aktif'} · matikan kalau mitra sudah berhenti beroperasi, mitra pindah ke tab Tidak aktif</small></div>
+      <button type="button" class="switch" role="switch" id="f_st" aria-checked="${(p.st||(m.off?'off':'on'))==='on'}" aria-label="Status mitra aktif" onclick="mfToggleSt(this)"></button></div>
     ${mfIn('cat','Catatan',p,{area:true,ph:'Catatan hasil maintenance'})}
     ${mfIn('q','List pertanyaan',p,{area:true,ph:'Jawaban pertanyaan monitoring'})}
     ${mfIn('otp','OTP (opsional)',p,{mode:'tel'})}
